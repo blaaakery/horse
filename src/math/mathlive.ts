@@ -24,6 +24,9 @@ export function createMathField(latex: string): MathfieldElement {
   mf.mathVirtualKeyboardPolicy = "manual";
   mf.popoverPolicy = "off";
   mf.smartMode = false;
+  // MathLive jumps out of an exponent after one digit; MATH_INPUT.md test
+  // case 5 wants the caret to stay in it (r^2 then Tab or → to leave).
+  mf.smartSuperscript = false;
   mf.value = latex;
   // These throw "Mathfield not mounted" if set earlier, so wait for MathLive's
   // `mount` event (fired when the field is attached to the page).

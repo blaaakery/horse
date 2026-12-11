@@ -3,6 +3,7 @@
 import type { MathfieldElement } from "mathlive";
 import { decide, functionAtEnd, replacementAt } from "./autocomplete";
 import { REPLACEMENTS, TRIGGERS, type Trigger } from "./commands";
+import type { MathSlots } from "./mathSlots";
 
 /** What the controller needs from the on-screen list (src/ui/SuggestionList.ts). */
 export interface SuggestionView {
@@ -56,6 +57,8 @@ export class MathAutocomplete {
     private readonly view: SuggestionView,
     /** Called after an insert, so the document can save the new value. */
     private readonly onChange: () => void,
+    /** Tracks the slots of what we insert, for Tab. */
+    private readonly slots: MathSlots,
     private readonly triggers: readonly Trigger[] = TRIGGERS,
     private readonly replacements: Readonly<Record<string, string>> = REPLACEMENTS,
   ) {}
@@ -71,12 +74,14 @@ export class MathAutocomplete {
 
     if (type === "historyUndo" || type === "historyRedo") {
       this.close();
+      this.slots.reset();
       // ⌘Z right after an auto-insert or replacement: bring back what was
       // typed (D-006/D-009). MathLive's own undo would drop it entirely.
       if (type === "historyUndo" && this.restore) {
         const r = this.restore;
         this.restore = null;
         this.mf.setValue(r.before, { silenceNotifications: true });
+        this.slots.reset();
         this.mf.position = r.end;
         this.dismissedAt = r.start;
         this.onChange();
@@ -182,8 +187,10 @@ export class MathAutocomplete {
     const valueBefore = this.mf.value;
     this.busy = true;
     try {
-      this.mf.selection = { ranges: [[end - r.length, end]], direction: "forward" };
-      this.mf.insert(r.latex, { insertionMode: "replaceSelection", selectionMode: "after", format: "latex" });
+      this.slots.ownEdit(end, () => {
+        this.mf.selection = { ranges: [[end - r.length, end]], direction: "forward" };
+        this.mf.insert(r.latex, { insertionMode: "replaceSelection", selectionMode: "after", format: "latex" });
+      });
     } finally {
       this.busy = false;
     }
@@ -198,14 +205,17 @@ export class MathAutocomplete {
     const before = this.mf.value;
     this.busy = true;
     try {
-      this.mf.selection = { ranges: [[from, to]], direction: "forward" };
-      this.mf.insert(t.latex, {
-        insertionMode: "replaceSelection",
-        selectionMode: t.slots > 0 ? "placeholder" : "after",
-        format: "latex",
+      const d = this.slots.ownEdit(to, () => {
+        this.mf.selection = { ranges: [[from, to]], direction: "forward" };
+        this.mf.insert(t.latex, {
+          insertionMode: "replaceSelection",
+          selectionMode: t.slots > 0 ? "placeholder" : "after",
+          format: "latex",
+        });
       });
-      // MathLive selects the leftmost slot; slotOrder may start elsewhere (log).
-      for (let i = 0; i < (t.tabOrder[0] ?? 0); i++) this.mf.executeCommand("moveToNextPlaceholder");
+      // The structure now fills from `from` to `to + d`. Tracking it puts the
+      // caret in its first slot by slotOrder (log starts in the argument).
+      if (t.slots > 0) this.slots.add(t, from, to + d);
     } finally {
       this.busy = false;
     }

@@ -36,6 +36,7 @@ This is the most important part of noted. Every rule here should have a test.
 - The cursor goes to the first slot (`slotOrder` in the JSON).
 - **Tab** goes to the next slot and **Shift-Tab** to the previous one.
 - **Tab from the last slot** leaves the structure, with the cursor right after it.
+- Tab inside something nested in a slot (an exponent, a `/` fraction) leaves that first, one level at a time. In `GMm/r^2` inside an integral: Tab leaves the exponent, then the fraction, then goes to the next slot.
 - Empty slots are allowed when leaving. For example, an integral with empty bounds is an indefinite integral.
 - Empty slots render as faint boxes on screen and nothing in exports.
 

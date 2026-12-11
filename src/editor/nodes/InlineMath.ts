@@ -11,6 +11,7 @@ import type { Node as PMNode } from "@tiptap/pm/model";
 import { NodeSelection, Plugin, PluginKey, TextSelection } from "@tiptap/pm/state";
 import type { EditorView } from "@tiptap/pm/view";
 import { MathAutocomplete } from "../../math/mathAutocomplete";
+import { MathSlots } from "../../math/mathSlots";
 import { createMathField, focusMathField, type MathfieldElement } from "../../math/mathlive";
 import { suggestionList } from "../../ui/SuggestionList";
 import { ModeStore, type ActiveMathField, type LeaveDirection } from "../mathMode";
@@ -218,7 +219,10 @@ export const InlineMath = Node.create<Record<string, never>, InlineMathStorage>(
         if (at === undefined || mf.value === current.attrs.latex) return;
         editor.view.dispatch(editor.state.tr.setNodeMarkup(at, undefined, { ...current.attrs, latex: mf.value }));
       };
-      const autocomplete = new MathAutocomplete(mf, suggestionList(), save);
+      const slots = new MathSlots(mf);
+      const autocomplete = new MathAutocomplete(mf, suggestionList(), save, slots);
+      // Sent by MathLive right before each change, so slots can follow edits.
+      mf.addEventListener("beforeinput", () => slots.beforeEdit());
       mf.addEventListener("input", (e) => {
         autocomplete.onInput(e as InputEvent);
         save();
@@ -236,6 +240,8 @@ export const InlineMath = Node.create<Record<string, never>, InlineMathStorage>(
       mf.addEventListener(
         "keydown",
         (e) => {
+          // Before MathLive changes anything, so slots can follow the edit.
+          slots.beforeKey();
           // The suggestion list gets first pick (Tab, Enter, ↑↓, Esc while open).
           if (autocomplete.onKeyDown(e)) {
             e.preventDefault();
@@ -249,6 +255,12 @@ export const InlineMath = Node.create<Record<string, never>, InlineMathStorage>(
             e.preventDefault();
             e.stopPropagation();
             field.leave("forward");
+            return;
+          }
+          // Tab / Shift-Tab move between slots (MATH_INPUT.md "Structures and slots").
+          if (e.key === "Tab" && !e.metaKey && !e.ctrlKey && !e.altKey && slots.tab(e.shiftKey ? -1 : 1)) {
+            e.preventDefault();
+            e.stopPropagation();
           }
         },
         { capture: true },
@@ -257,6 +269,9 @@ export const InlineMath = Node.create<Record<string, never>, InlineMathStorage>(
       mf.addEventListener("focus", () => modes.enter(field));
       mf.addEventListener("blur", () => {
         autocomplete.close();
+        // Positions can change while we're away (undo in the document), so
+        // start fresh next time.
+        slots.reset();
         modes.exit(field);
       });
 
@@ -266,7 +281,10 @@ export const InlineMath = Node.create<Record<string, never>, InlineMathStorage>(
           if (next.type !== current.type) return false;
           current = next;
           // Undo/redo changes the attribute; show it in the field.
-          if (mf.value !== next.attrs.latex) mf.setValue(next.attrs.latex as string, { silenceNotifications: true });
+          if (mf.value !== next.attrs.latex) {
+            mf.setValue(next.attrs.latex as string, { silenceNotifications: true });
+            slots.reset();
+          }
           return true;
         },
         selectNode() {
