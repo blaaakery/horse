@@ -13,7 +13,12 @@
     "lint": "eslint . && tsc --noEmit"
   },
   "dependencies": {
+    "@fontsource/tinos": "^5.3.1",
     "@tauri-apps/api": "^2",
+    "@tiptap/extension-text-align": "^3.35.2",
+    "@tiptap/pm": "^3.35.2",
+    "@tiptap/react": "^3.35.2",
+    "@tiptap/starter-kit": "^3.35.2",
     "react": "^19.1.0",
     "react-dom": "^19.1.0"
   },
