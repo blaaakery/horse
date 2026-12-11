@@ -18,7 +18,7 @@ Build in this order. Each milestone ends with something that runs and can be sho
 
 **Done when:** you can write and format a page of notes.
 
-## Milestone 2: Math (the core; take your time)
+## Milestone 2: Math (the core; take your time) ✅ Done 2026-12-11
 - Inline math node and display math node in TipTap, rendered by MathLive
 - `$` and ⌘M enter Math Mode; Esc and the arrow keys leave it
 - Autocomplete from `spec/commands.json`, following MATH_INPUT.md exactly
