@@ -53,3 +53,17 @@
   border-top: 1px solid var(--noted-marks);
   margin: 0.14in 0;
 }
+
+/* Highlights are light colors. Like Writer's "Automatic" font color, text on
+   them switches to dark so it stays readable on the dark theme's page too.
+   An explicit font color (an inner span with its own color) still wins. */
+.note mark {
+  color: black;
+  padding: 0;
+}
+
+.note sup,
+.note sub {
+  font-size: 0.75em;
+  line-height: 0;
+}

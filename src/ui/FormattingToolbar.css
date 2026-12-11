@@ -1,0 +1,48 @@
+.fmtbar {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 1px;
+  min-height: 32px;
+  box-sizing: border-box;
+  padding: 3px 6px;
+  background: var(--noted-tool);
+  border-bottom: 1px solid var(--noted-border);
+  color: var(--noted-text);
+  font-size: var(--noted-toolbar-text);
+  flex-wrap: wrap;
+}
+
+.fmtbar__gap {
+  width: 4px;
+  flex: none;
+}
+
+.fmtbar__glyph {
+  font-size: 14px;
+  line-height: 1;
+}
+.fmtbar__glyph--serif {
+  font-family: var(--noted-document);
+  font-size: 15px;
+}
+
+.fmtbar__script {
+  font-size: 13px;
+  line-height: 1;
+}
+.fmtbar__script sup,
+.fmtbar__script sub {
+  font-size: 8px;
+}
+
+/* "A" / "ab" over a bar in the color the button will apply. */
+.fmtbar__swatch-glyph {
+  font-size: 14px;
+  line-height: 12px;
+  border-bottom: 3px solid transparent;
+}
+.fmtbar__swatch-glyph--small {
+  font-size: 12px;
+  padding: 0 2px;
+}

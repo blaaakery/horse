@@ -3,6 +3,11 @@
 import type { Extensions } from "@tiptap/core";
 import StarterKit from "@tiptap/starter-kit";
 import TextAlign from "@tiptap/extension-text-align";
+import { TextStyleKit } from "@tiptap/extension-text-style";
+import Highlight from "@tiptap/extension-highlight";
+import Superscript from "@tiptap/extension-superscript";
+import Subscript from "@tiptap/extension-subscript";
+import { Indent } from "./indent";
 
 export const HEADING_LEVELS = [1, 2, 3] as const;
 
@@ -21,5 +26,12 @@ export function noteExtensions(): Extensions {
       types: ["heading", "paragraph"],
       alignments: ["left", "center", "right", "justify"],
     }),
+    // Font family, size and color. Background color and line height come later
+    // (Highlight below is Writer's "Character Highlighting").
+    TextStyleKit.configure({ backgroundColor: false, lineHeight: false }),
+    Highlight.configure({ multicolor: true }),
+    Superscript,
+    Subscript,
+    Indent,
   ];
 }

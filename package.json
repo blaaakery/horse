@@ -15,7 +15,11 @@
   "dependencies": {
     "@fontsource/tinos": "^5.3.1",
     "@tauri-apps/api": "^2",
+    "@tiptap/extension-highlight": "^3.35.2",
+    "@tiptap/extension-subscript": "^3.35.2",
+    "@tiptap/extension-superscript": "^3.35.2",
     "@tiptap/extension-text-align": "^3.35.2",
+    "@tiptap/extension-text-style": "^3.35.2",
     "@tiptap/pm": "^3.35.2",
     "@tiptap/react": "^3.35.2",
     "@tiptap/starter-kit": "^3.35.2",
