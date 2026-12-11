@@ -7,6 +7,7 @@ import { FormattingToolbar } from "../ui/FormattingToolbar";
 import { Page } from "../ui/Page";
 import { StatusBar } from "../ui/StatusBar";
 import { useAppMenu } from "./useAppMenu";
+import { useDocument } from "./useDocument";
 import "../ui/Note.css";
 import "./App.css";
 
@@ -15,7 +16,8 @@ export function App() {
   const editor = useNoteEditor();
   const stats = useDocumentStats(editor);
   const mode = useMathMode(editor);
-  useAppMenu(editor, theme, setTheme);
+  const note = useDocument(editor);
+  useAppMenu(editor, theme, setTheme, note.run);
 
   return (
     <div className="app">

@@ -23,7 +23,13 @@ export type NativeItem =
   | "BringAllToFront";
 
 /** App-level commands (not editor commands). Handled in useAppMenu.ts. */
-export type AppCommandId = "window.minimize";
+export type AppCommandId =
+  | "window.minimize"
+  | "file.new"
+  | "file.open"
+  | "file.save"
+  | "file.saveAs"
+  | "app.quit";
 
 export type MenuEntry =
   | { type: "action"; action: ActionId } // label and shortcut come from ACTIONS
@@ -46,6 +52,12 @@ export const MATH_MODE_SHORTCUT = "CmdOrCtrl+M";
 
 const sep: MenuEntry = { type: "separator" };
 const act = (action: ActionId): MenuEntry => ({ type: "action", action });
+const command = (id: AppCommandId, label: string, shortcut?: string): MenuEntry => ({
+  type: "command",
+  id,
+  label,
+  shortcut,
+});
 const stub = (label: string, milestone: number, shortcut?: string): MenuEntry => ({
   type: "stub",
   label,
@@ -67,18 +79,19 @@ export const MENU: TopMenu[] = [
       { type: "native", item: "HideOthers" },
       { type: "native", item: "ShowAll" },
       sep,
-      { type: "native", item: "Quit", label: "Quit noted" },
+      // Not the native Quit: ours asks about unsaved changes first.
+      command("app.quit", "Quit noted", "CmdOrCtrl+Q"),
     ],
   },
   {
     label: "File",
     items: [
-      stub("New", 3, "CmdOrCtrl+N"),
-      stub("Open…", 3, "CmdOrCtrl+O"),
+      command("file.new", "New", "CmdOrCtrl+N"),
+      command("file.open", "Open…", "CmdOrCtrl+O"),
       stub("Recent Documents", 3),
       sep,
-      stub("Save", 3, "CmdOrCtrl+S"),
-      stub("Save As…", 3, "CmdOrCtrl+Shift+S"),
+      command("file.save", "Save", "CmdOrCtrl+S"),
+      command("file.saveAs", "Save As…", "CmdOrCtrl+Shift+S"),
       sep,
       stub("Export as PDF…", 3),
       stub("Print…", 3, "CmdOrCtrl+P"),

@@ -5,16 +5,11 @@ import type { ThemeName } from "../theme/tokens";
 import type { AppCommandId } from "./menuSpec";
 import type { BuiltMenu } from "./nativeMenu";
 
-const inTauri = () => "__TAURI_INTERNALS__" in window;
+import { inTauri } from "./inTauri";
 
-async function runCommand(id: AppCommandId): Promise<void> {
-  switch (id) {
-    case "window.minimize": {
-      const { getCurrentWindow } = await import("@tauri-apps/api/window");
-      await getCurrentWindow().minimize();
-      return;
-    }
-  }
+async function minimize(): Promise<void> {
+  const { getCurrentWindow } = await import("@tauri-apps/api/window");
+  await getCurrentWindow().minimize();
 }
 
 /**
@@ -22,15 +17,22 @@ async function runCommand(id: AppCommandId): Promise<void> {
  * sync with the theme. Menu clicks are routed to the current editor through
  * refs, so the menu doesn't have to be rebuilt when React re-renders.
  */
-export function useAppMenu(editor: Editor | null, theme: ThemeName, setTheme: (t: ThemeName) => void): void {
+export function useAppMenu(
+  editor: Editor | null,
+  theme: ThemeName,
+  setTheme: (t: ThemeName) => void,
+  runDocumentCommand: (id: AppCommandId) => void,
+): void {
   const editorRef = useRef(editor);
   const setThemeRef = useRef(setTheme);
+  const commandRef = useRef(runDocumentCommand);
   const menuRef = useRef<Promise<BuiltMenu> | null>(null);
   const initialTheme = useRef(theme);
 
   useEffect(() => {
     editorRef.current = editor;
     setThemeRef.current = setTheme;
+    commandRef.current = runDocumentCommand;
   });
 
   useEffect(() => {
@@ -52,7 +54,11 @@ export function useAppMenu(editor: Editor | null, theme: ThemeName, setTheme: (t
             ACTIONS[id].run(e);
           },
           runCommand: (id) => {
-            runCommand(id).catch((err: unknown) => console.error(`Menu command ${id} failed`, err));
+            if (id === "window.minimize") {
+              minimize().catch((err: unknown) => console.error("Minimize failed", err));
+            } else {
+              commandRef.current(id); // File ▸ New / Open / Save / Save As, Quit
+            }
           },
           setTheme: (t) => setThemeRef.current(t),
         },
