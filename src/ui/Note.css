@@ -104,7 +104,9 @@
   padding: 0;
 }
 .note math-field::part(content) {
-  padding: 0 1px;
+  /* The content box clips what pokes out of it, so keep a pixel of room above
+     and below: tall parts (fraction bars, exponents, big brackets) aren't cut off. */
+  padding: 1px;
 }
 
 /* Writer's field shading on the field being edited (DESIGN.md "Math visuals"). */
