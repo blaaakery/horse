@@ -1,4 +1,5 @@
 import { EditorContent } from "@tiptap/react";
+import { useDocumentStats } from "../editor/useDocumentStats";
 import { useNoteEditor } from "../editor/useNoteEditor";
 import { useTheme } from "../theme/useTheme";
 import { Page } from "../ui/Page";
@@ -9,6 +10,7 @@ import "./App.css";
 export function App() {
   const { theme, toggleTheme } = useTheme();
   const editor = useNoteEditor();
+  const stats = useDocumentStats(editor);
 
   return (
     <div className="app">
@@ -17,7 +19,7 @@ export function App() {
           <EditorContent editor={editor} />
         </Page>
       </main>
-      <StatusBar theme={theme} onToggleTheme={toggleTheme} />
+      <StatusBar stats={stats} theme={theme} onToggleTheme={toggleTheme} />
     </div>
   );
 }
