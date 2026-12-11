@@ -24,7 +24,7 @@ The owner is a high school senior and a solo developer who is learning as he bui
 - MathLive for the inline and display math fields
 - Vitest for unit tests and Playwright for end-to-end tests
 
-The stack is still open to change until Milestone 0 is done. See DECISIONS.md D-001.
+The stack is locked (Milestone 0 is done). See DECISIONS.md D-001.
 
 ## Conventions
 - TypeScript strict mode. No `any` unless commented why.
@@ -34,7 +34,7 @@ The stack is still open to change until Milestone 0 is done. See DECISIONS.md D-
 - Write a test with each math-input behavior in `docs/MATH_INPUT.md`; that doc is the spec.
 - Commit messages: imperative, short ("Add Tab navigation between slots").
 
-## Commands (fill in once scaffolded)
+## Commands
 - `npm run tauri dev`: run the app
 - `npm test`: unit tests
 - `npm run lint`

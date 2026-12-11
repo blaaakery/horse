@@ -2,7 +2,7 @@
 
 Build in this order. Each milestone ends with something that runs and can be shown. Don't start the next milestone until the current one's "done when" list is true.
 
-## Milestone 0: Skeleton (1–2 sessions)
+## Milestone 0: Skeleton (1–2 sessions) ✅ Done 2026-12-10
 - Scaffold Tauri 2 + React + TypeScript + Vite
 - One window, titled "noted", with a page-on-gray layout (no toolbars yet)
 - Theme tokens from `design/tokens.json` turned into CSS variables, with a dark/light toggle

@@ -3,7 +3,7 @@
 ## Made
 
 **D-001: Tauri + React + TipTap + MathLive, not native SwiftUI.**
-SwiftUI would feel the most native, but macOS has no rich-text editor with embedded editable math, and building one on TextKit 2 is a project in itself. MathLive already solves Desmos-style input. Tauri still gives a native menu bar and window, and keeps the app small. *Revisit only before Milestone 0 is finished.*
+SwiftUI would feel the most native, but macOS has no rich-text editor with embedded editable math, and building one on TextKit 2 is a project in itself. MathLive already solves Desmos-style input. Tauri still gives a native menu bar and window, and keeps the app small. *Locked 2026-12-10 when Milestone 0 was finished.*
 
 **D-002: Math is stored as LaTeX strings.** Users never type LaTeX, but storing it keeps export and copy-as-LaTeX free and means the files aren't locked to noted.
 
