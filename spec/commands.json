@@ -374,7 +374,6 @@
     "$comment": "Instant replacements while typing in Math Mode.",
     "*": "\\cdot",
     "->": "\\to",
-    "<-": "\\leftarrow",
     "<=": "\\le",
     ">=": "\\ge",
     "!=": "\\ne",

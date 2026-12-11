@@ -175,6 +175,8 @@ describe("replacements", () => {
   it("leaves everything else alone", () => {
     expect(replacementAt(["a", "="], REPLACEMENTS)).toBeNull();
     expect(replacementAt(["-"], REPLACEMENTS)).toBeNull();
+    // No back arrow: x<-1 must stay "x less than minus 1".
+    expect(replacementAt(["x", "<", "-"], REPLACEMENTS)).toBeNull();
     expect(replacementAt([], REPLACEMENTS)).toBeNull();
     expect(replacementAt(["\\cdot"], REPLACEMENTS)).toBeNull();
   });
