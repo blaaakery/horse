@@ -43,6 +43,8 @@ This is the most important part of noted. Every rule here should have a test.
 - Empty slots are allowed when leaving. For example, an integral with empty bounds is an indefinite integral.
 - Empty slots render as faint boxes on screen and nothing in exports.
 
+**Hopping over a formula** (D-016): **↓** leaves a formula to its end and **↑** to its start, when there's nothing lower or higher left inside it. In a fraction, ↓ goes from the numerator to the denominator first, and the next ↓ leaves. Together with → entering a formula from before it, that's the quick way from before a formula to after it.
+
 **Units and words: `unit` or `text`** (D-015). Both open a group whose contents are typed upright, not italic, but still inside the formula, so fractions and exponents work: `g = 9.8 unit m/s2` gives g = 9.8 m/s². The group is separate from what's before it, so `/` only takes the unit (9.8 · m/s², not 9.8m over s²). The digit-exponent shortcut works in it (`s2` is s²). Space leaves the group like any slot, and what you type after it is normal math again. The bracket around the group is invisible.
 
 **A digit right after a variable is its exponent** (D-013): `x2` → x², `x12` → x¹² (more digits stay in the exponent, and the next key that isn't a digit closes it: `x2+1` is x²+1 with no Space). A digit before a variable is just a number: `2x` stays 2x. This applies after a single letter or a Greek letter (`theta2` → θ²). It does not apply after a number, a bracket, a function name (`sin2` stays sin 2), or anything else, and `_` still makes a subscript (`x_1`). An exponent typed with `^` is different: it stays open until Space or →, because you may be writing something longer (`x^2n`).

@@ -260,12 +260,14 @@ export const InlineMath = Node.create<Record<string, never>, InlineMathStorage>(
         save();
       });
 
-      // → past the end or ← before the start leaves in that direction.
+      // → past the end or ← before the start leaves in that direction. ↓ and ↑
+      // fire when there's no lower or upper part left to move to (a fraction's
+      // denominator, an integral's lower bound, or a plain formula): they're
+      // the quick hop over a formula, ↓ to its end and ↑ to its start (D-016).
       mf.addEventListener("move-out", (e) => {
         const dir = e.detail.direction;
-        if (dir !== "forward" && dir !== "backward") return;
         e.preventDefault();
-        field.leave(dir);
+        field.leave(dir === "forward" || dir === "downward" ? "forward" : "backward");
       });
 
       // True while an exponent opened by the digit shortcut is waiting for its digits.
