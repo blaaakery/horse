@@ -290,12 +290,11 @@ export const InlineMath = Node.create<Record<string, never>, InlineMathStorage>(
             return;
           }
           // Space at the very end of the formula (not in any slot) is "done":
-          // back to Text Mode, and the space is typed there (D-011).
+          // back to Text Mode with the cursor right after it, no space typed (D-011).
           if (e.key === " " && !e.shiftKey && !e.metaKey && !e.ctrlKey && !e.altKey && mf.position === mf.lastOffset) {
             e.preventDefault();
             e.stopPropagation();
             field.leave("forward");
-            editor.view.dispatch(editor.state.tr.insertText(" "));
           }
         },
         { capture: true },

@@ -38,7 +38,7 @@ This is the most important part of noted. Every rule here should have a test.
 - **Space from the last slot** leaves the structure, with the cursor right after it.
 - Space inside something nested in a slot (an exponent, a `/` fraction) leaves that first, one level at a time. In `GMm/r^2` inside an integral: Space leaves the exponent, then the fraction, then goes to the next slot. So `x^2` Space `+1` gives x²+1.
 - Outside any slot, Space only separates words: `r theta` is r·θ.
-- **Space at the very end of the formula** (outside any slot) leaves it: back to Text Mode, and the space is typed in the text (D-011). So `$` `pi r^2` Space Space `cm` gives "πr² cm". Space in the middle of a formula still only separates words.
+- **Space at the very end of the formula** (outside any slot) leaves it: back to Text Mode with the cursor right after the formula, and no space is typed (D-011). So `$` `pi r^2` Space Space `,` gives "πr²," and one more Space starts the next word. Space in the middle of a formula still only separates words.
 - A Greek name at the end of a word becomes its letter, so no space is needed: `rtheta` → rθ, `dphi` → dφ. It waits while the end could still become a longer name (`xepsi` waits for `epsilon`). Letters typed fast enough to arrive together work too: `pir` → πr.
 - Empty slots are allowed when leaving. For example, an integral with empty bounds is an indefinite integral.
 - Empty slots render as faint boxes on screen and nothing in exports.
