@@ -9,3 +9,5 @@ src-tauri/gen/schemas/
 .env
 .vscode/*
 !.vscode/extensions.json
+*.swp
+*.swo
