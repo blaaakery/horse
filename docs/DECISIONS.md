@@ -19,6 +19,8 @@ SwiftUI would feel the most native, but macOS has no rich-text editor with embed
 
 **D-008: Standard Mac shortcuts win over editor defaults.** ⌘M is reserved for Math Mode, so Window ▸ Minimize has no shortcut. Strikethrough is ⌘⇧X (⌘⇧S is Save As). Superscript and subscript are ⌘⇧P and ⌘⇧B, as in Writer (TipTap's ⌘. and ⌘, clash with Cancel and Settings). Paragraph styles are ⌘0–⌘3, as in Writer.
 
+**D-009: A complete, unique command word inserts at once.** Decided 2026-12-10. If you've typed a trigger's whole word and no longer trigger starts with it (`int`, `frac`, `sum`), it inserts without Tab, since the list could only offer that one thing. This replaces the per-command `"auto"` flag, which is now unused. To keep D-006 (a variable named `int`), ⌘Z right after an auto-insert puts the letters back and leaves them alone.
+
 ## Open
 - **App name:** "noted" is the working name. Check for conflicts before any public release.
 - **Page model:** true pagination like Writer (page breaks, headers, footers), or one continuous page that looks paged? True pagination is much harder in ProseMirror. A suggestion: continuous at first, with "Page X of Y" estimated from height.

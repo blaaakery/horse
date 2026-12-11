@@ -1,8 +1,8 @@
 // Connects the autocomplete rules (autocomplete.ts) to a live MathLive field:
 // reads the letters before the caret, shows the list, inserts structures.
 import type { MathfieldElement } from "mathlive";
-import { decide, functionAtEnd } from "./autocomplete";
-import { TRIGGERS, type Trigger } from "./commands";
+import { decide, functionAtEnd, replacementAt } from "./autocomplete";
+import { REPLACEMENTS, TRIGGERS, type Trigger } from "./commands";
 
 /** What the controller needs from the on-screen list (src/ui/SuggestionList.ts). */
 export interface SuggestionView {
@@ -19,6 +19,20 @@ interface Run {
   end: number;
 }
 
+/** Enough to put typed letters back if ⌘Z comes right after we replaced them. */
+interface Restore {
+  /** The field's LaTeX with the letters still there. */
+  before: string;
+  /** The field's LaTeX right after our insert. */
+  after: string;
+  /** Where the letters started and ended. */
+  start: number;
+  end: number;
+}
+
+/** The longest replacement key ("->" is 2), so we know how far back to look. */
+const LONGEST_KEY = Math.max(...Object.keys(REPLACEMENTS).map((k) => k.length));
+
 const LETTER = /^[A-Za-z]$/;
 
 export class MathAutocomplete {
@@ -34,6 +48,8 @@ export class MathAutocomplete {
   private barrier = 0;
   /** True while we change the field ourselves, so our own edits don't re-trigger. */
   private busy = false;
+  /** Set after we turn letters into a command, until the next real edit. */
+  private restore: Restore | null = null;
 
   constructor(
     private readonly mf: MathfieldElement,
@@ -41,6 +57,7 @@ export class MathAutocomplete {
     /** Called after an insert, so the document can save the new value. */
     private readonly onChange: () => void,
     private readonly triggers: readonly Trigger[] = TRIGGERS,
+    private readonly replacements: Readonly<Record<string, string>> = REPLACEMENTS,
   ) {}
 
   get isOpen(): boolean {
@@ -48,8 +65,33 @@ export class MathAutocomplete {
   }
 
   /** After every edit in the field: decide whether to list, insert or do nothing. */
-  onInput(): void {
+  onInput(e?: InputEvent): void {
     if (this.busy) return;
+    const type = e?.inputType;
+
+    if (type === "historyUndo" || type === "historyRedo") {
+      this.close();
+      // ⌘Z right after an auto-insert or replacement: bring back what was
+      // typed (D-006/D-009). MathLive's own undo would drop it entirely.
+      if (type === "historyUndo" && this.restore) {
+        const r = this.restore;
+        this.restore = null;
+        this.mf.setValue(r.before, { silenceNotifications: true });
+        this.mf.position = r.end;
+        this.dismissedAt = r.start;
+        this.onChange();
+        return;
+      }
+      // Never turn letters into a command because of undo or redo.
+      this.dismissedAt = this.readRun().start;
+      return;
+    }
+    // MathLive reports our own insert a moment later; anything else is a new
+    // edit, after which ⌘Z means ordinary undo again.
+    if (this.restore && this.mf.value !== this.restore.after) this.restore = null;
+
+    if (this.applyReplacement()) return;
+
     const run = this.readRun();
     if (this.dismissedAt !== null && (run.text === "" || run.start !== this.dismissedAt)) this.dismissedAt = null;
 
@@ -129,8 +171,31 @@ export class MathAutocomplete {
     if (t) this.replace(run.start, run.end, t);
   }
 
+  /** `*` -> ·, `->` -> →… right as the last key of the pair is typed. */
+  private applyReplacement(): boolean {
+    const end = this.mf.position;
+    const before: string[] = [];
+    for (let k = Math.max(0, end - LONGEST_KEY); k < end; k++) before.push(this.mf.getValue(k, k + 1, "latex"));
+    const r = replacementAt(before, this.replacements);
+    if (!r) return false;
+    this.close();
+    const valueBefore = this.mf.value;
+    this.busy = true;
+    try {
+      this.mf.selection = { ranges: [[end - r.length, end]], direction: "forward" };
+      this.mf.insert(r.latex, { insertionMode: "replaceSelection", selectionMode: "after", format: "latex" });
+    } finally {
+      this.busy = false;
+    }
+    // ⌘Z right after gives back the typed `*`, for f*g or z^*.
+    this.restore = { before: valueBefore, after: this.mf.value, start: end - r.length, end };
+    this.onChange();
+    return true;
+  }
+
   /** Replace offsets [from, to) with the trigger's structure; caret into its first slot. */
   private replace(from: number, to: number, t: Trigger): void {
+    const before = this.mf.value;
     this.busy = true;
     try {
       this.mf.selection = { ranges: [[from, to]], direction: "forward" };
@@ -146,6 +211,7 @@ export class MathAutocomplete {
     }
     this.barrier = 0;
     this.dismissedAt = null;
+    this.restore = { before, after: this.mf.value, start: from, end: to };
     this.onChange();
   }
 

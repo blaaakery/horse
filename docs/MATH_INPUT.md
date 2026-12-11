@@ -18,7 +18,7 @@ This is the most important part of noted. Every rule here should have a test.
 - Digits and operators are upright.
 - Spaces are optional and never needed for layout.
 - Function names are upright automatically: `sin cos tan log ln exp lim max min`.
-- `*` shows as `·`, and `<=` `>=` `!=` become `≤ ≥ ≠`.
+- `*` shows as `·`, and `<=` `>=` `!=` become `≤ ≥ ≠`. All replacements come from `replacements` in `spec/commands.json`; ⌘Z right after one gives back the typed characters.
 
 ## Autocomplete
 1. While letters are typed, the current run of letters is matched against `spec/commands.json` triggers by prefix.
@@ -29,7 +29,7 @@ This is the most important part of noted. Every rule here should have a test.
    - **↑ / ↓**: change the selection.
    - **Esc**: close the list and **keep the letters as variables**. A variable named `int` must stay possible.
    - Any non-letter: close the list and keep the letters.
-5. **Exact-match auto-insert:** if a trigger has `"auto": true` (for example, Greek letters), it inserts as soon as the exact word is typed and no longer trigger starts with it. Example: `alpha` becomes α right away, but `int` is not `auto`, so it shows the list (∫, ∬, ∮) and waits for Tab.
+5. **Exact-match auto-insert (D-009):** any trigger inserts as soon as its whole word is typed and no longer trigger starts with it, because there is nothing left to choose. Example: `alpha` becomes α and `int` becomes ∫ right away, but `in` shows the list (∫, ∞) and waits. **⌘Z right after an auto-insert** brings the letters back as plain variables, so a variable named `int` still works (D-006).
 
 ## Structures and slots
 - An inserted structure has **slots** (empty placeholders drawn as dashed boxes).
@@ -52,8 +52,8 @@ Note: the mockups' suggestion list shows a separate "Definite integral" entry. T
 
 ## Test cases (start here)
 1. `$` `T` `^` `2` → `T²` in an inline field, in Math Mode.
-2. `int` + Tab → ∫ with the lower-bound slot focused; Tab → upper; Tab → integrand; Tab → differential; Tab → cursor after the structure.
-3. `int` + Esc → the letters `i n t` as three italic variables; the list stays closed.
+2. `int` → ∫ with the lower-bound slot focused (no Tab needed); Tab → upper; Tab → integrand; Tab → differential; Tab → cursor after the structure.
+3. `int` + ⌘Z → the letters `i n t` as three italic variables; nothing re-inserts. (`in` + Esc closes the list and keeps `i n`.)
 4. `alpha` → α immediately (auto), with no list shown.
 5. `GMm/r^2` → a fraction GMm over r², with the cursor in the exponent.
 6. ⌘M in Math Mode → Text Mode, cursor after the field, toolbar button unpressed, status bar says "Text Mode".

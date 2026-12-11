@@ -1,8 +1,8 @@
 // Autocomplete rules from docs/MATH_INPUT.md, tested against the real
 // spec/commands.json (so editing the JSON can't silently break a rule).
 import { describe, expect, it } from "vitest";
-import { decide, functionAtEnd, match } from "./autocomplete";
-import { TRIGGERS, buildTriggers, toMathLiveLatex, type CommandsSpec } from "./commands";
+import { decide, functionAtEnd, match, replacementAt } from "./autocomplete";
+import { REPLACEMENTS, TRIGGERS, buildTriggers, toMathLiveLatex, type CommandsSpec } from "./commands";
 import spec from "../../spec/commands.json";
 
 const names = (run: string) => match(run, TRIGGERS).map((t) => t.trigger);
@@ -71,14 +71,16 @@ describe("rule 2: matching and ranking", () => {
   });
 });
 
-describe("test case 2/3: int shows a list and waits", () => {
-  it("shows ∫, ∬… for int and does not auto-insert", () => {
-    const d = decide("int", TRIGGERS);
-    expect(d.kind).toBe("list");
-    if (d.kind === "list") expect(d.items[0].trigger).toBe("int");
+describe("test case 2/3: int", () => {
+  it("waits with a list while more than one command fits (in -> int, inf)", () => {
+    expect(decide("in", TRIGGERS)).toMatchObject({ kind: "list" });
   });
 
-  it("keeps the letters once dismissed with Esc (D-006)", () => {
+  it("inserts ∫ as soon as int is typed, since nothing longer starts with it (D-009)", () => {
+    expect(decide("int", TRIGGERS)).toMatchObject({ kind: "insert", length: 3, trigger: { trigger: "int", slots: 4 } });
+  });
+
+  it("keeps the letters once dismissed with Esc or ⌘Z (D-006)", () => {
     expect(decide("int", TRIGGERS, { dismissed: true })).toEqual({ kind: "none" });
   });
 });
@@ -100,8 +102,19 @@ describe("rule 5 / test case 4: auto-insert", () => {
     expect(decide("inf", TRIGGERS)).toMatchObject({ kind: "insert", trigger: { latex: "\\infty" } });
   });
 
-  it("does not auto-insert when a non-auto command has the same word (log)", () => {
-    expect(decide("log", TRIGGERS)).toMatchObject({ kind: "list" });
+  it("inserts any command once its word is complete and unique (frac, sum, log)", () => {
+    expect(decide("frac", TRIGGERS)).toMatchObject({ kind: "insert", trigger: { slots: 2 } });
+    expect(decide("sum", TRIGGERS)).toMatchObject({ kind: "insert", trigger: { trigger: "sum" } });
+    // The log command (with a base slot) wins over the plain function name.
+    expect(decide("log", TRIGGERS)).toMatchObject({ kind: "insert", trigger: { kind: "command" } });
+  });
+
+  it("waits while a longer trigger still starts with the word", () => {
+    // Every trigger that is a prefix of another must keep waiting.
+    for (const t of TRIGGERS.filter((x) => x.listed)) {
+      const longer = TRIGGERS.some((x) => x.trigger !== t.trigger && x.trigger.startsWith(t.trigger));
+      expect(decide(t.trigger, TRIGGERS).kind, t.trigger).toBe(longer ? "list" : "insert");
+    }
   });
 
   it("does not auto-insert after Esc", () => {
@@ -140,5 +153,33 @@ describe("test case 7: function names become upright", () => {
   it("leaves plain variables alone", () => {
     expect(decide("GMm", TRIGGERS)).toEqual({ kind: "none" });
     expect(decide("x", TRIGGERS)).toEqual({ kind: "none" });
+  });
+});
+
+describe("replacements", () => {
+  it("turns * into a multiplication dot", () => {
+    expect(replacementAt(["a", "*"], REPLACEMENTS)).toEqual({ length: 1, latex: "\\cdot" });
+  });
+
+  it("handles two-character keys", () => {
+    expect(replacementAt(["x", "-", ">"], REPLACEMENTS)).toEqual({ length: 2, latex: "\\to" });
+    expect(replacementAt(["<", "="], REPLACEMENTS)).toEqual({ length: 2, latex: "\\le" });
+    expect(replacementAt([">", "="], REPLACEMENTS)).toEqual({ length: 2, latex: "\\ge" });
+    expect(replacementAt(["!", "="], REPLACEMENTS)).toEqual({ length: 2, latex: "\\ne" });
+  });
+
+  it("reads MathLive's backslashed symbols as plain characters (\\~ is ~)", () => {
+    expect(replacementAt(["\\~", "="], REPLACEMENTS)).toEqual({ length: 2, latex: "\\approx" });
+  });
+
+  it("leaves everything else alone", () => {
+    expect(replacementAt(["a", "="], REPLACEMENTS)).toBeNull();
+    expect(replacementAt(["-"], REPLACEMENTS)).toBeNull();
+    expect(replacementAt([], REPLACEMENTS)).toBeNull();
+    expect(replacementAt(["\\cdot"], REPLACEMENTS)).toBeNull();
+  });
+
+  it("ignores the JSON's $comment", () => {
+    expect(Object.keys(REPLACEMENTS)).not.toContain("$comment");
   });
 });

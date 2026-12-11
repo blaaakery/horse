@@ -22,7 +22,11 @@ export interface Trigger {
   tabOrder: number[];
   /** Higher ranks first in the list. */
   priority: number;
-  /** Insert as soon as the exact word is typed (MATH_INPUT.md rule 5). */
+  /**
+   * The JSON's `auto` flag. Since D-009 every trigger inserts as soon as its
+   * whole word is typed and nothing longer starts with it, so this is kept
+   * only as data; autocomplete.ts doesn't need it.
+   */
   auto: boolean;
   /** Shown in the suggestion list. Function names never are. */
   listed: boolean;
@@ -111,3 +115,10 @@ export function buildTriggers(s: CommandsSpec = spec as CommandsSpec): Trigger[]
 
 /** Built once; the JSON doesn't change while the app runs. */
 export const TRIGGERS: readonly Trigger[] = buildTriggers();
+
+/** `*` -> \cdot and friends, from the JSON (minus its "$comment"). */
+export function buildReplacements(s: CommandsSpec = spec as CommandsSpec): Record<string, string> {
+  return Object.fromEntries(Object.entries(s.replacements).filter(([k]) => !k.startsWith("$")));
+}
+
+export const REPLACEMENTS: Readonly<Record<string, string>> = buildReplacements();

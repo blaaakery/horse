@@ -219,8 +219,8 @@ export const InlineMath = Node.create<Record<string, never>, InlineMathStorage>(
         editor.view.dispatch(editor.state.tr.setNodeMarkup(at, undefined, { ...current.attrs, latex: mf.value }));
       };
       const autocomplete = new MathAutocomplete(mf, suggestionList(), save);
-      mf.addEventListener("input", () => {
-        autocomplete.onInput();
+      mf.addEventListener("input", (e) => {
+        autocomplete.onInput(e as InputEvent);
         save();
       });
 

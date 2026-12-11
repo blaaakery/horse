@@ -45,17 +45,15 @@ export function decide(run: string, triggers: readonly Trigger[], ctx: Context =
     if (merged) return { kind: "insert", trigger: merged, length: run.length, mergeBefore: true };
   }
 
-  // Rule 5: an exact `auto` trigger inserts at once, but only when no longer
-  // trigger starts with it and no non-auto command has the same word.
-  const exact = triggers.filter((t) => t.trigger === run && t.kind !== "function");
-  const auto = exact.find((t) => t.auto);
+  // Rule 5 (D-009): once the whole word is typed and nothing longer starts
+  // with it, there's nothing left to choose, so insert at once. `int` -> ∫,
+  // but `in` waits (int, inf). ⌘Z right after brings the letters back.
+  const items = match(run, triggers);
+  const exact = items.find((t) => t.trigger === run); // best by priority
   const longer = triggers.some((t) => t.trigger !== run && t.trigger.startsWith(run));
-  if (auto && !longer && !exact.some((t) => !t.auto)) {
-    return { kind: "insert", trigger: auto, length: run.length };
-  }
+  if (exact && !longer) return { kind: "insert", trigger: exact, length: run.length };
 
   // Rule 2: show the list once the run is at least 2 letters and something matches.
-  const items = match(run, triggers);
   if (items.length > 0) return run.length >= 2 ? { kind: "list", items } : NONE;
 
   // Function names become upright on their own, with no list. Checked on
@@ -73,4 +71,31 @@ export function functionAtEnd(run: string, triggers: readonly Trigger[]): Trigge
     }
   }
   return best;
+}
+
+export interface Replacement {
+  /** How many atoms before the caret to replace, e.g. 2 for "->". */
+  length: number;
+  latex: string;
+}
+
+/**
+ * MathLive writes some single symbols with a backslash ("~" is "\\~");
+ * the replacement table uses the plain character.
+ */
+const plain = (atom: string) => atom.replace(/^\\(?=[^A-Za-z]$)/, "");
+
+/**
+ * Instant replacements (`*` -> ·, `->` -> →, `<=` -> ≤…). `before` is the
+ * LaTeX of each atom before the caret, oldest first. Longest key wins, so
+ * a table with both "-" and "->" would still work.
+ */
+export function replacementAt(before: readonly string[], table: Readonly<Record<string, string>>): Replacement | null {
+  const keys = Object.keys(table).sort((a, b) => b.length - a.length);
+  for (const key of keys) {
+    if (key.length > before.length) continue;
+    const tail = before.slice(before.length - key.length).map(plain).join("");
+    if (tail === key) return { length: key.length, latex: table[key] };
+  }
+  return null;
 }
