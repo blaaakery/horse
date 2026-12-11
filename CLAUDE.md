@@ -37,4 +37,5 @@ The stack is locked (Milestone 0 is done). See DECISIONS.md D-001.
 ## Commands
 - `npm run tauri dev`: run the app
 - `npm test`: unit tests
+- `npm run test:e2e`: browser tests for the math behaviors (Playwright; first time only: `npx playwright install chromium`)
 - `npm run lint`

@@ -37,8 +37,8 @@ This is the most important part of noted. Every rule here should have a test.
 - **Space** goes to the next slot and **Shift-Space** to the previous one (D-010). Tab and Shift-Tab do the same.
 - **Space from the last slot** leaves the structure, with the cursor right after it.
 - Space inside something nested in a slot (an exponent, a `/` fraction) leaves that first, one level at a time. In `GMm/r^2` inside an integral: Space leaves the exponent, then the fraction, then goes to the next slot. So `x^2` Space `+1` gives x²+1.
-- Outside any slot, Space only separates words: `r theta` is r·θ.
-- **Space at the very end of the formula** (outside any slot) leaves it: back to Text Mode with the cursor right after the formula, and no space is typed (D-011). So `$` `pi r^2` Space Space `,` gives "πr²," and one more Space starts the next word. Space in the middle of a formula still only separates words.
+- Outside any slot, Space in the *middle* of a formula only separates words (at the very end it leaves the formula, see below). Greek names and commands need no Space: `rtheta` is rθ.
+- **Space at the very end of the formula** (outside any slot) leaves it: back to Text Mode with the cursor right after the formula, and no space is typed (D-011). So `$` `pir^2` Space Space `,` gives "πr²," and one more Space starts the next word. Space in the middle of a formula still only separates words.
 - A Greek name at the end of a word becomes its letter, so no space is needed: `rtheta` → rθ, `dphi` → dφ. It waits while the end could still become a longer name (`xepsi` waits for `epsilon`). Letters typed fast enough to arrive together work too: `pir` → πr.
 - Empty slots are allowed when leaving. For example, an integral with empty bounds is an indefinite integral.
 - Empty slots render as faint boxes on screen and nothing in exports.
@@ -47,7 +47,7 @@ This is the most important part of noted. Every rule here should have a test.
 
 **Hopping over a formula** (D-016): **↓** leaves a formula to its end and **↑** to its start, when there's nothing lower or higher left inside it. In a fraction, ↓ goes from the numerator to the denominator first, and the next ↓ leaves. Together with → entering a formula from before it, that's the quick way from before a formula to after it.
 
-**Units and words: `unit` or `text`** (D-015). Both open a group whose contents are typed upright, not italic, but still inside the formula, so fractions and exponents work: `g = 9.8 unit m/s2` gives g = 9.8 m/s². The group is separate from what's before it, so `/` only takes the unit (9.8 · m/s², not 9.8m over s²). The digit-exponent shortcut works in it (`s2` is s²). Space leaves the group like any slot, and what you type after it is normal math again. The bracket around the group is invisible.
+**Units and words: `unit` or `text`** (D-015). Both open a group whose contents are typed upright, not italic, but still inside the formula, so fractions and exponents work: `g=9.8unit m/s2` gives g = 9.8 m/s². (No Space before `unit`: a Space right at the end of the formula would leave it.) The group is separate from what's before it, so `/` only takes the unit (9.8 · m/s², not 9.8m over s²). The digit-exponent shortcut works in it (`s2` is s²). Space leaves the group like any slot, and what you type after it is normal math again. The bracket around the group is invisible.
 
 **A digit right after a variable is its exponent** (D-013): `x2` → x², `x12` → x¹² (more digits stay in the exponent, and the next key that isn't a digit closes it: `x2+1` is x²+1 with no Space). A digit before a variable is just a number: `2x` stays 2x. This applies after a single letter or a Greek letter (`theta2` → θ²). It does not apply after a number, a bracket, a function name (`sin2` stays sin 2), or anything else, and `_` still makes a subscript (`x_1`). An exponent typed with `^` is different: it stays open until Space or →, because you may be writing something longer (`x^2n`).
 

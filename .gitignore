@@ -11,3 +11,7 @@ src-tauri/gen/schemas/
 !.vscode/extensions.json
 *.swp
 *.swo
+
+# Playwright
+test-results/
+playwright-report/

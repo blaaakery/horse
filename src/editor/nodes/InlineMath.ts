@@ -90,7 +90,10 @@ export const InlineMath = Node.create<Record<string, never>, InlineMathStorage>(
           lastToggle = now;
           const active = this.storage.modes.active;
           if (active) {
-            active.leave("forward");
+            // After this command finishes: leaving dispatches its own
+            // transaction, and doing that inside a command makes ProseMirror
+            // reject the command's own one ("mismatched transaction").
+            setTimeout(() => active.leave("forward"));
             return true;
           }
           return commands.insertInlineMath();
