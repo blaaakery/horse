@@ -10,7 +10,9 @@ import { Node, mergeAttributes, type Editor } from "@tiptap/core";
 import type { Node as PMNode } from "@tiptap/pm/model";
 import { NodeSelection, Plugin, PluginKey, TextSelection } from "@tiptap/pm/state";
 import type { EditorView } from "@tiptap/pm/view";
+import { MathAutocomplete } from "../../math/mathAutocomplete";
 import { createMathField, focusMathField, type MathfieldElement } from "../../math/mathlive";
+import { suggestionList } from "../../ui/SuggestionList";
 import { ModeStore, type ActiveMathField, type LeaveDirection } from "../mathMode";
 
 export interface InlineMathStorage {
@@ -211,10 +213,15 @@ export const InlineMath = Node.create<Record<string, never>, InlineMathStorage>(
       };
 
       // Keep the document's `latex` attribute in step with what's typed.
-      mf.addEventListener("input", () => {
+      const save = () => {
         const at = pos();
         if (at === undefined || mf.value === current.attrs.latex) return;
         editor.view.dispatch(editor.state.tr.setNodeMarkup(at, undefined, { ...current.attrs, latex: mf.value }));
+      };
+      const autocomplete = new MathAutocomplete(mf, suggestionList(), save);
+      mf.addEventListener("input", () => {
+        autocomplete.onInput();
+        save();
       });
 
       // → past the end or ← before the start leaves in that direction.
@@ -229,8 +236,13 @@ export const InlineMath = Node.create<Record<string, never>, InlineMathStorage>(
       mf.addEventListener(
         "keydown",
         (e) => {
+          // The suggestion list gets first pick (Tab, Enter, ↑↓, Esc while open).
+          if (autocomplete.onKeyDown(e)) {
+            e.preventDefault();
+            e.stopPropagation();
+            return;
+          }
           // MathLive's default Esc switches to raw-LaTeX typing; noted's Esc leaves.
-          // (Step 2 adds: Esc closes the suggestion list first, if it's open.)
           const isEsc = e.key === "Escape";
           const isCmdM = e.metaKey && !e.shiftKey && !e.altKey && e.key.toLowerCase() === "m";
           if (isEsc || isCmdM) {
@@ -243,7 +255,10 @@ export const InlineMath = Node.create<Record<string, never>, InlineMathStorage>(
       );
 
       mf.addEventListener("focus", () => modes.enter(field));
-      mf.addEventListener("blur", () => modes.exit(field));
+      mf.addEventListener("blur", () => {
+        autocomplete.close();
+        modes.exit(field);
+      });
 
       return {
         dom,
@@ -265,6 +280,7 @@ export const InlineMath = Node.create<Record<string, never>, InlineMathStorage>(
         // MathLive manages its own DOM.
         ignoreMutation: () => true,
         destroy() {
+          autocomplete.close();
           modes.exit(field);
         },
       };

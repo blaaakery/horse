@@ -1,0 +1,81 @@
+/* Math suggestion list: a plain square Writer-style list box (DESIGN.md). */
+.suggestions {
+  position: fixed;
+  z-index: 50;
+  width: 270px;
+  max-height: 60vh;
+  overflow-y: auto;
+  box-sizing: border-box;
+  border: 1px solid var(--noted-field-border);
+  border-radius: 0;
+  background: var(--noted-field);
+  color: var(--noted-text);
+  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.3);
+  font-family: var(--noted-ui);
+  font-size: var(--noted-toolbar-text);
+  line-height: 1.3;
+  user-select: none;
+  -webkit-user-select: none;
+  cursor: default;
+}
+
+.suggestions__row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 22px;
+  box-sizing: border-box;
+  padding: 3px 8px;
+}
+.suggestions__row[aria-selected="true"] {
+  background: var(--noted-sel);
+  /* tokens.json: `sel` is always used with white text on it. */
+  color: white;
+}
+
+.suggestions__sym {
+  flex: none;
+  width: 56px;
+  overflow: hidden;
+  /* Left, so a wide preview (∫□□ □ d□) is cut at its end, never its start. */
+  text-align: left;
+  white-space: nowrap;
+  font-size: 12px;
+}
+
+.suggestions__name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.suggestions__hint {
+  flex: none;
+  color: var(--noted-muted);
+}
+.suggestions__row[aria-selected="true"] .suggestions__hint {
+  color: inherit;
+}
+
+.suggestions__foot {
+  position: sticky;
+  bottom: 0;
+  padding: 3px 8px;
+  border-top: 1px solid var(--noted-border);
+  background: var(--noted-field);
+  color: var(--noted-muted);
+  font-size: var(--noted-status-text);
+}
+
+/* Marks the typed letters that haven't become anything yet (MATH_INPUT.md
+   rule 3). The whole field already has field shading while it's being
+   edited, so the run is set apart with a line under it instead. */
+.suggestions-run {
+  position: fixed;
+  z-index: 49;
+  box-sizing: border-box;
+  border-bottom: 1px solid var(--noted-sel);
+  pointer-events: none;
+}
