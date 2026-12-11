@@ -1,0 +1,60 @@
+# Math input spec
+
+This is the most important part of noted. Every rule here should have a test.
+
+## Entering and leaving Math Mode
+| Action | Result |
+|---|---|
+| Type `$` in Text Mode | Creates an empty inline math field at the cursor and enters Math Mode. The `$` itself is not inserted. |
+| Type `$` twice quickly (`$$`) at the start of an empty paragraph | Converts the paragraph to a display math block. |
+| ⌘M | Toggles the mode. In Text Mode it creates an inline math field; in Math Mode it leaves the field, putting the cursor right after it. |
+| Esc in Math Mode (no suggestion open) | Leaves the field; the cursor goes after it. |
+| → at the end of the field, or ← at the start | Leaves the field in that direction. |
+| `\$` in Text Mode | Inserts a literal dollar sign. |
+| Backspace into a math field from the right | Selects it first; a second Backspace deletes it. |
+
+## Typing in Math Mode
+- Single letters are italic variables: `x`, `M`.
+- Digits and operators are upright.
+- Spaces are optional and never needed for layout.
+- Function names are upright automatically: `sin cos tan log ln exp lim max min`.
+- `*` shows as `·`, and `<=` `>=` `!=` become `≤ ≥ ≠`.
+
+## Autocomplete
+1. While letters are typed, the current run of letters is matched against `spec/commands.json` triggers by prefix.
+2. When at least one command matches **and** the run is at least 2 letters, a suggestion list appears under the run. The best match is selected. Rank exact matches first, then by `priority` in the JSON, then alphabetically.
+3. While the list is open, the raw letters show with field shading, so it's clear they haven't become anything yet.
+4. Keys while the list is open:
+   - **Tab** or **Enter**: insert the selected command's structure.
+   - **↑ / ↓**: change the selection.
+   - **Esc**: close the list and **keep the letters as variables**. A variable named `int` must stay possible.
+   - Any non-letter: close the list and keep the letters.
+5. **Exact-match auto-insert:** if a trigger has `"auto": true` (for example, Greek letters), it inserts as soon as the exact word is typed and no longer trigger starts with it. Example: `alpha` becomes α right away, but `int` is not `auto`, so it shows the list (∫, ∬, ∮) and waits for Tab.
+
+## Structures and slots
+- An inserted structure has **slots** (empty placeholders drawn as dashed boxes).
+- The cursor goes to the first slot (`slotOrder` in the JSON).
+- **Tab** goes to the next slot and **Shift-Tab** to the previous one.
+- **Tab from the last slot** leaves the structure, with the cursor right after it.
+- Empty slots are allowed when leaving. For example, an integral with empty bounds is an indefinite integral.
+- Empty slots render as faint boxes on screen and nothing in exports.
+
+Note: the mockups' suggestion list shows a separate "Definite integral" entry. That was merged into `int`, whose bounds are optional.
+
+## Special keys
+| Typed | Result |
+|---|---|
+| `/` | Fraction. If there's a term right before the cursor (a number, variable, or bracketed group), it becomes the numerator and the cursor goes to the denominator. Otherwise both slots are empty and the cursor starts in the numerator. |
+| `^` | Superscript slot on the previous term. |
+| `_` | Subscript slot on the previous term. |
+| `(`, `[`, `{`, `\|` | Inserts the matching pair, which grows with its contents. |
+| `->` | → |
+
+## Test cases (start here)
+1. `$` `T` `^` `2` → `T²` in an inline field, in Math Mode.
+2. `int` + Tab → ∫ with the lower-bound slot focused; Tab → upper; Tab → integrand; Tab → differential; Tab → cursor after the structure.
+3. `int` + Esc → the letters `i n t` as three italic variables; the list stays closed.
+4. `alpha` → α immediately (auto), with no list shown.
+5. `GMm/r^2` → a fraction GMm over r², with the cursor in the exponent.
+6. ⌘M in Math Mode → Text Mode, cursor after the field, toolbar button unpressed, status bar says "Text Mode".
+7. `sin` → upright "sin", not italic s·i·n.

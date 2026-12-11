@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Full screen</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Tinos:ital,wght@0,400;0,700;1,400&amp;family=STIX+Two+Text:ital@0;1&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:inherit}
+.m{font-family:Tinos,'Times New Roman',serif;font-style:italic}
+.sy{font-family:'STIX Two Text',serif;font-style:normal}
+.fr{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;margin:0 2px}
+.fr>span:last-child{border-top:1px solid currentColor}
+.ib{width:26px;height:26px;padding:0;border:1px solid transparent;background:transparent;border-radius:2px;color:inherit;display:inline-flex;align-items:center;justify-content:center;cursor:default;font:inherit;text-decoration:none}
+.ib:hover{border-color:rgba(128,128,128,.5);background:rgba(128,128,128,.15)}
+.dot{width:12px;height:12px;border-radius:50%;display:inline-block}
+.mi{padding:0 2px}
+</style>
+</helmet>
+<div style="height:100vh;min-height:640px;position:relative;background:{{c.appbg}};font-family:-apple-system,BlinkMacSystemFont,'Helvetica Neue',sans-serif;font-size:13px;color:{{c.text}};overflow:hidden">
+  <main style="height:100%;overflow:auto;padding:24px 16px;box-sizing:border-box">
+    <article style="position:relative;width:816px;max-width:100%;min-height:1056px;margin:0 auto;box-sizing:border-box;padding:96px;background:{{c.page}};color:{{c.pageText}};box-shadow:0 1px 3px rgba(0,0,0,.35);font-family:Tinos,'Times New Roman',serif;font-size:16px;line-height:1.5">
+<span aria-hidden="true" style="position:absolute;left:84px;top:84px;width:12px;height:12px;border-right:1px solid {{c.marks}};border-bottom:1px solid {{c.marks}}"></span>
+<span aria-hidden="true" style="position:absolute;right:84px;top:84px;width:12px;height:12px;border-left:1px solid {{c.marks}};border-bottom:1px solid {{c.marks}}"></span>
+
+      <h2 style="margin:0 0 8px;font-size:18px;font-weight:700;color:{{c.dim}}">Orbital energy</h2>
+      <p style="margin:0 0 10px;color:{{c.dim}}">A circular orbit is the easy case. Setting gravity equal to the centripetal force gives <span class="m">v</span><sup style="font-size:10px">2</sup> = <span class="fr"><span><span class="m">GM</span></span><span><span class="m">r</span></span></span>, so kinetic energy is exactly half the size of the potential energy, with the opposite sign.</p>
+      <p style="margin:0 0 10px;color:{{c.dim}}">For an ellipse, the same balance holds on average if you swap <span class="m">r</span> for the semi-major axis <span class="m">a</span>.</p>
+      <p style="margin:0">So the total energy of any bound orbit is <span class="m">E</span> = −<span class="fr"><span><span class="m">GMm</span></span><span>2<span class="m">a</span></span></span>, which depends only on the size of the orbit, not its shape<span style="display:inline-block;width:1px;height:18px;background:{{c.pageText}};vertical-align:-4px;margin-left:1px"></span></p>
+    </article>
+  </main>
+  <div role="toolbar" aria-label="Full Screen" style="position:absolute;left:16px;top:16px;background:{{c.tool}};border:1px solid {{c.border}};box-shadow:0 2px 6px rgba(0,0,0,.35);font-size:12px">
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:24px;height:18px;padding:0 6px;background:{{c.title}};border-bottom:1px solid {{c.border}};font-size:11px"><span>Full Screen</span><span aria-hidden="true">×</span></div>
+    <div style="display:flex;align-items:center;gap:1px;padding:3px">
+      <a class="ib" href="Main.dc.html" aria-label="Exit Full Screen" title="Exit Full Screen (Esc)" style="background:{{c.pressed}};border-color:{{c.border}}"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.15" aria-hidden="true"><path d="M2 6V2h4 M14 6V2h-4 M2 10v4h4 M14 10v4h-4"></path></svg></a>
+      <span style="width:1px;height:18px;background:{{c.border}};margin:0 4px"></span>
+      <button class="ib" aria-pressed="true" style="width:auto;padding:0 6px;gap:4px;background:{{c.pressed}};border-color:{{c.border}}"><span class="sy" style="font-size:14px">Σ</span>Math Mode</button>
+      <span style="width:1px;height:18px;background:{{c.border}};margin:0 4px"></span>
+      <button class="ib" style="width:auto;padding:0 6px;gap:5px" aria-label="Focus timer, 18 minutes left"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.2" aria-hidden="true"><circle cx="8" cy="9" r="5.5"></circle><path d="M8 6v3h2.5M6.5 1.5h3"></path></svg>18:00</button>
+      <span style="padding:0 6px;color:{{c.muted}}">164 words this session</span>
+    </div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["Dark","Light"],"default":"Dark"},"$preview":{"width":1440,"height":900}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const dark = (this.props.theme ?? 'Dark') === 'Dark';
+    const c = dark ? {"menubar": "#2C2C2E", "title": "#353535", "tool": "#3C3C3C", "border": "#555555", "field": "#2A2A2A", "fieldBorder": "#606060", "text": "#E6E6E6", "muted": "#B4B4B4", "appbg": "#1F1F1F", "page": "#2B2B2B", "pageText": "#E3E3E3", "shade": "#4D4D4D", "sel": "#2A6099", "marks": "#707070", "ruler": "#2B2B2B", "pressed": "#2A2A2A", "deck": "#363636", "dim": "#9A9A9A", "chartBg": "#2B2B2B", "grid": "#454545", "l1": "#5B9BE0", "l2": "#FF6A3D", "l3": "#7BC043", "shapeFill": "#3465A4", "shapeLine": "#729FCF", "shapeText": "#FFFFFF"} : {"menubar": "#E9E9E9", "title": "#E2E2E2", "tool": "#F0F0F0", "border": "#C4C4C4", "field": "#FFFFFF", "fieldBorder": "#A8A8A8", "text": "#1E1E1E", "muted": "#555555", "appbg": "#D3D3D3", "page": "#FFFFFF", "pageText": "#000000", "shade": "#D9D9D9", "sel": "#2A6099", "marks": "#B0B0B0", "ruler": "#FFFFFF", "pressed": "#D6D6D6", "deck": "#F5F5F5", "dim": "#6A6A6A", "chartBg": "#FFFFFF", "grid": "#E0E0E0", "l1": "#004586", "l2": "#FF420E", "l3": "#579D1C", "shapeFill": "#729FCF", "shapeLine": "#3465A4", "shapeText": "#000000"};
+    return { c };
+  }
+}
+</script>
+</body>
+</html>

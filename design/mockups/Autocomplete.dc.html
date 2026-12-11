@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Autocomplete walkthrough</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Tinos:ital,wght@0,400;0,700;1,400&amp;family=STIX+Two+Text:ital@0;1&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:inherit}
+.m{font-family:Tinos,'Times New Roman',serif;font-style:italic}
+.sy{font-family:'STIX Two Text',serif;font-style:normal}
+.fr{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;margin:0 2px}
+.fr>span:last-child{border-top:1px solid currentColor}
+.ib{width:26px;height:26px;padding:0;border:1px solid transparent;background:transparent;border-radius:2px;color:inherit;display:inline-flex;align-items:center;justify-content:center;cursor:default;font:inherit;text-decoration:none}
+.ib:hover{border-color:rgba(128,128,128,.5);background:rgba(128,128,128,.15)}
+.dot{width:12px;height:12px;border-radius:50%;display:inline-block}
+.mi{padding:0 2px}
+</style>
+</helmet>
+<div style="width:1280px;height:760px;box-sizing:border-box;padding:36px 48px;background:{{c.page}};color:{{c.pageText}};font-family:-apple-system,BlinkMacSystemFont,'Helvetica Neue',sans-serif;font-size:13px;display:flex;flex-direction:column;gap:18px">
+  <div>
+    <h1 style="margin:0 0 4px;font-family:Tinos,serif;font-size:26px;font-weight:700">Typing math without LaTeX</h1>
+    <p style="margin:0;color:{{c.dim}};font-size:14px">In Math Mode, words that match a command are offered as a suggestion. Tab inserts the structure with empty slots; Tab moves between slots.</p>
+  </div>
+  <div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-top:1px solid {{c.border}};border-left:1px solid {{c.border}}">
+    <div style="border-right:1px solid {{c.border}};border-bottom:1px solid {{c.border}};padding:6px 14px;background:{{c.tool}};font-weight:700;font-size:12px">1. Type</div><div style="border-right:1px solid {{c.border}};border-bottom:1px solid {{c.border}};padding:6px 14px;background:{{c.tool}};font-weight:700;font-size:12px">2. Suggestion</div><div style="border-right:1px solid {{c.border}};border-bottom:1px solid {{c.border}};padding:6px 14px;background:{{c.tool}};font-weight:700;font-size:12px">3. Insert (Tab)</div><div style="border-right:1px solid {{c.border}};border-bottom:1px solid {{c.border}};padding:6px 14px;background:{{c.tool}};font-weight:700;font-size:12px">4. Fill slots (Tab)</div>
+    <div style="border-right:1px solid {{c.border}};border-bottom:1px solid {{c.border}};padding:12px 14px;height:84px;display:flex;align-items:center;justify-content:center;font-family:Tinos,serif;font-size:22px"><span class="m">W</span>&nbsp;=&nbsp;<span style="background:{{c.shade}};padding:0 3px">int</span></div>
+    <div style="border-right:1px solid {{c.border}};border-bottom:1px solid {{c.border}};padding:12px 14px;height:84px;display:flex;align-items:center;justify-content:center">
+      <div style="width:190px;border:1px solid {{c.fieldBorder}};background:{{c.field}};color:{{c.text}};font-size:12px"><div style="display:flex;gap:8px;padding:3px 8px;background:{{c.sel}};color:#fff"><span class="sy">∫</span>Integral<span style="margin-left:auto">Tab</span></div><div style="display:flex;gap:8px;padding:3px 8px"><span class="sy">∬</span>Double integral</div></div>
+    </div>
+    <div style="border-right:1px solid {{c.border}};border-bottom:1px solid {{c.border}};padding:12px 14px;height:84px;display:flex;align-items:center;justify-content:center;font-family:Tinos,serif;font-size:22px"><span class="m">W</span>&nbsp;=&nbsp;<span class="sy" style="font-size:36px">∫</span><span style="display:inline-flex;flex-direction:column;justify-content:space-between;height:46px"><span style="display:inline-block;width:11px;height:11px;border:1px dashed {{c.marks}};vertical-align:middle"></span><span style="display:inline-block;width:11px;height:11px;border:1px dashed {{c.sel}};background:{{c.shade}};vertical-align:middle"></span></span>&nbsp;<span style="display:inline-block;width:28px;height:18px;border:1px dashed {{c.marks}};vertical-align:middle"></span>&nbsp;<span class="m">d</span><span style="display:inline-block;width:11px;height:16px;border:1px dashed {{c.marks}};vertical-align:middle"></span></div>
+    <div style="border-right:1px solid {{c.border}};border-bottom:1px solid {{c.border}};padding:12px 14px;height:84px;display:flex;align-items:center;justify-content:center;font-family:Tinos,serif;font-size:20px"><span class="m">W</span>&nbsp;=&nbsp;<span class="sy" style="font-size:34px">∫</span><span style="display:inline-flex;flex-direction:column;justify-content:space-between;height:46px;font-size:12px"><span><span class="m">r</span>₂</span><span><span class="m">r</span>₁</span></span>&nbsp;<span class="fr" style="font-size:16px"><span><span class="m">GMm</span></span><span><span class="m">r</span>²</span></span>&nbsp;<span class="m">dr</span></div>
+    <div style="border-right:1px solid {{c.border}};border-bottom:1px solid {{c.border}};padding:12px 14px;color:{{c.dim}};line-height:1.45">Letters stay raw, with field shading, while they could still become a command.</div>
+    <div style="border-right:1px solid {{c.border}};border-bottom:1px solid {{c.border}};padding:12px 14px;color:{{c.dim}};line-height:1.45">Best match first. Esc keeps the letters, so a variable named <span class="m">int</span> still works.</div>
+    <div style="border-right:1px solid {{c.border}};border-bottom:1px solid {{c.border}};padding:12px 14px;color:{{c.dim}};line-height:1.45">Empty slots appear. The cursor starts in the lower bound.</div>
+    <div style="border-right:1px solid {{c.border}};border-bottom:1px solid {{c.border}};padding:12px 14px;color:{{c.dim}};line-height:1.45">Tab jumps slot to slot. Tab from the last slot leaves the structure.</div>
+  </div>
+  <div style="display:flex;gap:40px;align-items:flex-start">
+    <div style="flex:1">
+      <div style="font-weight:700;margin-bottom:6px">Starter commands</div>
+      <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));border-top:1px solid {{c.border}};border-left:1px solid {{c.border}}">
+        <sc-for list="{{cmds}}" as="x" hint-placeholder-count="8"><div style="border-right:1px solid {{c.border}};border-bottom:1px solid {{c.border}};padding:12px 14px;padding:6px 10px;display:flex;gap:10px;align-items:center"><span style="font-family:Menlo,monospace;font-size:12px;border:1px solid {{c.fieldBorder}};background:{{c.field}};color:{{c.text}};padding:0 5px;min-width:44px;text-align:center">{{x.k}}</span><span class="sy" style="width:22px;text-align:center;font-size:15px">{{x.s}}</span><span style="color:{{c.dim}}">{{x.t}}</span></div></sc-for>
+      </div>
+    </div>
+    <div style="width:420px;display:flex;flex-direction:column;gap:10px;line-height:1.5">
+      <div style="font-weight:700">Text Mode and Math Mode</div>
+      <p style="margin:0"><b>Text Mode</b> is ordinary typing; nothing autocompletes. Type <span style="font-family:Menlo,monospace;font-size:12px;border:1px solid {{c.fieldBorder}};background:{{c.field}};padding:0 5px">$</span> or press <span style="font-family:Menlo,monospace;font-size:12px;border:1px solid {{c.fieldBorder}};background:{{c.field}};padding:0 5px">⌘M</span> to start an inline formula.</p>
+      <p style="margin:0"><b>Math Mode</b> sets letters as italic variables and offers commands. The <b>Math Mode</b> toolbar button stays pressed and the status bar says Math Mode, so the current mode is always visible.</p>
+    </div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["Dark","Light"],"default":"Dark"},"$preview":{"width":1280,"height":760}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const dark = (this.props.theme ?? 'Dark') === 'Dark';
+    const c = dark ? {"menubar": "#2C2C2E", "title": "#353535", "tool": "#3C3C3C", "border": "#555555", "field": "#2A2A2A", "fieldBorder": "#606060", "text": "#E6E6E6", "muted": "#B4B4B4", "appbg": "#1F1F1F", "page": "#2B2B2B", "pageText": "#E3E3E3", "shade": "#4D4D4D", "sel": "#2A6099", "marks": "#707070", "ruler": "#2B2B2B", "pressed": "#2A2A2A", "deck": "#363636", "dim": "#9A9A9A", "chartBg": "#2B2B2B", "grid": "#454545", "l1": "#5B9BE0", "l2": "#FF6A3D", "l3": "#7BC043", "shapeFill": "#3465A4", "shapeLine": "#729FCF", "shapeText": "#FFFFFF"} : {"menubar": "#E9E9E9", "title": "#E2E2E2", "tool": "#F0F0F0", "border": "#C4C4C4", "field": "#FFFFFF", "fieldBorder": "#A8A8A8", "text": "#1E1E1E", "muted": "#555555", "appbg": "#D3D3D3", "page": "#FFFFFF", "pageText": "#000000", "shade": "#D9D9D9", "sel": "#2A6099", "marks": "#B0B0B0", "ruler": "#FFFFFF", "pressed": "#D6D6D6", "deck": "#F5F5F5", "dim": "#6A6A6A", "chartBg": "#FFFFFF", "grid": "#E0E0E0", "l1": "#004586", "l2": "#FF420E", "l3": "#579D1C", "shapeFill": "#729FCF", "shapeLine": "#3465A4", "shapeText": "#000000"};
+    const cmds = [
+      {k:'/', s:'a⁄b', t:'Fraction'}, {k:'^  _', s:'xⁿ', t:'Superscript, subscript'},
+      {k:'sqrt', s:'√', t:'Square root'}, {k:'sum', s:'Σ', t:'Sum with bounds'},
+      {k:'alpha', s:'α', t:'Greek letters'}, {k:'->', s:'→', t:'Arrow'},
+      {k:'vec', s:'v⃗', t:'Vector'}, {k:'sin', s:'sin', t:'Upright function names'}
+    ];
+    return { c, cmds };
+  }
+}
+</script>
+</body>
+</html>

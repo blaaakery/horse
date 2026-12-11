@@ -1,0 +1,383 @@
+{
+  "$comment": "Autocomplete commands for Math Mode. See docs/MATH_INPUT.md. 'latex' uses #0, #1... for slots in slotOrder; MathLive placeholders are \\placeholder{}.",
+  "commands": [
+    {
+      "trigger": "int",
+      "name": "Integral",
+      "latex": "\\int_{#0}^{#1} #2 \\,d#3",
+      "slots": [
+        "lower",
+        "upper",
+        "integrand",
+        "variable"
+      ],
+      "slotOrder": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "priority": 10,
+      "note": "Bounds are optional: leaving them empty gives an indefinite integral."
+    },
+    {
+      "trigger": "iint",
+      "name": "Double integral",
+      "latex": "\\iint #0",
+      "slots": [
+        "integrand"
+      ],
+      "slotOrder": [
+        0
+      ],
+      "priority": 5
+    },
+    {
+      "trigger": "oint",
+      "name": "Contour integral",
+      "latex": "\\oint #0",
+      "slots": [
+        "integrand"
+      ],
+      "slotOrder": [
+        0
+      ],
+      "priority": 4
+    },
+    {
+      "trigger": "sum",
+      "name": "Sum",
+      "latex": "\\sum_{#0}^{#1} #2",
+      "slots": [
+        "lower",
+        "upper",
+        "body"
+      ],
+      "slotOrder": [
+        0,
+        1,
+        2
+      ],
+      "priority": 10
+    },
+    {
+      "trigger": "prod",
+      "name": "Product",
+      "latex": "\\prod_{#0}^{#1} #2",
+      "slots": [
+        "lower",
+        "upper",
+        "body"
+      ],
+      "slotOrder": [
+        0,
+        1,
+        2
+      ],
+      "priority": 6
+    },
+    {
+      "trigger": "lim",
+      "name": "Limit",
+      "latex": "\\lim_{#0 \\to #1} #2",
+      "slots": [
+        "variable",
+        "value",
+        "expression"
+      ],
+      "slotOrder": [
+        0,
+        1,
+        2
+      ],
+      "priority": 8
+    },
+    {
+      "trigger": "sqrt",
+      "name": "Square root",
+      "latex": "\\sqrt{#0}",
+      "slots": [
+        "radicand"
+      ],
+      "slotOrder": [
+        0
+      ],
+      "priority": 10,
+      "auto": true
+    },
+    {
+      "trigger": "nthroot",
+      "name": "nth root",
+      "latex": "\\sqrt[#0]{#1}",
+      "slots": [
+        "index",
+        "radicand"
+      ],
+      "slotOrder": [
+        0,
+        1
+      ],
+      "priority": 5
+    },
+    {
+      "trigger": "frac",
+      "name": "Fraction",
+      "latex": "\\frac{#0}{#1}",
+      "slots": [
+        "numerator",
+        "denominator"
+      ],
+      "slotOrder": [
+        0,
+        1
+      ],
+      "priority": 7
+    },
+    {
+      "trigger": "deriv",
+      "name": "Derivative",
+      "latex": "\\frac{d#0}{d#1}",
+      "slots": [
+        "function",
+        "variable"
+      ],
+      "slotOrder": [
+        0,
+        1
+      ],
+      "priority": 6
+    },
+    {
+      "trigger": "pderiv",
+      "name": "Partial derivative",
+      "latex": "\\frac{\\partial #0}{\\partial #1}",
+      "slots": [
+        "function",
+        "variable"
+      ],
+      "slotOrder": [
+        0,
+        1
+      ],
+      "priority": 5
+    },
+    {
+      "trigger": "vec",
+      "name": "Vector",
+      "latex": "\\vec{#0}",
+      "slots": [
+        "symbol"
+      ],
+      "slotOrder": [
+        0
+      ],
+      "priority": 7
+    },
+    {
+      "trigger": "hat",
+      "name": "Hat",
+      "latex": "\\hat{#0}",
+      "slots": [
+        "symbol"
+      ],
+      "slotOrder": [
+        0
+      ],
+      "priority": 4
+    },
+    {
+      "trigger": "bar",
+      "name": "Bar",
+      "latex": "\\bar{#0}",
+      "slots": [
+        "symbol"
+      ],
+      "slotOrder": [
+        0
+      ],
+      "priority": 4
+    },
+    {
+      "trigger": "abs",
+      "name": "Absolute value",
+      "latex": "\\left|#0\\right|",
+      "slots": [
+        "expression"
+      ],
+      "slotOrder": [
+        0
+      ],
+      "priority": 6
+    },
+    {
+      "trigger": "matrix",
+      "name": "Matrix 2×2",
+      "latex": "\\begin{pmatrix}#0 & #1\\\\ #2 & #3\\end{pmatrix}",
+      "slots": [
+        "a11",
+        "a12",
+        "a21",
+        "a22"
+      ],
+      "slotOrder": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "priority": 5
+    },
+    {
+      "trigger": "log",
+      "name": "Logarithm",
+      "latex": "\\log_{#0}#1",
+      "slots": [
+        "base",
+        "argument"
+      ],
+      "slotOrder": [
+        1,
+        0
+      ],
+      "priority": 5
+    },
+    {
+      "trigger": "inf",
+      "name": "Infinity",
+      "latex": "\\infty",
+      "slots": [],
+      "slotOrder": [],
+      "priority": 8,
+      "auto": true
+    },
+    {
+      "trigger": "deg",
+      "name": "Degree",
+      "latex": "^{\\circ}",
+      "slots": [],
+      "slotOrder": [],
+      "priority": 5,
+      "auto": true
+    },
+    {
+      "trigger": "pm",
+      "name": "Plus-minus",
+      "latex": "\\pm",
+      "slots": [],
+      "slotOrder": [],
+      "priority": 5,
+      "auto": true
+    },
+    {
+      "trigger": "approx",
+      "name": "Approximately",
+      "latex": "\\approx",
+      "slots": [],
+      "slotOrder": [],
+      "priority": 5,
+      "auto": true
+    },
+    {
+      "trigger": "partial",
+      "name": "Partial",
+      "latex": "\\partial",
+      "slots": [],
+      "slotOrder": [],
+      "priority": 4,
+      "auto": true
+    },
+    {
+      "trigger": "nabla",
+      "name": "Nabla",
+      "latex": "\\nabla",
+      "slots": [],
+      "slotOrder": [],
+      "priority": 3,
+      "auto": true
+    },
+    {
+      "trigger": "sun",
+      "name": "Solar symbol",
+      "latex": "\\odot",
+      "slots": [],
+      "slotOrder": [],
+      "priority": 3,
+      "note": "For M☉, L☉ in astronomy"
+    }
+  ],
+  "greek": {
+    "$comment": "All auto-insert. Capitalized trigger gives the capital letter.",
+    "letters": [
+      "alpha",
+      "beta",
+      "gamma",
+      "delta",
+      "epsilon",
+      "zeta",
+      "eta",
+      "theta",
+      "iota",
+      "kappa",
+      "lambda",
+      "mu",
+      "nu",
+      "xi",
+      "pi",
+      "rho",
+      "sigma",
+      "tau",
+      "upsilon",
+      "phi",
+      "chi",
+      "psi",
+      "omega"
+    ],
+    "capitals": [
+      "Gamma",
+      "Delta",
+      "Theta",
+      "Lambda",
+      "Xi",
+      "Pi",
+      "Sigma",
+      "Upsilon",
+      "Phi",
+      "Psi",
+      "Omega"
+    ]
+  },
+  "functions": {
+    "$comment": "Rendered upright automatically, no suggestion list.",
+    "names": [
+      "sin",
+      "cos",
+      "tan",
+      "sec",
+      "csc",
+      "cot",
+      "arcsin",
+      "arccos",
+      "arctan",
+      "sinh",
+      "cosh",
+      "tanh",
+      "log",
+      "ln",
+      "exp",
+      "max",
+      "min",
+      "det",
+      "gcd"
+    ]
+  },
+  "replacements": {
+    "$comment": "Instant replacements while typing in Math Mode.",
+    "*": "\\cdot",
+    "->": "\\to",
+    "<-": "\\leftarrow",
+    "<=": "\\le",
+    ">=": "\\ge",
+    "!=": "\\ne",
+    "~=": "\\approx"
+  }
+}
