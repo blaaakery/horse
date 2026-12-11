@@ -19,7 +19,7 @@ export function App() {
 
   return (
     <div className="app">
-      {editor && <FormattingToolbar editor={editor} />}
+      {editor && <FormattingToolbar editor={editor} mode={mode} />}
       <main className="app__document">
         <Page>
           <EditorContent editor={editor} />

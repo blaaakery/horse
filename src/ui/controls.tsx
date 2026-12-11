@@ -12,14 +12,16 @@ export function ToolButton(props: {
   /** Tooltip; defaults to the label. */
   title?: string;
   pressed?: boolean;
+  /** Fits a word next to the icon, like "Σ Math Mode". */
+  wide?: boolean;
   onClick: () => void;
   children: ReactNode;
 }) {
-  const { label, title, pressed, onClick, children } = props;
+  const { label, title, pressed, wide, onClick, children } = props;
   return (
     <button
       type="button"
-      className="tb"
+      className={wide ? "tb tb--wide" : "tb"}
       aria-label={label}
       aria-pressed={pressed}
       title={title ?? label}

@@ -22,8 +22,10 @@ export type Decision =
    * Replace the last `length` letters of the run with `trigger`.
    * `mergeBefore`: also replace the function name just before the run
    * (\sin + "h" -> \sinh).
+   * `after`: letters typed after the name that stay as they are. The
+   * `length` letters end just before them ("pir" -> π then "r").
    */
-  | { kind: "insert"; trigger: Trigger; length: number; mergeBefore?: boolean };
+  | { kind: "insert"; trigger: Trigger; length: number; mergeBefore?: boolean; after?: string };
 
 export interface Context {
   /** The user pressed Esc for this run: keep it as plain letters (D-006). */
@@ -64,7 +66,23 @@ export function decide(run: string, triggers: readonly Trigger[], ctx: Context =
   // Function names become upright on their own, with no list. Checked on
   // the end of the run, so "xsin" becomes x·sin.
   const fn = functionAtEnd(run, triggers);
-  return fn ? { kind: "insert", trigger: fn, length: fn.trigger.length } : NONE;
+  if (fn) return { kind: "insert", trigger: fn, length: fn.trigger.length };
+
+  // Typed too fast for the check after each letter: "pir" arrives at once.
+  // The run spells nothing, so a Greek name inside it is finished: π, then r.
+  const inner = greekInside(run, triggers);
+  return inner ?? NONE;
+}
+
+/** The last Greek name inside a run that spells nothing ("pir" -> pi + "r"). */
+function greekInside(run: string, triggers: readonly Trigger[]): Decision | null {
+  if (match(run, triggers).length > 0) return null;
+  for (let end = run.length - 1; end >= 2; end--) {
+    const head = run.slice(0, end);
+    const t = greekAtEnd(head, triggers) ?? triggers.find((g) => g.kind === "greek" && g.trigger === head);
+    if (t) return { kind: "insert", trigger: t, length: t.trigger.length, after: run.slice(end) };
+  }
+  return null;
 }
 
 /**

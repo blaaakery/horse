@@ -12,6 +12,7 @@ import { Indent } from "./indent";
 import { InlineMath } from "./nodes/InlineMath";
 import { NotedShortcuts } from "./shortcuts";
 import { TabKey } from "./tabKey";
+import { DragSelect } from "./dragSelect";
 
 export const HEADING_LEVELS = [1, 2, 3] as const;
 
@@ -47,5 +48,6 @@ export function noteExtensions(): Extensions {
     InlineMath,
     NotedShortcuts,
     TabKey,
+    DragSelect,
   ];
 }

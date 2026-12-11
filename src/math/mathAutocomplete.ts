@@ -113,8 +113,9 @@ export class MathAutocomplete {
     } else {
       this.close();
       if (d.kind === "insert") {
-        const from = run.end - d.length - (d.mergeBefore ? 1 : 0);
-        this.replace(from, run.end, d.trigger);
+        const after = d.after ?? "";
+        const from = run.end - after.length - d.length - (d.mergeBefore ? 1 : 0);
+        this.replace(from, run.end, d.trigger, after);
       }
     }
   }
@@ -201,13 +202,14 @@ export class MathAutocomplete {
   }
 
   /** Replace offsets [from, to) with the trigger's structure; caret into its first slot. */
-  private replace(from: number, to: number, t: Trigger): void {
+  /** `after`: plain letters that follow the inserted symbol (Greek only, no slots). */
+  private replace(from: number, to: number, t: Trigger, after = ""): void {
     const before = this.mf.value;
     this.busy = true;
     try {
       const d = this.slots.ownEdit(to, () => {
         this.mf.selection = { ranges: [[from, to]], direction: "forward" };
-        this.mf.insert(t.latex, {
+        this.mf.insert(t.latex + after, {
           insertionMode: "replaceSelection",
           selectionMode: t.slots > 0 ? "placeholder" : "after",
           format: "latex",

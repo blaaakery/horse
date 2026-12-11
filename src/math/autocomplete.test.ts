@@ -215,3 +215,15 @@ describe("Greek names at the end of a word (rtheta -> rθ)", () => {
     expect(decide("dr", TRIGGERS)).toEqual({ kind: "none" });
   });
 });
+
+describe("letters that arrive together (typed fast)", () => {
+  it("finishes a Greek name the run has moved past", () => {
+    expect(decide("pir", TRIGGERS)).toMatchObject({ kind: "insert", length: 2, after: "r", trigger: { latex: "\\pi" } });
+    expect(decide("xthetax", TRIGGERS)).toMatchObject({ kind: "insert", length: 5, after: "x" });
+  });
+
+  it("doesn't fire while the run still spells something", () => {
+    expect(decide("pr", TRIGGERS)).toMatchObject({ kind: "list" }); // prod
+    expect(decide("GMm", TRIGGERS)).toEqual({ kind: "none" });
+  });
+});

@@ -46,3 +46,9 @@
   font-size: 12px;
   padding: 0 2px;
 }
+
+/* The Σ on the Math Mode button, in the document font like the mockup. */
+.fmtbar__sigma {
+  font-family: var(--noted-document);
+  font-size: 14px;
+}

@@ -40,14 +40,34 @@ function mathFieldAt(view: EditorView, pos: number): MathfieldElement | null {
   return dom instanceof HTMLElement ? dom.querySelector("math-field") : null;
 }
 
-/** Move the keyboard into the field at `pos`. Waits a tick for the node view to mount. */
+/**
+ * Move the keyboard into the field at `pos`. Waits for the node view to
+ * mount, then keeps trying for a few frames: right after a native menu click
+ * the window isn't active yet, and a single focus() is silently dropped
+ * (Math ▸ Math Mode inserted a field but never entered it).
+ */
 function enterFieldAt(editor: Editor, pos: number, where: "start" | "end"): void {
-  setTimeout(() => {
+  let tries = 0;
+  const attempt = () => {
     if (editor.isDestroyed) return;
     const mf = mathFieldAt(editor.view, pos);
-    if (mf) focusMathField(mf, where);
-  });
+    if (mf) {
+      if (mf.hasFocus()) return;
+      focusMathField(mf, where);
+      if (mf.hasFocus()) return;
+    }
+    if (++tries < 30) requestAnimationFrame(attempt);
+  };
+  setTimeout(attempt);
 }
+
+/**
+ * ⌘M can arrive twice for one press, from the native menu's shortcut and
+ * from the editor's own key binding. Two toggles cancel out (in, then
+ * straight back out), so a repeat this soon is ignored.
+ */
+const TOGGLE_REPEAT_MS = 250;
+let lastToggle = 0;
 
 export const InlineMath = Node.create<Record<string, never>, InlineMathStorage>({
   name: "inlineMath",
@@ -97,6 +117,9 @@ export const InlineMath = Node.create<Record<string, never>, InlineMathStorage>(
       toggleMathMode:
         () =>
         ({ commands }) => {
+          const now = Date.now();
+          if (now - lastToggle < TOGGLE_REPEAT_MS) return true;
+          lastToggle = now;
           const active = this.storage.modes.active;
           if (active) {
             active.leave("forward");
@@ -264,6 +287,15 @@ export const InlineMath = Node.create<Record<string, never>, InlineMathStorage>(
           if (isNext && !e.metaKey && !e.ctrlKey && !e.altKey && slots.tab(e.shiftKey ? -1 : 1)) {
             e.preventDefault();
             e.stopPropagation();
+            return;
+          }
+          // Space at the very end of the formula (not in any slot) is "done":
+          // back to Text Mode, and the space is typed there (D-011).
+          if (e.key === " " && !e.shiftKey && !e.metaKey && !e.ctrlKey && !e.altKey && mf.position === mf.lastOffset) {
+            e.preventDefault();
+            e.stopPropagation();
+            field.leave("forward");
+            editor.view.dispatch(editor.state.tr.insertText(" "));
           }
         },
         { capture: true },

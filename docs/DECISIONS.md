@@ -29,3 +29,6 @@ SwiftUI would feel the most native, but macOS has no rich-text editor with embed
 - **Graph library:** custom SVG vs Function Plot vs a Desmos API embed (license?). Decide at Milestone 6.
 - **Sync:** iCloud Drive folder vs nothing. Probably nothing for v1.
 - **Custom commands:** an in-app editor, or just editing a JSON file in the settings folder?
+
+## D-011: Space at the end of a formula leaves it (decided 2026-12-11)
+With Space already moving between slots, Space at the very end of a formula (not inside any slot) means "done": it goes back to Text Mode and types the space there. Typing an inline formula in a sentence is then `$`, the math, Space, and keep writing. Space in the middle of a formula still separates words (`r theta`), so a variable after a space is still possible by moving the cursor back. Esc and ⌘M still leave without a space.

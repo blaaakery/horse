@@ -20,9 +20,10 @@
   color: white;
 }
 
-/* Writer's "Default Paragraph Style": no space above, 0.14″ below. */
+/* No space above or below paragraphs: Enter starts the next line right
+   under the last one, like Writer's "Default Paragraph Style". */
 .note p {
-  margin: 0 0 0.14in;
+  margin: 0;
 }
 
 .note h1,
@@ -39,13 +40,13 @@
 
 .note ul,
 .note ol {
-  margin: 0 0 0.14in;
+  margin: 0;
   padding-left: 0.25in;
 }
 .note li > p { margin: 0; }
 
 .note blockquote {
-  margin: 0 0 0.14in;
+  margin: 0;
   padding-left: 0.2in;
   border-left: 1px solid var(--noted-marks);
 }

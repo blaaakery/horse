@@ -14,6 +14,12 @@
   font: inherit;
   cursor: default;
 }
+.tb--wide {
+  width: auto;
+  padding: 0 6px;
+  gap: 4px;
+}
+
 .tb:hover {
   border-color: var(--noted-border);
 }

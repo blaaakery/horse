@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { useEditorState, type Editor } from "@tiptap/react";
 import { ACTIONS, type ActionId } from "../editor/actions";
+import type { Mode } from "../editor/mathMode";
 import {
   FONTS,
   FONT_SIZES,
@@ -31,17 +32,23 @@ const FONT_OPTIONS = FONTS.map((f) => ({ value: f, label: f }));
 const SIZE_OPTIONS = FONT_SIZES.map((s) => ({ value: s, label: formatSize(s) }));
 
 /** A toolbar button for an editor action: label, shortcut and command all come from ACTIONS. */
-function ActionButton(props: { editor: Editor; action: ActionId; pressed?: boolean; children: ReactNode }) {
+function ActionButton(props: { editor: Editor; action: ActionId; pressed?: boolean; wide?: boolean; children: ReactNode }) {
   const a = ACTIONS[props.action];
   return (
-    <ToolButton label={a.label} title={tooltip(a)} pressed={props.pressed} onClick={() => a.run(props.editor)}>
+    <ToolButton
+      label={a.label}
+      title={tooltip(a)}
+      pressed={props.pressed}
+      wide={props.wide}
+      onClick={() => a.run(props.editor)}
+    >
       {props.children}
     </ToolButton>
   );
 }
 
-/** Writer's Formatting toolbar, 32 px tall. The Math Mode toggle joins it in Milestone 2. */
-export function FormattingToolbar({ editor }: { editor: Editor }) {
+/** Writer's Formatting toolbar, 32 px tall, ending with the Math Mode toggle. */
+export function FormattingToolbar({ editor, mode }: { editor: Editor; mode: Mode }) {
   // Re-render only when something the toolbar shows actually changes.
   const s = useEditorState({ editor, selector: ({ editor: e }) => readToolbarState(e), equalityFn: sameToolbarState });
   const run = () => editor.chain().focus();
@@ -137,6 +144,15 @@ export function FormattingToolbar({ editor }: { editor: Editor }) {
       </ActionButton>
       <ActionButton editor={editor} action="outdent">
         <Icon name="outdent" />
+      </ActionButton>
+
+      <Separator />
+      {/* Pressed while Math Mode is on: one of the three places the mode always shows (DESIGN.md). */}
+      <ActionButton editor={editor} action="mathMode" pressed={mode === "math"} wide>
+        <span className="fmtbar__sigma" aria-hidden="true">
+          Σ
+        </span>
+        Math Mode
       </ActionButton>
     </div>
   );
