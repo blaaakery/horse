@@ -257,8 +257,11 @@ export const InlineMath = Node.create<Record<string, never>, InlineMathStorage>(
             field.leave("forward");
             return;
           }
-          // Tab / Shift-Tab move between slots (MATH_INPUT.md "Structures and slots").
-          if (e.key === "Tab" && !e.metaKey && !e.ctrlKey && !e.altKey && slots.tab(e.shiftKey ? -1 : 1)) {
+          // Space / Shift-Space (or Tab / Shift-Tab) move between slots
+          // (MATH_INPUT.md "Structures and slots", D-010). Outside any slot,
+          // Space falls through and still separates words ("r theta").
+          const isNext = e.key === " " || e.key === "Tab";
+          if (isNext && !e.metaKey && !e.ctrlKey && !e.altKey && slots.tab(e.shiftKey ? -1 : 1)) {
             e.preventDefault();
             e.stopPropagation();
           }

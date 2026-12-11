@@ -34,9 +34,10 @@ This is the most important part of noted. Every rule here should have a test.
 ## Structures and slots
 - An inserted structure has **slots** (empty placeholders drawn as dashed boxes).
 - The cursor goes to the first slot (`slotOrder` in the JSON).
-- **Tab** goes to the next slot and **Shift-Tab** to the previous one.
-- **Tab from the last slot** leaves the structure, with the cursor right after it.
-- Tab inside something nested in a slot (an exponent, a `/` fraction) leaves that first, one level at a time. In `GMm/r^2` inside an integral: Tab leaves the exponent, then the fraction, then goes to the next slot.
+- **Space** goes to the next slot and **Shift-Space** to the previous one (D-010). Tab and Shift-Tab do the same.
+- **Space from the last slot** leaves the structure, with the cursor right after it.
+- Space inside something nested in a slot (an exponent, a `/` fraction) leaves that first, one level at a time. In `GMm/r^2` inside an integral: Space leaves the exponent, then the fraction, then goes to the next slot. So `x^2` Space `+1` gives x²+1.
+- Outside any slot, Space only separates words: `r theta` is r·θ.
 - Empty slots are allowed when leaving. For example, an integral with empty bounds is an indefinite integral.
 - Empty slots render as faint boxes on screen and nothing in exports.
 
@@ -53,7 +54,7 @@ Note: the mockups' suggestion list shows a separate "Definite integral" entry. T
 
 ## Test cases (start here)
 1. `$` `T` `^` `2` → `T²` in an inline field, in Math Mode.
-2. `int` → ∫ with the lower-bound slot focused (no Tab needed); Tab → upper; Tab → integrand; Tab → differential; Tab → cursor after the structure.
+2. `int` → ∫ with the lower-bound slot focused (no Tab needed); Space → upper; Space → integrand; Space → differential; Space → cursor after the structure.
 3. `int` + ⌘Z → the letters `i n t` as three italic variables; nothing re-inserts. (`in` + Esc closes the list and keeps `i n`.)
 4. `alpha` → α immediately (auto), with no list shown.
 5. `GMm/r^2` → a fraction GMm over r², with the cursor in the exponent.

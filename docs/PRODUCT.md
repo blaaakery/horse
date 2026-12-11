@@ -18,7 +18,7 @@ The first user is the developer: a high school senior taking STEM classes and co
 ### Must have (v1)
 - Rich-text documents: headings, paragraph styles, bold/italic/underline, lists, alignment, font, size, color, highlight
 - Inline math (in a sentence) and display math (own line, optionally numbered)
-- Math Mode with autocomplete (see MATH_INPUT.md): commands, slots, Tab navigation, Esc to keep letters
+- Math Mode with autocomplete (see MATH_INPUT.md): commands, slots, Space (or Tab) to move between slots, Esc to keep letters
 - Text Mode ⇄ Math Mode with `$` and ⌘M
 - Save and open `.mnote` files; autosave
 - Notebooks (folders) and a Start Center listing recent notes with page thumbnails
