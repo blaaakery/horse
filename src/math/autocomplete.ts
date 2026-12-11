@@ -56,10 +56,37 @@ export function decide(run: string, triggers: readonly Trigger[], ctx: Context =
   // Rule 2: show the list once the run is at least 2 letters and something matches.
   if (items.length > 0) return run.length >= 2 ? { kind: "list", items } : NONE;
 
+  // A Greek name at the end of the run becomes its letter: "rtheta" -> rθ.
+  // Needed inside slots, where Space moves on instead of splitting words.
+  const greek = greekAtEnd(run, triggers);
+  if (greek) return { kind: "insert", trigger: greek, length: greek.trigger.length };
+
   // Function names become upright on their own, with no list. Checked on
   // the end of the run, so "xsin" becomes x·sin.
   const fn = functionAtEnd(run, triggers);
   return fn ? { kind: "insert", trigger: fn, length: fn.trigger.length } : NONE;
+}
+
+/**
+ * The Greek letter whose name the run ends with, if it's safe to insert now.
+ * Longest name wins ("xtheta" is x·θ, not xth·η). It waits while the end of
+ * the run could still grow into a longer name: "xepsi" ends with "psi", but
+ * "epsi" may become "epsilon", so nothing happens yet.
+ */
+export function greekAtEnd(run: string, triggers: readonly Trigger[]): Trigger | null {
+  const greek = triggers.filter((t) => t.kind === "greek");
+  let best: Trigger | null = null;
+  for (const t of greek) {
+    if (t.trigger.length < run.length && run.endsWith(t.trigger) && (!best || t.trigger.length > best.trigger.length)) {
+      best = t;
+    }
+  }
+  if (!best) return null;
+  for (let len = best.trigger.length + 1; len < run.length; len++) {
+    const tail = run.slice(run.length - len);
+    if (triggers.some((t) => t.listed && t.trigger !== tail && t.trigger.startsWith(tail))) return null;
+  }
+  return best;
 }
 
 /** The longest function name the run ends with ("arcsin" over "sin"). */

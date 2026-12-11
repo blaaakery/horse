@@ -10,6 +10,8 @@
   -webkit-user-select: text;
   cursor: text;
   overflow-wrap: break-word;
+  /* A typed Tab jumps half an inch, like Writer's default tab stops. */
+  tab-size: 0.5in;
 }
 
 .note ::selection {

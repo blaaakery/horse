@@ -21,7 +21,7 @@ SwiftUI would feel the most native, but macOS has no rich-text editor with embed
 
 **D-009: A complete, unique command word inserts at once.** Decided 2026-12-10. If you've typed a trigger's whole word and no longer trigger starts with it (`int`, `frac`, `sum`), it inserts without Tab, since the list could only offer that one thing. This replaces the per-command `"auto"` flag, which is now unused. To keep D-006 (a variable named `int`), ⌘Z right after an auto-insert puts the letters back and leaves them alone.
 
-**D-010: Space moves between slots.** Decided 2026-12-11. In Math Mode, Space (Shift-Space back) does what Tab does: next slot, or out of the structure from the last one. It's under your thumb, so typing a formula never leaves the home row. MathLive draws no spaces, so nothing is lost; Tab still works too. Outside any slot, Space still separates words (`r theta` → r·θ). Inside a slot it moves on instead, so there `r theta` can't be split with a space: `rtheta` stays as plain letters.
+**D-010: Space moves between slots.** Decided 2026-12-11. In Math Mode, Space (Shift-Space back) does what Tab does: next slot, or out of the structure from the last one. It's under your thumb, so typing a formula never leaves the home row. MathLive draws no spaces, so nothing is lost; Tab still works too. Outside any slot, Space still separates words (`r theta` → r·θ). Inside a slot it moves on instead, so a Greek name at the end of a word turns into its letter on its own: `rtheta` → rθ (it waits while the end could still grow, so `xepsi` waits for `epsilon`).
 
 ## Open
 - **App name:** "noted" is the working name. Check for conflicts before any public release.

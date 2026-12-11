@@ -1,7 +1,7 @@
 // Autocomplete rules from docs/MATH_INPUT.md, tested against the real
 // spec/commands.json (so editing the JSON can't silently break a rule).
 import { describe, expect, it } from "vitest";
-import { decide, functionAtEnd, match, replacementAt } from "./autocomplete";
+import { decide, functionAtEnd, greekAtEnd, match, replacementAt } from "./autocomplete";
 import { REPLACEMENTS, TRIGGERS, buildTriggers, toMathLiveLatex, type CommandsSpec } from "./commands";
 import spec from "../../spec/commands.json";
 
@@ -183,5 +183,35 @@ describe("replacements", () => {
 
   it("ignores the JSON's $comment", () => {
     expect(Object.keys(REPLACEMENTS)).not.toContain("$comment");
+  });
+});
+
+describe("Greek names at the end of a word (rtheta -> rθ)", () => {
+  it("turns the end of a run into its Greek letter", () => {
+    expect(decide("rtheta", TRIGGERS)).toMatchObject({ kind: "insert", length: 5, trigger: { latex: "\\theta" } });
+    expect(decide("dphi", TRIGGERS)).toMatchObject({ kind: "insert", length: 3, trigger: { latex: "\\phi" } });
+    expect(decide("Gamma", TRIGGERS)).toMatchObject({ kind: "insert", length: 5 }); // whole word, as before
+  });
+
+  it("prefers the longest name (theta, not eta)", () => {
+    expect(greekAtEnd("xtheta", TRIGGERS)?.trigger).toBe("theta");
+    expect(greekAtEnd("xzeta", TRIGGERS)?.trigger).toBe("zeta");
+  });
+
+  it("waits while the end could still become a longer name", () => {
+    expect(decide("xepsi", TRIGGERS)).toEqual({ kind: "none" }); // epsilon?
+    expect(decide("xepsilon", TRIGGERS)).toMatchObject({ kind: "insert", trigger: { trigger: "epsilon" } });
+    expect(decide("xupsi", TRIGGERS)).toEqual({ kind: "none" }); // upsilon?
+  });
+
+  it("doesn't fire while the whole run is still on its way to a word", () => {
+    // "epsi" itself is shown as a list (epsilon), never turned into e·ψ.
+    expect(decide("epsi", TRIGGERS)).toMatchObject({ kind: "list" });
+    expect(decide("thet", TRIGGERS)).toMatchObject({ kind: "list" });
+  });
+
+  it("leaves plain variables alone", () => {
+    expect(decide("GMm", TRIGGERS)).toEqual({ kind: "none" });
+    expect(decide("dr", TRIGGERS)).toEqual({ kind: "none" });
   });
 });

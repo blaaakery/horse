@@ -11,6 +11,7 @@ import Subscript from "@tiptap/extension-subscript";
 import { Indent } from "./indent";
 import { InlineMath } from "./nodes/InlineMath";
 import { NotedShortcuts } from "./shortcuts";
+import { TabKey } from "./tabKey";
 
 export const HEADING_LEVELS = [1, 2, 3] as const;
 
@@ -45,5 +46,6 @@ export function noteExtensions(): Extensions {
     Indent,
     InlineMath,
     NotedShortcuts,
+    TabKey,
   ];
 }
