@@ -34,6 +34,16 @@ Build in this order. Each milestone ends with something that runs and can be sho
 
 **Done when:** notes survive quitting the app and can be opened from the Start Center.
 
+Steps (each one runs on its own; see D-018 and D-019 in DECISIONS.md):
+1. **File format** (`src/io/mnote.ts`): write and read the `.mnote` zip, with `version` and migrations. Unit tests, including math round trips.
+2. **Open and Save**: Tauri dialog and fs plugins; File ▸ New, Open, Save, Save As; the window title shows the name and an unsaved dot; a prompt before losing changes.
+3. **Autosave**: a short pause after typing saves the note. A note with no file yet goes to the default notebook as "Untitled"; the first ⌘S shows the Save dialog.
+4. **Notebooks and recent files**: notebooks are folders under `~/Documents/noted/`; the recent list lives in the app's data folder.
+5. **Start Center** (Library mockup): recent notes grid. Text previews first, real page thumbnails after.
+6. **Export as PDF**: one click, written straight to a file.
+
+All file access goes through `src/io/files.ts`, with a stand-in for the plain browser, so Playwright can still test saving and opening.
+
 ## Milestone 4: Sidebar and Navigator
 - Right sidebar with deck tabs (Properties, Styles, Navigator, Math)
 - Properties deck: Character, Paragraph, Math, Page panels

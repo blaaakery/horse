@@ -50,3 +50,9 @@ MathLive fires a `move-out` event for ↓/↑ when there's no lower or upper par
 
 ## D-017: Display math is its own block node, made by `$$` (decided 2026-12-11)
 `displayMath` is a block atom (`latex`, `numbered`), separate from `inlineMath`, as ARCHITECTURE.md describes. The field inside (autocomplete, slots, exponents, Space, arrows) is the *same code* for both kinds: it moved into `src/editor/nodes/mathView.ts`, so a fix to one is a fix to both. The only differences are where the caret goes on leaving, and the block layout. `$$` is detected inside the new empty inline field: a second `$`, with nothing typed yet and the field alone in its paragraph, swaps the paragraph for a display block. We don't time "quickly": needing no characters in between is the same rule and has no timer to get wrong.
+
+## D-018: Export as PDF is one click, written straight to a file (decided 2026-12-11)
+Export as PDF… asks for a file name and writes the PDF directly, rather than sending you through the macOS print dialog. Why: it's the nicer flow for notes you share. The cost is macOS-specific code on the Rust side (the web view can render itself to PDF). Print… stays a separate, later item.
+
+## D-019: Untitled notes autosave to the default notebook; the first ⌘S still asks (decided 2026-12-11)
+A new note is saved at once as "Untitled" in the default notebook and kept up to date by autosave, so a crash or quit never loses it. ⌘S on a note that hasn't been saved by you yet shows the Save dialog, as if it were the first save; after you choose a name and place, the note lives there and the "Untitled" draft is removed. Why: nothing is ever lost, and saving still feels like saving.
