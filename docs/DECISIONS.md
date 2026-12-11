@@ -47,3 +47,6 @@ Units like m/s must be upright (not italic) but stay inside the formula, because
 
 ## D-016: ↓ and ↑ leave a formula (decided 2026-12-11)
 MathLive fires a `move-out` event for ↓/↑ when there's no lower or upper part to move to. noted used to ignore it, so the keys did nothing in a plain formula. Now ↓ leaves to the end and ↑ to the start, the same as → and ← past the edge. Inside structures they still move between parts first (numerator to denominator, upper bound to lower bound), so nothing that worked is lost.
+
+## D-017: Display math is its own block node, made by `$$` (decided 2026-12-11)
+`displayMath` is a block atom (`latex`, `numbered`), separate from `inlineMath`, as ARCHITECTURE.md describes. The field inside (autocomplete, slots, exponents, Space, arrows) is the *same code* for both kinds: it moved into `src/editor/nodes/mathView.ts`, so a fix to one is a fix to both. The only differences are where the caret goes on leaving, and the block layout. `$$` is detected inside the new empty inline field: a second `$`, with nothing typed yet and the field alone in its paragraph, swaps the paragraph for a display block. We don't time "quickly": needing no characters in between is the same rule and has no timer to get wrong.

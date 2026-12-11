@@ -6,7 +6,7 @@ This is the most important part of noted. Every rule here should have a test.
 | Action | Result |
 |---|---|
 | Type `$` in Text Mode | Creates an empty inline math field at the cursor and enters Math Mode. The `$` itself is not inserted. |
-| Type `$` twice quickly (`$$`) at the start of an empty paragraph | Converts the paragraph to a display math block. |
+| Type `$` twice (`$$`) at the start of an empty paragraph | Converts the paragraph to a display math block (D-017). The second `$` has to come right after the first, before anything else is typed. After text, `$$` stays inline. |
 | ⌘M | Toggles the mode. In Text Mode it creates an inline math field; in Math Mode it leaves the field, putting the cursor right after it. |
 | Esc in Math Mode (no suggestion open) | Leaves the field; the cursor goes after it. |
 | → at the end of the field, or ← at the start | Leaves the field in that direction. |
@@ -42,6 +42,8 @@ This is the most important part of noted. Every rule here should have a test.
 - A Greek name at the end of a word becomes its letter, so no space is needed: `rtheta` → rθ, `dphi` → dφ. It waits while the end could still become a longer name (`xepsi` waits for `epsilon`). Letters typed fast enough to arrive together work too: `pir` → πr.
 - Empty slots are allowed when leaving. For example, an integral with empty bounds is an indefinite integral.
 - Empty slots render as faint boxes on screen and nothing in exports.
+
+**Display math** (D-017): a formula alone on a centered line. Everything in Math Mode works the same inside it. Leaving it puts the caret on the line **below** (Esc, Space at the end, → or ↓ at the end), or on the line **above** (← or ↑ at the start, or Backspace at the start). If there's no line there, an empty one is made. Backspace in an empty display formula turns it back into a normal paragraph. From a line above or below, ↓ / ↑ (or → / ←) walk into the formula. The equation number (the `numbered` attribute) has no screen yet.
 
 **Hopping over a formula** (D-016): **↓** leaves a formula to its end and **↑** to its start, when there's nothing lower or higher left inside it. In a fraction, ↓ goes from the numerator to the denominator first, and the next ↓ leaves. Together with → entering a formula from before it, that's the quick way from before a formula to after it.
 

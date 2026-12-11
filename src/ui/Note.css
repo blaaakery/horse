@@ -78,6 +78,17 @@
   vertical-align: baseline;
 }
 
+/* Display math: a formula alone on a centered line (DESIGN.md). */
+.math-display {
+  display: block;
+  text-align: center;
+  margin: 0.06in 0;
+}
+.math-display math-field {
+  /* Display formulas read a little larger than text, like Writer's. */
+  font-size: 1.15em;
+}
+
 .note math-field {
   display: inline-block;
   min-width: 0.6em;
@@ -124,7 +135,8 @@
 }
 
 /* A formula selected as a whole (e.g. after one Backspace from its right). */
-.math-inline.is-selected math-field {
+.math-inline.is-selected math-field,
+.math-display.is-selected math-field {
   background: var(--noted-sel);
   --caret-color: transparent;
   color: white;
