@@ -1,12 +1,12 @@
 // The one note that's open: which file it came from, its name, and whether it
-// has changes that aren't saved. New / Open / Save / Save As and the "save
-// changes?" question all live here.
+// has changes that aren't saved. New / Open / Save / Save As, autosave, and the
+// "save changes?" question all live here.
 //
 // It's plain TypeScript with the editor and the files passed in, so every
 // case can be tested without a window (documentSession.test.ts), and the React
 // side (useDocument.ts) is a thin layer on top.
 import type { JSONContent } from "@tiptap/core";
-import { baseName, type FileBackend } from "./files";
+import { DEFAULT_NOTEBOOK, baseName, type FileBackend } from "./files";
 import { MnoteError, newMeta, readMnote, writeMnote, type MnoteMeta } from "./mnote";
 
 /** The two things the session needs from the editor. */
@@ -20,13 +20,22 @@ export interface EditorLike {
 }
 
 export interface SessionState {
-  /** Where the note lives on disk, or null for a note that hasn't been saved yet. */
+  /** Where the note lives on disk, or null before anything has been written. */
   path: string | null;
   /** The file name without ".mnote", or "Untitled". */
   name: string;
-  /** Are there changes that aren't in the file? */
+  /** Are there changes that aren't in the file yet? */
   dirty: boolean;
+  /**
+   * True while the note is only an Untitled draft that autosave made in the
+   * default notebook (D-019). You haven't saved it yourself: ⌘S still asks
+   * where to put it, and then the draft file is removed.
+   */
+  draft: boolean;
 }
+
+/** How long after your last keystroke the note is saved in the background. */
+export const AUTOSAVE_MS = 2000;
 
 const UNTITLED = "Untitled";
 const EMPTY_DOC: JSONContent = { type: "doc", content: [{ type: "paragraph" }] };
@@ -36,11 +45,19 @@ function describe(error: unknown): string {
   return error instanceof Error ? error.message : String(error);
 }
 
+/** A note with nothing in it but empty paragraphs. */
+function isBlank(doc: JSONContent): boolean {
+  return (doc.content ?? []).every((node) => node.type === "paragraph" && !node.content?.length);
+}
+
 export class DocumentSession {
-  private state: SessionState = { path: null, name: UNTITLED, dirty: false };
+  private state: SessionState = { path: null, name: UNTITLED, dirty: false, draft: false };
   private meta: MnoteMeta;
   private extras: Record<string, Uint8Array> = {};
   private changes = 0; // counts edits, so a save knows if more came in while it was writing
+  private timer: ReturnType<typeof setTimeout> | null = null;
+  private autosaving: Promise<boolean> | null = null;
+  private autosaveFailing = false; // so a broken disk is reported once, not every 2 seconds
   private readonly listeners = new Set<() => void>();
 
   constructor(
@@ -48,6 +65,7 @@ export class DocumentSession {
     private readonly files: FileBackend,
     private readonly app: string,
     private readonly now: () => Date = () => new Date(),
+    private readonly autosaveMs: number = AUTOSAVE_MS,
   ) {
     this.meta = newMeta(UNTITLED, "", now());
   }
@@ -64,20 +82,35 @@ export class DocumentSession {
     this.listeners.forEach((l) => l());
   }
 
-  /** Call whenever the user edits the note. */
+  /** Stop the autosave timer (when the editor goes away). */
+  dispose(): void {
+    this.cancelTimer();
+  }
+
+  /** Call whenever the user edits the note. Starts (or restarts) the autosave countdown. */
   markChanged(): void {
     this.changes++;
     if (!this.state.dirty) this.set({ ...this.state, dirty: true });
+    if (!this.files.canAutosave) return;
+    this.cancelTimer();
+    this.timer = setTimeout(() => {
+      this.timer = null;
+      void this.autosaveNow();
+    }, this.autosaveMs);
+  }
+
+  private cancelTimer(): void {
+    if (this.timer) clearTimeout(this.timer);
+    this.timer = null;
   }
 
   /** File ▸ New. Returns false if the user cancelled. */
   async newNote(): Promise<boolean> {
     if (!(await this.confirmDiscard())) return false;
+    await this.dropEmptyDraft();
     this.editor.loadContent(EMPTY_DOC);
-    this.meta = newMeta(UNTITLED, "", this.now());
-    this.extras = {};
-    this.changes = 0;
-    this.set({ path: null, name: UNTITLED, dirty: false });
+    this.reset(newMeta(UNTITLED, "", this.now()), {});
+    this.set({ path: null, name: UNTITLED, dirty: false, draft: false });
     return true;
   }
 
@@ -94,38 +127,96 @@ export class DocumentSession {
       await this.files.showError(`Couldn’t open “${baseName(path)}”.\n${describe(error)}`);
       return false;
     }
+    await this.dropEmptyDraft();
     this.editor.loadContent(note.content);
-    this.meta = note.meta;
-    this.extras = note.extras;
-    this.changes = 0;
-    this.set({ path, name: baseName(path), dirty: false });
+    this.reset(note.meta, note.extras);
+    this.set({ path, name: baseName(path), dirty: false, draft: false });
     return true;
   }
 
-  /** File ▸ Save. A note with no file yet gets the Save dialog, like Save As. */
+  private reset(meta: MnoteMeta, extras: Record<string, Uint8Array>): void {
+    this.cancelTimer();
+    this.meta = meta;
+    this.extras = extras;
+    this.changes = 0;
+    this.autosaveFailing = false;
+  }
+
+  /** File ▸ Save. A note with no file of your own yet (or just a draft) gets the Save dialog. */
   save(): Promise<boolean> {
-    return this.state.path ? this.writeTo(this.state.path) : this.saveAs();
+    const { path, draft } = this.state;
+    return path && !draft ? this.writeTo(path, { draft: false }) : this.saveAs();
   }
 
   /** File ▸ Save As…. Returns false if cancelled or the save failed. */
   async saveAs(): Promise<boolean> {
+    await this.autosaving; // don't let a background save recreate the draft we're about to remove
     const path = await this.files.pickSave(this.state.name);
-    return path ? this.writeTo(path) : false;
+    if (!path) return false;
+    const leftBehind = this.state.draft ? this.state.path : null;
+    const saved = await this.writeTo(path, { draft: false });
+    if (saved && leftBehind && leftBehind !== path) {
+      // The note now lives where you chose; the Untitled draft is no longer needed.
+      await this.files.remove(leftBehind).catch(() => undefined);
+    }
+    return saved;
   }
 
   /**
    * Before something that would lose the open note (New, Open, closing the
-   * window): true means go ahead. Asks "save changes?" only if there are any.
+   * window): true means go ahead. If there are changes, they're saved quietly
+   * first when that's possible, so there's nothing to ask. Only when it isn't
+   * (or the save failed) does the "save changes?" question appear.
    */
   async confirmDiscard(): Promise<boolean> {
     if (!this.state.dirty) return true;
+    if (await this.autosaveNow()) return true;
     const choice = await this.files.askUnsaved(this.state.name);
     if (choice === "cancel") return false;
     if (choice === "discard") return true;
     return this.save(); // if the save is cancelled or fails, we stay
   }
 
-  private async writeTo(path: string): Promise<boolean> {
+  /** Save in the background, without dialogs. True if the note is now on disk. */
+  private autosaveNow(): Promise<boolean> {
+    this.cancelTimer();
+    if (!this.files.canAutosave) return Promise.resolve(false);
+    this.autosaving ??= this.autosave().finally(() => (this.autosaving = null));
+    return this.autosaving;
+  }
+
+  private async autosave(): Promise<boolean> {
+    let { path, draft } = this.state;
+    if (!path) {
+      // First edit of an untitled note: it gets a draft in the default notebook.
+      try {
+        path = await this.files.newDraftPath();
+      } catch (error) {
+        return this.autosaveFailed(`Couldn’t start saving this note.\n${describe(error)}`);
+      }
+      draft = true;
+      this.meta = { ...this.meta, notebook: DEFAULT_NOTEBOOK };
+    }
+    return this.writeTo(path, { draft, quiet: true });
+  }
+
+  private async autosaveFailed(message: string): Promise<boolean> {
+    if (!this.autosaveFailing) {
+      this.autosaveFailing = true;
+      await this.files.showError(message);
+    }
+    return false;
+  }
+
+  /** An Untitled draft with nothing in it is just clutter: remove it when leaving it. */
+  private async dropEmptyDraft(): Promise<void> {
+    const { path, draft } = this.state;
+    if (draft && path && isBlank(this.editor.getJSON())) {
+      await this.files.remove(path).catch(() => undefined);
+    }
+  }
+
+  private async writeTo(path: string, options: { draft: boolean; quiet?: boolean }): Promise<boolean> {
     const atStart = this.changes;
     const name = baseName(path);
     const meta: MnoteMeta = { ...this.meta, title: name, modified: this.now().toISOString() };
@@ -133,12 +224,15 @@ export class DocumentSession {
       const bytes = writeMnote({ content: this.editor.getJSON(), meta, extras: this.extras }, this.app);
       await this.files.write(path, bytes);
     } catch (error) {
-      await this.files.showError(`Couldn’t save “${name}”.\n${describe(error)}`);
+      const message = `Couldn’t save “${name}”.\n${describe(error)}`;
+      if (options.quiet) return this.autosaveFailed(message);
+      await this.files.showError(message);
       return false;
     }
+    this.autosaveFailing = false;
     this.meta = meta;
     // Typing during the write isn't in the file, so the note stays "changed".
-    this.set({ path, name, dirty: this.changes !== atStart });
+    this.set({ path, name, dirty: this.changes !== atStart, draft: options.draft });
     return true;
   }
 }

@@ -1,6 +1,6 @@
 import type { JSONContent } from "@tiptap/core";
 import { strToU8, zipSync } from "fflate";
-import { describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { DocumentSession, type EditorLike } from "./documentSession";
 import type { FileBackend, UnsavedChoice } from "./files";
 import { MNOTE_VERSION, readMnote, writeMnote, newMeta } from "./mnote";
@@ -11,7 +11,7 @@ const doc = (text: string): JSONContent => ({
 });
 
 /** An editor and a disk made of plain variables. */
-function setup(options: { unsaved?: UnsavedChoice } = {}) {
+function setup(options: { unsaved?: UnsavedChoice; autosave?: boolean } = {}) {
   const editor = { content: doc(""), loads: 0 };
   const editorLike: EditorLike = {
     getJSON: () => editor.content,
@@ -21,13 +21,21 @@ function setup(options: { unsaved?: UnsavedChoice } = {}) {
     },
   };
   const disk = new Map<string, Uint8Array>();
-  const log = { dialogs: [] as string[], errors: [] as string[], asked: 0 };
+  const log = { dialogs: [] as string[], errors: [] as string[], asked: 0, removed: [] as string[] };
   let nextOpen: string | null = null;
   let nextSave: string | null = null;
   let writeFails = false;
   let finishWrite: (() => void) | null = null; // set while a write is being held open
   let holdWrites = false;
   const files: FileBackend = {
+    canAutosave: options.autosave ?? false,
+    newDraftPath: () => {
+      let n = 1;
+      const pathFor = (k: number) => `/Notes/${k === 1 ? "Untitled" : `Untitled ${k}`}.mnote`;
+      while (disk.has(pathFor(n))) n++;
+      return Promise.resolve(pathFor(n));
+    },
+    remove: (p) => (log.removed.push(p), disk.delete(p), Promise.resolve()),
     pickOpen: () => (log.dialogs.push("open"), Promise.resolve(nextOpen)),
     pickSave: (suggested) => (log.dialogs.push(`save:${suggested}`), Promise.resolve(nextSave)),
     read: (p) => (disk.has(p) ? Promise.resolve(disk.get(p)!) : Promise.reject(new Error("no such file"))),
@@ -57,12 +65,17 @@ function setup(options: { unsaved?: UnsavedChoice } = {}) {
       editor.content = doc(text);
       session.markChanged();
     },
+    /** Delete everything: the editor's empty note has a paragraph with no content at all. */
+    clear: () => {
+      editor.content = { type: "doc", content: [{ type: "paragraph" }] };
+      session.markChanged();
+    },
   };
 }
 
 describe("a new session", () => {
   it("is Untitled and has no changes", () => {
-    expect(setup().session.getSnapshot()).toEqual({ path: null, name: "Untitled", dirty: false });
+    expect(setup().session.getSnapshot()).toEqual({ path: null, name: "Untitled", dirty: false, draft: false });
   });
 
   it("is marked changed by an edit, and tells subscribers", () => {
@@ -84,7 +97,7 @@ describe("Save and Save As", () => {
     t.chooseSave("/notes/Orbits.mnote");
     expect(await t.session.save()).toBe(true);
     expect(t.log.dialogs).toEqual(["save:Untitled"]);
-    expect(t.session.getSnapshot()).toEqual({ path: "/notes/Orbits.mnote", name: "Orbits", dirty: false });
+    expect(t.session.getSnapshot()).toEqual({ path: "/notes/Orbits.mnote", name: "Orbits", dirty: false, draft: false });
     const saved = readMnote(t.disk.get("/notes/Orbits.mnote")!);
     expect(saved.content).toEqual(doc("Kepler"));
     expect(saved.meta.title).toBe("Orbits");
@@ -157,7 +170,7 @@ describe("Open", () => {
     t.chooseOpen("/notes/old.mnote");
     expect(await t.session.open()).toBe(true);
     expect(t.editor.content).toEqual(doc("from disk"));
-    expect(t.session.getSnapshot()).toEqual({ path: "/notes/old.mnote", name: "old", dirty: false });
+    expect(t.session.getSnapshot()).toEqual({ path: "/notes/old.mnote", name: "old", dirty: false, draft: false });
   });
 
   it("keeps files it doesn't look at when the note is saved again", async () => {
@@ -225,7 +238,7 @@ describe("unsaved changes", () => {
     t.type("scrap");
     expect(await t.session.newNote()).toBe(true);
     expect(t.disk.size).toBe(0);
-    expect(t.session.getSnapshot()).toEqual({ path: null, name: "Untitled", dirty: false });
+    expect(t.session.getSnapshot()).toEqual({ path: null, name: "Untitled", dirty: false, draft: false });
   });
 
   it("Save writes the note first, then goes on", async () => {
@@ -249,5 +262,130 @@ describe("unsaved changes", () => {
     expect(await t.session.confirmDiscard()).toBe(true); // nothing changed
     t.type("x");
     expect(await t.session.confirmDiscard()).toBe(false);
+  });
+});
+
+describe("autosave", () => {
+  beforeEach(() => vi.useFakeTimers());
+  afterEach(() => vi.useRealTimers());
+
+  const wait = (ms: number) => vi.advanceTimersByTimeAsync(ms);
+
+  it("does nothing where quiet saving isn't possible (the plain browser)", async () => {
+    const t = setup({ autosave: false });
+    t.type("hello");
+    await wait(10_000);
+    expect(t.disk.size).toBe(0);
+    expect(t.session.getSnapshot().dirty).toBe(true);
+  });
+
+  it("an untitled note becomes a draft in the default notebook, 2 seconds after the last edit", async () => {
+    const t = setup({ autosave: true });
+    t.type("hello");
+    await wait(1999);
+    expect(t.disk.size).toBe(0); // not yet
+    await wait(1);
+    expect([...t.disk.keys()]).toEqual(["/Notes/Untitled.mnote"]);
+    expect(t.session.getSnapshot()).toEqual({ path: "/Notes/Untitled.mnote", name: "Untitled", dirty: false, draft: true });
+    const saved = readMnote(t.disk.get("/Notes/Untitled.mnote")!);
+    expect(saved.content).toEqual(doc("hello"));
+    expect(saved.meta.notebook).toBe("Notes");
+    expect(t.log.dialogs).toEqual([]); // no dialog, ever
+  });
+
+  it("keeps waiting while you keep typing", async () => {
+    const t = setup({ autosave: true });
+    for (let i = 0; i < 5; i++) {
+      t.type("x".repeat(i + 1));
+      await wait(1000);
+    }
+    expect(t.disk.size).toBe(0); // 5 seconds of typing, never a 2-second pause
+    await wait(1000);
+    expect(readMnote(t.disk.get("/Notes/Untitled.mnote")!).content).toEqual(doc("xxxxx"));
+  });
+
+  it("a note with a file is saved to that same file, quietly", async () => {
+    const t = setup({ autosave: true });
+    t.disk.set("/mine/old.mnote", writeMnote({ content: doc("before"), meta: newMeta("old"), extras: {} }, "noted"));
+    t.chooseOpen("/mine/old.mnote");
+    await t.session.open();
+    t.type("after");
+    await wait(2000);
+    expect(readMnote(t.disk.get("/mine/old.mnote")!).content).toEqual(doc("after"));
+    expect(t.session.getSnapshot()).toEqual({ path: "/mine/old.mnote", name: "old", dirty: false, draft: false });
+    expect(t.log.dialogs).toEqual(["open"]);
+  });
+
+  it("a second untitled note gets the next free name", async () => {
+    const t = setup({ autosave: true });
+    t.type("one");
+    await wait(2000);
+    await t.session.newNote();
+    t.type("two");
+    await wait(2000);
+    expect([...t.disk.keys()].sort()).toEqual(["/Notes/Untitled 2.mnote", "/Notes/Untitled.mnote"]);
+  });
+
+  it("Cmd+S on a draft still shows the Save dialog, then the draft file is removed", async () => {
+    const t = setup({ autosave: true });
+    t.type("notes");
+    await wait(2000);
+    t.chooseSave("/mine/Orbits.mnote");
+    expect(await t.session.save()).toBe(true);
+    expect(t.log.dialogs).toEqual(["save:Untitled"]);
+    expect([...t.disk.keys()]).toEqual(["/mine/Orbits.mnote"]);
+    expect(t.log.removed).toEqual(["/Notes/Untitled.mnote"]);
+    expect(t.session.getSnapshot()).toEqual({ path: "/mine/Orbits.mnote", name: "Orbits", dirty: false, draft: false });
+  });
+
+  it("cancelling that Save dialog keeps the draft", async () => {
+    const t = setup({ autosave: true });
+    t.type("notes");
+    await wait(2000);
+    t.chooseSave(null);
+    expect(await t.session.save()).toBe(false);
+    expect(t.disk.has("/Notes/Untitled.mnote")).toBe(true);
+    expect(t.session.getSnapshot().draft).toBe(true);
+  });
+
+  it("leaving a note with unsaved changes saves it quietly and doesn't ask", async () => {
+    const t = setup({ autosave: true });
+    t.type("typed a moment ago"); // the 2-second timer hasn't fired
+    expect(await t.session.newNote()).toBe(true);
+    expect(t.log.asked).toBe(0);
+    expect(readMnote(t.disk.get("/Notes/Untitled.mnote")!).content).toEqual(doc("typed a moment ago"));
+  });
+
+  it("an empty draft is removed when you leave it", async () => {
+    const t = setup({ autosave: true });
+    t.type("x");
+    await wait(2000);
+    t.clear(); // typed it all away again
+    await wait(2000);
+    await t.session.newNote();
+    expect(t.log.removed).toEqual(["/Notes/Untitled.mnote"]);
+    expect(t.disk.size).toBe(0);
+  });
+
+  it("a draft with something in it is kept when you leave it", async () => {
+    const t = setup({ autosave: true });
+    t.type("keep");
+    await wait(2000);
+    await t.session.newNote();
+    expect(t.log.removed).toEqual([]);
+    expect(t.disk.has("/Notes/Untitled.mnote")).toBe(true);
+  });
+
+  it("if the background save fails, it says so once, and leaving asks the old question", async () => {
+    const t = setup({ autosave: true, unsaved: "cancel" });
+    t.failWrites();
+    t.type("a");
+    await wait(2000);
+    t.type("ab");
+    await wait(2000);
+    expect(t.log.errors).toHaveLength(1);
+    expect(t.session.getSnapshot().dirty).toBe(true);
+    expect(await t.session.confirmDiscard()).toBe(false);
+    expect(t.log.asked).toBe(1);
   });
 });

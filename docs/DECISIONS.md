@@ -56,3 +56,5 @@ Export as PDF… asks for a file name and writes the PDF directly, rather than s
 
 ## D-019: Untitled notes autosave to the default notebook; the first ⌘S still asks (decided 2026-12-11)
 A new note is saved at once as "Untitled" in the default notebook and kept up to date by autosave, so a crash or quit never loses it. ⌘S on a note that hasn't been saved by you yet shows the Save dialog, as if it were the first save; after you choose a name and place, the note lives there and the "Untitled" draft is removed. Why: nothing is ever lost, and saving still feels like saving.
+
+How it works: the first edit of an untitled note creates `~/Documents/noted/Notes/Untitled.mnote` (or `Untitled 2`, …); "Notes" is the default notebook. After that, any note with a file is saved about 2 seconds after your last keystroke. Closing the window, quitting, New and Open save first and don't ask, because there's nothing to lose; the "save changes?" question only appears if the background save isn't possible or failed. A draft with nothing in it is deleted when you leave it. The plain-browser stand-in has no autosave (a download every 2 seconds would be unusable), so it still asks.

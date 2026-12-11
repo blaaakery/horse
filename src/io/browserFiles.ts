@@ -19,6 +19,11 @@ function pickFile(): Promise<File | null> {
 }
 
 export const browserFiles: FileBackend = {
+  // No disk to save to quietly (see FileBackend.canAutosave), so no drafts either.
+  canAutosave: false,
+  newDraftPath: () => Promise.reject(new Error("The browser stand-in has no draft folder.")),
+  remove: () => Promise.resolve(),
+
   async pickOpen() {
     const file = await pickFile();
     if (!file) return null;

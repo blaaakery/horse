@@ -8,7 +8,7 @@ import { version as APP_VERSION } from "../../package.json";
 import { inTauri } from "./inTauri";
 import type { AppCommandId } from "./menuSpec";
 
-const NO_SESSION: SessionState = { path: null, name: "Untitled", dirty: false };
+const NO_SESSION: SessionState = { path: null, name: "Untitled", dirty: false, draft: false };
 const noSubscribe = () => () => {};
 
 /** The window title: a dot marks unsaved changes, like Writer's modified indicator. */
@@ -51,6 +51,7 @@ export function useDocument(editor: Editor | null): DocumentApi {
     return () => {
       cancelled = true;
       editor.off("update", markChanged);
+      made?.dispose();
     };
   }, [editor]);
 

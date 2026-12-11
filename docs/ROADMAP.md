@@ -37,7 +37,7 @@ Build in this order. Each milestone ends with something that runs and can be sho
 Steps (each one runs on its own; see D-018 and D-019 in DECISIONS.md):
 1. **File format** (`src/io/mnote.ts`): write and read the `.mnote` zip, with `version` and migrations. Unit tests, including math round trips.
 2. **Open and Save**: Tauri dialog and fs plugins; File ▸ New, Open, Save, Save As; the window title shows the name and an unsaved dot; a prompt before losing changes.
-3. **Autosave**: a short pause after typing saves the note. A note with no file yet goes to the default notebook as "Untitled"; the first ⌘S shows the Save dialog.
+3. **Autosave**: a pause of 2 seconds after typing saves the note. A note with no file yet goes to the default notebook (`~/Documents/noted/Notes/`) as "Untitled"; the first ⌘S shows the Save dialog and then removes the draft.
 4. **Notebooks and recent files**: notebooks are folders under `~/Documents/noted/`; the recent list lives in the app's data folder.
 5. **Start Center** (Library mockup): recent notes grid. Text previews first, real page thumbnails after.
 6. **Export as PDF**: one click, written straight to a file.

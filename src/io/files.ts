@@ -10,7 +10,24 @@
 /** What the user chose to do about unsaved changes. */
 export type UnsavedChoice = "save" | "discard" | "cancel";
 
+/** Where notes go until you save them somewhere yourself: ~/Documents/noted/<this>/ (D-019). */
+export const DEFAULT_NOTEBOOK = "Notes";
+
 export interface FileBackend {
+  /**
+   * Can notes be saved quietly in the background? True in the app. False in the
+   * plain browser, where saving means a download and autosave would be a
+   * download every few seconds.
+   */
+  readonly canAutosave: boolean;
+  /**
+   * A fresh path for an Untitled draft in the default notebook, such as
+   * ".../noted/Notes/Untitled.mnote" (or "Untitled 2" if that name is taken).
+   * Makes the folder if it isn't there yet.
+   */
+  newDraftPath(): Promise<string>;
+  /** Delete a file (used to clear an Untitled draft once you save it elsewhere). */
+  remove(path: string): Promise<void>;
   /** Show the Open dialog. Returns the chosen path, or null if cancelled. */
   pickOpen(): Promise<string | null>;
   /** Show the Save dialog, suggesting `suggestedName`. Returns the path, or null if cancelled. */
