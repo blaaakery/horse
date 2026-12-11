@@ -6,7 +6,7 @@
 // from fighting over the same keystrokes.
 //
 // Behavior follows docs/MATH_INPUT.md, "Entering and leaving Math Mode".
-import { isDigitKey, isVariableAtom } from "../../math/exponent";
+import { afterAutoExponent, isDigitKey, isVariableAtom } from "../../math/exponent";
 import { Node, mergeAttributes, type Editor } from "@tiptap/core";
 import type { Node as PMNode } from "@tiptap/pm/model";
 import { NodeSelection, Plugin, PluginKey, TextSelection } from "@tiptap/pm/state";
@@ -267,6 +267,11 @@ export const InlineMath = Node.create<Record<string, never>, InlineMathStorage>(
         field.leave(dir);
       });
 
+      // True while an exponent opened by the digit shortcut is waiting for its digits.
+      let autoExponent = false;
+      mf.addEventListener("pointerdown", () => (autoExponent = false));
+      mf.addEventListener("blur", () => (autoExponent = false));
+
       // Capture phase: runs before MathLive's own key handling.
       mf.addEventListener(
         "keydown",
@@ -297,10 +302,26 @@ export const InlineMath = Node.create<Record<string, never>, InlineMathStorage>(
             e.stopPropagation();
             return;
           }
+          // An exponent opened by a digit after a variable (x2) takes only
+          // digits and closes on the next key: x2+1 is x²+1 (D-013).
+          if (autoExponent) {
+            const step = afterAutoExponent(e);
+            if (step === "exit" || step === "exit-consume") {
+              mf.executeCommand("moveAfterParent");
+              slots.beforeKey(); // the caret moved; the key's edit starts from here
+            }
+            if (step !== "stay" && step !== "ignore") autoExponent = false;
+            if (step === "exit-consume") {
+              e.preventDefault();
+              e.stopPropagation();
+              return;
+            }
+          }
           // A digit right after a variable is its exponent (x2 -> x²). The
           // command opens the exponent; the key itself then types into it.
           if (isDigitKey(e.key) && !e.shiftKey && !e.metaKey && !e.ctrlKey && !e.altKey && startsExponent(mf)) {
             mf.executeCommand("moveToSuperscript");
+            autoExponent = true;
           }
           // Backspace with nothing left to delete before the cursor (the very
           // start of the formula, or a formula you just opened) backs out of

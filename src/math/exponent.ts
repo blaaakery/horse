@@ -20,3 +20,30 @@ const GREEK_VARIABLES: ReadonlySet<string> = new Set(
 export function isVariableAtom(latex: string): boolean {
   return /^[A-Za-z]$/.test(latex) || GREEK_VARIABLES.has(latex);
 }
+
+/** What the next key does while a shortcut exponent (from a digit after a variable) is open. */
+export type AutoExponentStep =
+  /** A digit: it belongs to the exponent. */
+  | "stay"
+  /** A modifier on its own (the Shift of a `+`): wait for the real key. */
+  | "ignore"
+  /** A character: close the exponent, then let the key type after it. */
+  | "exit"
+  /** Space: close the exponent and nothing else (the same as Space always did). */
+  | "exit-consume"
+  /** Backspace, arrows, ⌘Z, Enter…: the user is steering, so stop auto-closing. */
+  | "forget";
+
+/**
+ * The exponent from `x2` takes only the digits you type, then closes itself
+ * on the next key, so `x2+1` is x²+1 with no Space (D-013). An exponent typed
+ * with `^` is not covered: it still stays open until Space or →.
+ */
+export function afterAutoExponent(e: Pick<KeyboardEvent, "key" | "metaKey" | "ctrlKey" | "altKey">): AutoExponentStep {
+  if (["Shift", "Control", "Alt", "Meta", "CapsLock"].includes(e.key)) return "ignore";
+  if (e.metaKey || e.ctrlKey || e.altKey) return "forget";
+  if (isDigitKey(e.key)) return "stay";
+  if (e.key === " ") return "exit-consume";
+  if (e.key.length === 1) return "exit";
+  return "forget";
+}
