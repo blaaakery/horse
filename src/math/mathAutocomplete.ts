@@ -51,6 +51,12 @@ export class MathAutocomplete {
   private busy = false;
   /** Set after we turn letters into a command, until the next real edit. */
   private restore: Restore | null = null;
+  /**
+   * A Greek letter we just inserted from letters (x, i -> ξ). If more letters
+   * follow and the whole run now spells something else (x, i, n, t -> x∫), we
+   * take the Greek letter back. See retro().
+   */
+  private auto: { letters: string; trigger: Trigger; start: number; end: number } | null = null;
 
   constructor(
     private readonly mf: MathfieldElement,
@@ -98,6 +104,7 @@ export class MathAutocomplete {
     const type = e?.inputType;
 
     if (type === "historyUndo" || type === "historyRedo") {
+      this.auto = null;
       this.close();
       this.slots.reset();
       // ⌘Z right after an auto-insert or replacement: bring back what was
@@ -120,6 +127,7 @@ export class MathAutocomplete {
     // edit, after which ⌘Z means ordinary undo again.
     if (this.restore && this.mf.value !== this.restore.after) this.restore = null;
 
+    if (this.retro()) return;
     if (this.applyReplacement()) return;
 
     const run = this.readRun();
@@ -226,15 +234,52 @@ export class MathAutocomplete {
     return true;
   }
 
-  /** Replace offsets [from, to) with the trigger's structure; caret into its first slot. */
-  /** `after`: plain letters that follow the inserted symbol (Greek only, no slots). */
-  private replace(from: number, to: number, t: Trigger, after = ""): void {
+  /**
+   * A Greek letter was made from letters, and more letters followed
+   * straight after. If the letters together now spell a command at their end,
+   * the Greek letter was a false alarm: `x`+`int` passes through "xi" on the
+   * way. Rebuild as x, then the command. Returns true if it did.
+   */
+  private retro(): boolean {
+    const a = this.auto;
+    if (!a) return false;
+    const pos = this.mf.position;
+    // pos === a.end is MathLive reporting our own insert a moment late: keep waiting.
+    if (pos === a.end) return false;
+    if (pos < a.end || pos - a.end > 8) {
+      this.auto = null;
+      return false;
+    }
+    let typed = "";
+    for (let k = a.end; k < pos; k++) {
+      const atom = this.mf.getValue(k, k + 1, "latex");
+      if (!LETTER.test(atom)) {
+        this.auto = null;
+        return false;
+      }
+      typed += atom;
+    }
+    const combined = a.letters + typed;
+    const d = decide(combined, this.triggers);
+    if (d.kind !== "insert" || d.mergeBefore || d.after || d.trigger.trigger === a.trigger.trigger) return false;
+    this.close();
+    this.replace(a.start, pos, d.trigger, "", combined.slice(0, combined.length - d.length));
+    return true;
+  }
+
+  /**
+   * Replace offsets [from, to) with the trigger's structure; caret into its first slot.
+   * `after`: plain letters that follow the inserted symbol (Greek only, no slots).
+   * `lead`: plain letters kept in front of it (x before the ∫ in "xint").
+   */
+  private replace(from: number, to: number, t: Trigger, after = "", lead = ""): void {
     const before = this.mf.value;
+    const letters = this.mf.getValue(from, to, "latex");
     this.busy = true;
     try {
       const d = this.slots.ownEdit(to, () => {
         this.mf.selection = { ranges: [[from, to]], direction: "forward" };
-        this.mf.insert(t.latex + after, {
+        this.mf.insert(lead + t.latex + after, {
           insertionMode: "replaceSelection",
           selectionMode: t.slots > 0 ? "placeholder" : "after",
           format: "latex",
@@ -242,13 +287,15 @@ export class MathAutocomplete {
       });
       // The structure now fills from `from` to `to + d`. Tracking it puts the
       // caret in its first slot by slotOrder (log starts in the argument).
-      if (t.slots > 0) this.slots.add(t, from, to + d);
+      if (t.slots > 0) this.slots.add(t, from + lead.length, to + d);
     } finally {
       this.busy = false;
     }
     this.barrier = 0;
     this.dismissedAt = null;
     this.restore = { before, after: this.mf.value, start: from, end: to };
+    this.auto =
+      t.kind === "greek" && !after && !lead ? { letters, trigger: t, start: from, end: this.mf.position } : null;
     this.onChange();
   }
 

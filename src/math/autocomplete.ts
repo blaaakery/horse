@@ -63,6 +63,11 @@ export function decide(run: string, triggers: readonly Trigger[], ctx: Context =
   const greek = greekAtEnd(run, triggers);
   if (greek) return { kind: "insert", trigger: greek, length: greek.trigger.length };
 
+  // A command word at the end of the run: "2xint" is 2x then ∫. Space can't
+  // separate them inside a slot, so the word has to be spotted without it.
+  const cmd = commandAtEnd(run, triggers);
+  if (cmd) return { kind: "insert", trigger: cmd, length: cmd.trigger.length };
+
   // Function names become upright on their own, with no list. Checked on
   // the end of the run, so "xsin" becomes x·sin.
   const fn = functionAtEnd(run, triggers);
@@ -92,12 +97,35 @@ function greekInside(run: string, triggers: readonly Trigger[]): Decision | null
  * "epsi" may become "epsilon", so nothing happens yet.
  */
 export function greekAtEnd(run: string, triggers: readonly Trigger[]): Trigger | null {
-  const greek = triggers.filter((t) => t.kind === "greek");
+  return wordAtEnd(run, triggers, (t) => t.kind === "greek");
+}
+
+/** Shorter command words (pm) could appear inside ordinary variable names, so they stay list-only. */
+const MIN_COMMAND_SUFFIX = 3;
+
+/**
+ * The command word the run ends with, after other letters: "xint" -> x, ∫.
+ * Same rules as D-009: only a word nothing longer starts with ("int" yes,
+ * "in" no), and it waits while the end could still grow into a longer word.
+ */
+export function commandAtEnd(run: string, triggers: readonly Trigger[]): Trigger | null {
+  return wordAtEnd(
+    run,
+    triggers,
+    (t) =>
+      t.kind === "command" &&
+      t.listed &&
+      t.trigger.length >= MIN_COMMAND_SUFFIX &&
+      !triggers.some((o) => o.listed && o.trigger !== t.trigger && o.trigger.startsWith(t.trigger)),
+  );
+}
+
+/** The longest eligible trigger the run ends with, unless the end could still become a longer word. */
+function wordAtEnd(run: string, triggers: readonly Trigger[], eligible: (t: Trigger) => boolean): Trigger | null {
   let best: Trigger | null = null;
-  for (const t of greek) {
-    if (t.trigger.length < run.length && run.endsWith(t.trigger) && (!best || t.trigger.length > best.trigger.length)) {
-      best = t;
-    }
+  for (const t of triggers) {
+    if (!eligible(t) || t.trigger.length >= run.length || !run.endsWith(t.trigger)) continue;
+    if (!best || t.trigger.length > best.trigger.length) best = t;
   }
   if (!best) return null;
   for (let len = best.trigger.length + 1; len < run.length; len++) {

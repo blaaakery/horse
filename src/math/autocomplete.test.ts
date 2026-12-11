@@ -1,7 +1,7 @@
 // Autocomplete rules from docs/MATH_INPUT.md, tested against the real
 // spec/commands.json (so editing the JSON can't silently break a rule).
 import { describe, expect, it } from "vitest";
-import { decide, functionAtEnd, greekAtEnd, match, replacementAt } from "./autocomplete";
+import { commandAtEnd, decide, functionAtEnd, greekAtEnd, match, replacementAt } from "./autocomplete";
 import { REPLACEMENTS, TRIGGERS, buildTriggers, toMathLiveLatex, type CommandsSpec } from "./commands";
 import spec from "../../spec/commands.json";
 
@@ -225,5 +225,34 @@ describe("letters that arrive together (typed fast)", () => {
   it("doesn't fire while the run still spells something", () => {
     expect(decide("pr", TRIGGERS)).toMatchObject({ kind: "list" }); // prod
     expect(decide("GMm", TRIGGERS)).toEqual({ kind: "none" });
+  });
+});
+
+describe("a command word right after letters (2xint -> 2x then the integral)", () => {
+  it("inserts a unique command word at the end of the run", () => {
+    expect(decide("xint", TRIGGERS)).toMatchObject({ kind: "insert", length: 3, trigger: { trigger: "int" } });
+    expect(decide("xsum", TRIGGERS)).toMatchObject({ kind: "insert", length: 3, trigger: { trigger: "sum" } });
+    expect(decide("yfrac", TRIGGERS)).toMatchObject({ kind: "insert", length: 4, trigger: { trigger: "frac" } });
+  });
+
+  it("waits while the end could still become a longer word", () => {
+    expect(decide("zin", TRIGGERS)).toEqual({ kind: "none" }); // int? inf?
+    expect(decide("xinf", TRIGGERS)).toMatchObject({ kind: "insert", trigger: { trigger: "inf" } });
+    expect(decide("xsq", TRIGGERS)).toEqual({ kind: "none" }); // sqrt?
+    expect(decide("xnth", TRIGGERS)).toEqual({ kind: "none" }); // nthroot?
+  });
+
+  it("leaves words that are only a prefix of a longer one", () => {
+    // "int" is complete, but "iint" and "oint" exist: "xiint" must be the double integral, not x·i·∫.
+    expect(commandAtEnd("xiint", TRIGGERS)?.trigger).toBe("iint");
+  });
+
+  it("keeps two-letter command words list-only", () => {
+    expect(commandAtEnd("xpm", TRIGGERS)).toBeNull();
+  });
+
+  it("leaves plain variables alone", () => {
+    expect(decide("xyz", TRIGGERS)).toEqual({ kind: "none" });
+    expect(decide("xy", TRIGGERS)).toEqual({ kind: "none" });
   });
 });
