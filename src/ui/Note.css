@@ -97,6 +97,16 @@
   --placeholder-opacity: 1;
 }
 
+/* MathLive pads its inside (4px around the container, a few more px around the
+   content), which showed as a wide gap before and after every formula. Trim it
+   to a hair so the formula sits in the sentence like a word. */
+.note math-field::part(container) {
+  padding: 0;
+}
+.note math-field::part(content) {
+  padding: 0 1px;
+}
+
 /* Writer's field shading on the field being edited (DESIGN.md "Math visuals"). */
 .note math-field:focus-within {
   background: var(--noted-shade);
