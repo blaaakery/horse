@@ -1,4 +1,6 @@
+import type { ReactNode } from "react";
 import { useEditorState, type Editor } from "@tiptap/react";
+import { ACTIONS, type ActionId } from "../editor/actions";
 import {
   FONTS,
   FONT_SIZES,
@@ -12,20 +14,31 @@ import {
   type Alignment,
 } from "../editor/format";
 import { DEFAULT_FONT_COLOR, DEFAULT_HIGHLIGHT, FONT_COLORS, HIGHLIGHT_COLORS } from "../editor/palette";
+import { tooltip } from "../editor/shortcuts";
 import { ColorButton, ComboBox, Separator, ToolButton } from "./controls";
 import { Icon, type IconName } from "./icons";
 import "./FormattingToolbar.css";
 
-const ALIGN: readonly { value: Alignment; label: string; icon: IconName; shortcut: string }[] = [
-  { value: "left", label: "Align Left", icon: "alignLeft", shortcut: "⌘⇧L" },
-  { value: "center", label: "Align Center", icon: "alignCenter", shortcut: "⌘⇧E" },
-  { value: "right", label: "Align Right", icon: "alignRight", shortcut: "⌘⇧R" },
-  { value: "justify", label: "Justified", icon: "alignJustify", shortcut: "⌘⇧J" },
+const ALIGN: readonly { value: Alignment; action: ActionId; icon: IconName }[] = [
+  { value: "left", action: "alignLeft", icon: "alignLeft" },
+  { value: "center", action: "alignCenter", icon: "alignCenter" },
+  { value: "right", action: "alignRight", icon: "alignRight" },
+  { value: "justify", action: "alignJustify", icon: "alignJustify" },
 ];
 
 const STYLE_OPTIONS = PARAGRAPH_STYLES.map((s) => ({ value: s.id, label: s.label }));
 const FONT_OPTIONS = FONTS.map((f) => ({ value: f, label: f }));
 const SIZE_OPTIONS = FONT_SIZES.map((s) => ({ value: s, label: formatSize(s) }));
+
+/** A toolbar button for an editor action: label, shortcut and command all come from ACTIONS. */
+function ActionButton(props: { editor: Editor; action: ActionId; pressed?: boolean; children: ReactNode }) {
+  const a = ACTIONS[props.action];
+  return (
+    <ToolButton label={a.label} title={tooltip(a)} pressed={props.pressed} onClick={() => a.run(props.editor)}>
+      {props.children}
+    </ToolButton>
+  );
+}
 
 /** Writer's Formatting toolbar, 32 px tall. The Math Mode toggle joins it in Milestone 2. */
 export function FormattingToolbar({ editor }: { editor: Editor }) {
@@ -56,28 +69,28 @@ export function FormattingToolbar({ editor }: { editor: Editor }) {
       />
 
       <Separator />
-      <ToolButton label="Bold" shortcut="⌘B" pressed={s.bold} onClick={() => run().toggleBold().run()}>
+      <ActionButton editor={editor} action="bold" pressed={s.bold}>
         <b className="fmtbar__glyph">B</b>
-      </ToolButton>
-      <ToolButton label="Italic" shortcut="⌘I" pressed={s.italic} onClick={() => run().toggleItalic().run()}>
+      </ActionButton>
+      <ActionButton editor={editor} action="italic" pressed={s.italic}>
         <i className="fmtbar__glyph fmtbar__glyph--serif">I</i>
-      </ToolButton>
-      <ToolButton label="Underline" shortcut="⌘U" pressed={s.underline} onClick={() => run().toggleUnderline().run()}>
+      </ActionButton>
+      <ActionButton editor={editor} action="underline" pressed={s.underline}>
         <u className="fmtbar__glyph">U</u>
-      </ToolButton>
-      <ToolButton label="Strikethrough" shortcut="⌘⇧S" pressed={s.strike} onClick={() => run().toggleStrike().run()}>
+      </ActionButton>
+      <ActionButton editor={editor} action="strike" pressed={s.strike}>
         <s className="fmtbar__glyph">S</s>
-      </ToolButton>
-      <ToolButton label="Superscript" shortcut="⌘." pressed={s.superscript} onClick={() => run().toggleSuperscript().run()}>
+      </ActionButton>
+      <ActionButton editor={editor} action="superscript" pressed={s.superscript}>
         <span className="fmtbar__script">
           x<sup>2</sup>
         </span>
-      </ToolButton>
-      <ToolButton label="Subscript" shortcut="⌘," pressed={s.subscript} onClick={() => run().toggleSubscript().run()}>
+      </ActionButton>
+      <ActionButton editor={editor} action="subscript" pressed={s.subscript}>
         <span className="fmtbar__script">
           x<sub>2</sub>
         </span>
-      </ToolButton>
+      </ActionButton>
 
       <Separator />
       <ColorButton
@@ -107,30 +120,24 @@ export function FormattingToolbar({ editor }: { editor: Editor }) {
 
       <Separator />
       {ALIGN.map((a) => (
-        <ToolButton
-          key={a.value}
-          label={a.label}
-          shortcut={a.shortcut}
-          pressed={s.align === a.value}
-          onClick={() => run().setTextAlign(a.value).run()}
-        >
+        <ActionButton key={a.value} editor={editor} action={a.action} pressed={s.align === a.value}>
           <Icon name={a.icon} />
-        </ToolButton>
+        </ActionButton>
       ))}
 
       <Separator />
-      <ToolButton label="Unordered List" shortcut="⌘⇧8" pressed={s.bulletList} onClick={() => run().toggleBulletList().run()}>
+      <ActionButton editor={editor} action="bulletList" pressed={s.bulletList}>
         <Icon name="bulletList" />
-      </ToolButton>
-      <ToolButton label="Ordered List" shortcut="⌘⇧7" pressed={s.orderedList} onClick={() => run().toggleOrderedList().run()}>
+      </ActionButton>
+      <ActionButton editor={editor} action="orderedList" pressed={s.orderedList}>
         <Icon name="orderedList" />
-      </ToolButton>
-      <ToolButton label="Increase Indent" onClick={() => run().indent().run()}>
+      </ActionButton>
+      <ActionButton editor={editor} action="indent">
         <Icon name="indent" />
-      </ToolButton>
-      <ToolButton label="Decrease Indent" onClick={() => run().outdent().run()}>
+      </ActionButton>
+      <ActionButton editor={editor} action="outdent">
         <Icon name="outdent" />
-      </ToolButton>
+      </ActionButton>
     </div>
   );
 }

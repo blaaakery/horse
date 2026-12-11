@@ -15,6 +15,10 @@ SwiftUI would feel the most native, but macOS has no rich-text editor with embed
 
 **D-006: Esc keeps typed letters.** Autocomplete must never make it impossible to type a plain multi-letter variable.
 
+**D-007: The native menu bar is built from TypeScript, not Rust.** Each command's label and shortcut live once in `src/editor/actions.ts`, and that one table drives the menu, the editor's key bindings, and toolbar tooltips. Building the menu in Rust would mean a second copy of every shortcut that could drift. Tauri's JS menu API still makes a real macOS menu bar. The menu's shape is data in `src/app/menuSpec.ts`, and tests check it for duplicate shortcuts.
+
+**D-008: Standard Mac shortcuts win over editor defaults.** ⌘M is reserved for Math Mode, so Window ▸ Minimize has no shortcut. Strikethrough is ⌘⇧X (⌘⇧S is Save As). Superscript and subscript are ⌘⇧P and ⌘⇧B, as in Writer (TipTap's ⌘. and ⌘, clash with Cancel and Settings). Paragraph styles are ⌘0–⌘3, as in Writer.
+
 ## Open
 - **App name:** "noted" is the working name. Check for conflicts before any public release.
 - **Page model:** true pagination like Writer (page breaks, headers, footers), or one continuous page that looks paged? True pagination is much harder in ProseMirror. A suggestion: continuous at first, with "Page X of Y" estimated from height.

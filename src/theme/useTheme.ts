@@ -10,7 +10,7 @@ async function syncNativeWindow(theme: ThemeName): Promise<void> {
   await getCurrentWindow().setTheme(theme);
 }
 
-export function useTheme(): { theme: ThemeName; toggleTheme: () => void } {
+export function useTheme(): { theme: ThemeName; setTheme: (t: ThemeName) => void; toggleTheme: () => void } {
   const [theme, setTheme] = useState<ThemeName>(() => loadTheme(browserStorage()));
 
   useEffect(() => {
@@ -22,5 +22,5 @@ export function useTheme(): { theme: ThemeName; toggleTheme: () => void } {
   }, [theme]);
 
   const toggleTheme = useCallback(() => setTheme(nextTheme), []);
-  return { theme, toggleTheme };
+  return { theme, setTheme, toggleTheme };
 }

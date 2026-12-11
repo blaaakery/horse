@@ -9,19 +9,20 @@ const keepEditorFocus = (e: MouseEvent) => e.preventDefault();
 
 export function ToolButton(props: {
   label: string;
-  shortcut?: string;
+  /** Tooltip; defaults to the label. */
+  title?: string;
   pressed?: boolean;
   onClick: () => void;
   children: ReactNode;
 }) {
-  const { label, shortcut, pressed, onClick, children } = props;
+  const { label, title, pressed, onClick, children } = props;
   return (
     <button
       type="button"
       className="tb"
       aria-label={label}
       aria-pressed={pressed}
-      title={shortcut ? `${label} (${shortcut})` : label}
+      title={title ?? label}
       onMouseDown={keepEditorFocus}
       onClick={onClick}
     >

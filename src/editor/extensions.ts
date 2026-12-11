@@ -5,11 +5,18 @@ import StarterKit from "@tiptap/starter-kit";
 import TextAlign from "@tiptap/extension-text-align";
 import { TextStyleKit } from "@tiptap/extension-text-style";
 import Highlight from "@tiptap/extension-highlight";
+import Strike from "@tiptap/extension-strike";
 import Superscript from "@tiptap/extension-superscript";
 import Subscript from "@tiptap/extension-subscript";
 import { Indent } from "./indent";
+import { NotedShortcuts } from "./shortcuts";
 
 export const HEADING_LEVELS = [1, 2, 3] as const;
+
+// These three come with default shortcuts that clash with standard Mac keys:
+// ⌘⇧S (Save As), ⌘. (Cancel) and ⌘, (Settings). Their real shortcuts are
+// in actions.ts and bound by NotedShortcuts.
+const noKeys = { addKeyboardShortcuts: () => ({}) };
 
 export function noteExtensions(): Extensions {
   return [
@@ -21,7 +28,9 @@ export function noteExtensions(): Extensions {
       // Writer has no code blocks or inline code; keep the schema small.
       code: false,
       codeBlock: false,
+      strike: false, // added below without its ⌘⇧S shortcut
     }),
+    Strike.extend(noKeys),
     TextAlign.configure({
       types: ["heading", "paragraph"],
       alignments: ["left", "center", "right", "justify"],
@@ -30,8 +39,9 @@ export function noteExtensions(): Extensions {
     // (Highlight below is Writer's "Character Highlighting").
     TextStyleKit.configure({ backgroundColor: false, lineHeight: false }),
     Highlight.configure({ multicolor: true }),
-    Superscript,
-    Subscript,
+    Superscript.extend(noKeys),
+    Subscript.extend(noKeys),
     Indent,
+    NotedShortcuts,
   ];
 }

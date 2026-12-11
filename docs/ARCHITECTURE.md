@@ -31,7 +31,7 @@ src/
     mnote.ts      .mnote read/write, schema version
     export/       pdf, tex, docx
   theme/          Tokens → CSS variables, theme switching
-src-tauri/        Rust: menus, file dialogs, recent files, window state
+src-tauri/        Rust: file dialogs, recent files, window state (menus are built from TS; see D-007)
 ```
 
 ## Document model

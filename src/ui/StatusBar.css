@@ -16,21 +16,3 @@
   padding: 0 10px;
   border-right: 1px solid var(--noted-border);
 }
-
-.statusbar__button {
-  margin-left: auto;
-  height: 100%;
-  padding: 0 10px;
-  border: 1px solid transparent;
-  border-radius: 0;
-  background: transparent;
-  color: inherit;
-  font: inherit;
-  cursor: default;
-}
-.statusbar__button:hover {
-  border-color: var(--noted-border);
-}
-.statusbar__button:active {
-  background: var(--noted-pressed);
-}
