@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
 import type { Editor } from "@tiptap/react";
 import { DocumentSession, type SessionState } from "../io/documentSession";
-import { getFileBackend } from "../io/files";
+import { getFileBackend, type FileBackend } from "../io/files";
 import { RecentStore, recentLabels, type RecentEntry } from "../io/recent";
 import { version as APP_VERSION } from "../../package.json";
 import { inTauri } from "./inTauri";
@@ -32,6 +32,12 @@ export interface RecentApi {
 export interface DocumentApi {
   state: SessionState;
   recent: RecentApi;
+  /** The file backend, once ready (the Start Center lists notes through it). */
+  files: FileBackend | null;
+  /** Open a note by path, or show the Open dialog for null. False if cancelled or it failed. */
+  openNote: (path: string | null) => Promise<boolean>;
+  /** Start a blank note. False if cancelled. */
+  newNote: () => Promise<boolean>;
   /** Run a File-menu command. Does nothing until the session is ready. */
   run: (id: AppCommandId) => void;
 }
@@ -39,6 +45,7 @@ export interface DocumentApi {
 export function useDocument(editor: Editor | null): DocumentApi {
   const [session, setSession] = useState<DocumentSession | null>(null);
   const [recentStore, setRecentStore] = useState<RecentStore | null>(null);
+  const [backend, setBackend] = useState<FileBackend | null>(null);
 
   // Create the session once the editor and the file backend are ready.
   useEffect(() => {
@@ -70,6 +77,7 @@ export function useDocument(editor: Editor | null): DocumentApi {
           setRecentStore(recent);
         }
         editor.on("update", markChanged);
+        setBackend(files);
         setSession(made);
       })
       .catch((err: unknown) => console.error("Could not set up file access", err));
@@ -179,5 +187,12 @@ export function useDocument(editor: Editor | null): DocumentApi {
     return () => window.removeEventListener("keydown", onKey, true);
   });
 
-  return { state, run, recent };
+  return {
+    state,
+    run,
+    recent,
+    files: backend,
+    openNote: (path) => (session ? session.open(path ?? undefined) : Promise.resolve(false)),
+    newNote: () => (session ? session.newNote() : Promise.resolve(false)),
+  };
 }

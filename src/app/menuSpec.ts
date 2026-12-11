@@ -25,6 +25,7 @@ export type NativeItem =
 /** App-level commands (not editor commands). Handled in useAppMenu.ts. */
 export type AppCommandId =
   | "window.minimize"
+  | "file.startCenter"
   | "file.new"
   | "file.open"
   | "file.save"
@@ -87,6 +88,8 @@ export const MENU: TopMenu[] = [
   {
     label: "File",
     items: [
+      command("file.startCenter", "Start Center", "CmdOrCtrl+Shift+O"),
+      sep,
       command("file.new", "New", "CmdOrCtrl+N"),
       command("file.open", "Open…", "CmdOrCtrl+O"),
       { type: "recent", label: "Recent Documents" },

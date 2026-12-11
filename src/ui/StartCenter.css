@@ -1,0 +1,221 @@
+/* The Start Center covers the whole window. Colors are all theme tokens. */
+.start {
+  outline: none; /* it takes focus when it opens, but a ring around the whole window is noise */
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: flex;
+  background: var(--noted-appbg);
+  color: var(--noted-text);
+  font-size: var(--noted-ui-text);
+}
+
+.start__side {
+  flex: none;
+  width: 230px;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 16px 12px;
+  background: var(--noted-tool);
+  border-right: 1px solid var(--noted-border);
+}
+.start__brand {
+  padding: 0 8px 14px;
+  font-size: 18px;
+  font-weight: 700;
+}
+.start__side-btn {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  height: 28px;
+  padding: 0 8px;
+  border: 1px solid transparent;
+  border-radius: var(--noted-radius-max);
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: default;
+}
+.start__side-btn:hover {
+  border-color: var(--noted-border);
+}
+.start__side-btn--active {
+  background: var(--noted-pressed);
+  border-color: var(--noted-border);
+}
+.start__rule {
+  height: 1px;
+  margin: 10px 0;
+  background: var(--noted-border);
+}
+.start__heading {
+  padding: 0 8px 4px;
+  font-size: 12px;
+  color: var(--noted-muted);
+}
+.start__naming {
+  padding: 4px 0 0;
+}
+.start__naming input,
+.start__bar select,
+.start__search {
+  height: 22px;
+  box-sizing: border-box;
+  border: 1px solid var(--noted-field-border);
+  border-radius: var(--noted-radius-max);
+  background: var(--noted-field);
+  color: var(--noted-text);
+  font: inherit;
+  font-size: 12px;
+}
+.start__naming input {
+  width: 100%;
+  padding: 0 5px;
+  user-select: text;
+  -webkit-user-select: text;
+}
+.start__problem {
+  padding-top: 4px;
+  font-size: 12px;
+  color: var(--noted-muted);
+}
+
+.start__main {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+.start__bar {
+  flex: none;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding: 8px 16px;
+  background: var(--noted-tool);
+  border-bottom: 1px solid var(--noted-border);
+  font-size: 12px;
+}
+.start__bar select {
+  min-width: 130px;
+  padding: 0 4px;
+}
+.start__search {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  width: 220px;
+  margin-left: auto;
+  padding: 0 5px;
+}
+.start__search svg {
+  width: 13px;
+  height: 13px;
+}
+.start__search input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  user-select: text;
+  -webkit-user-select: text;
+}
+
+.start__grid {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(178px, 1fr));
+  gap: 12px;
+  align-content: start;
+  padding: 16px;
+}
+.start__empty {
+  grid-column: 1 / -1;
+  padding: 24px 0;
+  color: var(--noted-muted);
+}
+.start__footer {
+  flex: none;
+  padding: 6px 16px;
+  border-top: 1px solid var(--noted-border);
+  background: var(--noted-tool);
+  font-size: 12px;
+  color: var(--noted-muted);
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 8px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: default;
+}
+.card--selected {
+  border-color: var(--noted-sel);
+  background: color-mix(in srgb, var(--noted-sel) 18%, transparent);
+}
+/* A tiny page: the same text lines the note starts with. */
+.card__page {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  width: 150px;
+  height: 194px;
+  box-sizing: border-box;
+  padding: 16px 14px;
+  overflow: hidden;
+  background: var(--noted-page);
+  color: var(--noted-page-text);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.4);
+  font-family: Tinos, "Times New Roman", serif;
+  text-align: left;
+}
+.card__title {
+  font-size: 10px;
+  font-weight: 700;
+}
+.card__rule {
+  height: 3px;
+  background: var(--noted-marks);
+}
+.card__line {
+  font-size: 8px;
+  line-height: 1.25;
+  max-height: 2.5em;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+}
+.card__math {
+  padding: 4px 0;
+  font-size: 9px;
+  font-style: italic;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+.card__name {
+  max-width: 160px;
+  padding: 1px 4px;
+  font-size: 12px;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+.card--selected .card__name {
+  background: var(--noted-sel);
+  color: var(--noted-sel-text);
+}

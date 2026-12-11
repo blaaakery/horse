@@ -39,7 +39,7 @@ Steps (each one runs on its own; see D-018 and D-019 in DECISIONS.md):
 2. **Open and Save**: Tauri dialog and fs plugins; File ▸ New, Open, Save, Save As; the window title shows the name and an unsaved dot; a prompt before losing changes.
 3. **Autosave**: a pause of 2 seconds after typing saves the note. A note with no file yet goes to the default notebook (`~/Documents/noted/Notes/`) as "Untitled"; the first ⌘S shows the Save dialog and then removes the draft.
 4. **Notebooks and recent files**: notebooks are folders under `~/Documents/noted/`; the recent list lives in the app's data folder. (Done: File ▸ Recent Documents, `recent.json` in `~/Library/Application Support/app.noted.desktop/`, up to 20 entries; the Open and Save dialogs start in your notebooks; notebook list/create code and name rules exist and get their screen in step 5.)
-5. **Start Center** (Library mockup): recent notes grid. Text previews first, real page thumbnails after.
+5. **Start Center** (Library mockup): recent notes grid. Text previews first, real page thumbnails after. (Done: it opens with the app and from File ▸ Start Center, ⌘⇧O. Cards show the title, a few text lines and the first formula as LaTeX text. Notebook dropdown: Recent, All notebooks, or one; sort; search; create a notebook. Click selects, double-click or Return opens, Esc goes back to the note. Still to do: real page thumbnails and rendered math on the cards, Templates and Remote Files from the mockup.)
 6. **Export as PDF**: one click, written straight to a file.
 
 All file access goes through `src/io/files.ts`, with a stand-in for the plain browser, so Playwright can still test saving and opening.

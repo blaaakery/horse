@@ -35,6 +35,8 @@ export interface FileBackend {
   saveRecent(text: string): Promise<void>;
   /** Names of the notebooks: the folders in ~/Documents/noted/, sorted. Makes the folder if needed. */
   listNotebooks(): Promise<string[]>;
+  /** Full paths of the .mnote files in one notebook folder (not in sub-folders). */
+  listNotes(notebook: string): Promise<string[]>;
   /** Make a notebook folder. Throws if the name is invalid or already taken. */
   createNotebook(name: string): Promise<void>;
   /** Show the Open dialog. Returns the chosen path, or null if cancelled. */

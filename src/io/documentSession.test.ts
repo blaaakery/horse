@@ -40,6 +40,7 @@ function setup(options: { unsaved?: UnsavedChoice; autosave?: boolean } = {}) {
     loadRecent: () => Promise.resolve(null),
     saveRecent: () => Promise.resolve(),
     listNotebooks: () => Promise.resolve([]),
+    listNotes: () => Promise.resolve([]),
     createNotebook: () => Promise.resolve(),
     pickOpen: () => (log.dialogs.push("open"), Promise.resolve(nextOpen)),
     pickSave: (suggested) => (log.dialogs.push(`save:${suggested}`), Promise.resolve(nextSave)),

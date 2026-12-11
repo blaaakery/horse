@@ -50,6 +50,15 @@ export const tauriFiles: FileBackend = {
       .sort((a, b) => a.localeCompare(b));
   },
 
+  async listNotes(notebook) {
+    const folder = await join(await notebooksRoot(), notebook);
+    const entries = await readDir(folder);
+    const names = entries
+      .filter((e) => e.isFile && e.name.endsWith(`.${MNOTE_EXTENSION}`) && !e.name.startsWith("."))
+      .map((e) => e.name);
+    return Promise.all(names.map((name) => join(folder, name)));
+  },
+
   async createNotebook(name) {
     const checked = validateNotebookName(name);
     if (!checked.ok) throw new Error(checked.reason);

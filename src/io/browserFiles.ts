@@ -28,6 +28,7 @@ export const browserFiles: FileBackend = {
   loadRecent: () => Promise.resolve(null),
   saveRecent: () => Promise.resolve(),
   listNotebooks: () => Promise.resolve([]),
+  listNotes: () => Promise.resolve([]),
   createNotebook: () => Promise.reject(new Error("Notebooks are folders, so they need the app.")),
 
   async pickOpen() {
