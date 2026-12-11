@@ -106,8 +106,9 @@
 .note math-field::part(content) {
   /* The content box clips what pokes out of it. Tall parts (an integral's
      empty bound box, fraction bars, exponents, big brackets) reach past the
-     line, so never clip, and leave 2px above and below so the shading covers them. */
-  padding: 2px 1px;
+     line, so never clip. More room on top than below (3px / 1px): the math's
+     own spacing already leaves more below the baseline, so this looks even. */
+  padding: 3px 1px 1px;
   overflow: visible;
 }
 
