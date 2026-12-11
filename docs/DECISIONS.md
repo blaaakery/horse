@@ -35,3 +35,6 @@ With Space already moving between slots, Space at the very end of a formula (not
 
 ## D-012: Backspace at the start of a formula leaves Math Mode (decided 2026-12-11)
 Backspace with nothing before the cursor used to do nothing, which left you stuck in Math Mode after a stray `$`. Now it backs out: an empty formula is deleted (the same as Esc on an empty one), a non-empty one stays and the cursor goes just before it. A selection is deleted first, as usual.
+
+## D-013: A digit after a variable is its exponent (decided 2026-12-11)
+In Math Mode, typing a digit straight after a variable (a Latin or Greek letter) opens an exponent: `x2` is x², `x12` is x¹². A digit before a variable stays a plain number, so `2x` is 2x. Why: nobody writes a constant after a variable when they're multiplied (it's `2x`, never `x2`), so the digit after a variable can only mean a power, and this saves pressing `^`. Not after numbers, brackets or function names, so `sin2`, `(x+1)2` and `22` are unchanged. A real "x sub 2" is still `x_2`. The cost: you can't type the two-letter name `x2` as a variable; use `x_2`.

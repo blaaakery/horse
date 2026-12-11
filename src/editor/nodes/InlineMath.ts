@@ -6,6 +6,7 @@
 // from fighting over the same keystrokes.
 //
 // Behavior follows docs/MATH_INPUT.md, "Entering and leaving Math Mode".
+import { isDigitKey, isVariableAtom } from "../../math/exponent";
 import { Node, mergeAttributes, type Editor } from "@tiptap/core";
 import type { Node as PMNode } from "@tiptap/pm/model";
 import { NodeSelection, Plugin, PluginKey, TextSelection } from "@tiptap/pm/state";
@@ -59,6 +60,13 @@ function enterFieldAt(editor: Editor, pos: number, where: "start" | "end"): void
     if (++tries < 30) requestAnimationFrame(attempt);
   };
   setTimeout(attempt);
+}
+
+/** Is the caret right after a variable, with nothing selected? Then a digit is its exponent. */
+function startsExponent(mf: MathfieldElement): boolean {
+  const p = mf.position;
+  if (p < 1 || !mf.selection.ranges.every(([a, b]) => a === b)) return false;
+  return isVariableAtom(mf.getValue(p - 1, p, "latex"));
 }
 
 /**
@@ -288,6 +296,11 @@ export const InlineMath = Node.create<Record<string, never>, InlineMathStorage>(
             e.preventDefault();
             e.stopPropagation();
             return;
+          }
+          // A digit right after a variable is its exponent (x2 -> x²). The
+          // command opens the exponent; the key itself then types into it.
+          if (isDigitKey(e.key) && !e.shiftKey && !e.metaKey && !e.ctrlKey && !e.altKey && startsExponent(mf)) {
+            mf.executeCommand("moveToSuperscript");
           }
           // Backspace with nothing left to delete before the cursor (the very
           // start of the formula, or a formula you just opened) backs out of
