@@ -72,6 +72,10 @@ export const ACTIONS = {
   styleQuote: { label: "Quotations", run: style("quote") },
 
   horizontalRule: { label: "Horizontal Line", run: (e) => e.chain().focus().setHorizontalRule().run() },
+
+  // Math (MATH_INPUT.md). ⌘M toggles; Insert ▸ Inline Formula always makes a new field.
+  mathMode: { label: "Math Mode", shortcut: "CmdOrCtrl+M", run: (e) => e.commands.toggleMathMode() },
+  inlineFormula: { label: "Inline Formula", run: (e) => e.chain().focus().insertInlineMath().run() },
 } satisfies Record<string, EditorAction>;
 
 export type ActionId = keyof typeof ACTIONS;

@@ -1,0 +1,45 @@
+// MathLive setup: one place that decides how every math field behaves.
+import { MathfieldElement } from "mathlive";
+// Bundled by Vite, so the math fonts work offline and inside the app package.
+import "mathlive/fonts.css";
+
+// Fonts come from the CSS import above, so MathLive shouldn't try to load
+// its own copy. Keypress sounds are off: clicks while typing are a distraction.
+MathfieldElement.fontsDirectory = null;
+MathfieldElement.soundsDirectory = null;
+
+export type { MathfieldElement };
+
+/**
+ * A math field configured for noted:
+ * - no on-screen keyboard, menu or pop-over: noted is keyboard-first and has
+ *   its own toolbar and menus;
+ * - no MathLive inline shortcuts: its defaults turn `int` into ∫ instantly,
+ *   which would break D-006 (Esc must be able to keep the letters `int`).
+ *   noted's own autocomplete from spec/commands.json replaces them.
+ */
+export function createMathField(latex: string): MathfieldElement {
+  const mf = new MathfieldElement();
+  // These are stored until the field is on the page, so they're safe to set now.
+  mf.mathVirtualKeyboardPolicy = "manual";
+  mf.popoverPolicy = "off";
+  mf.smartMode = false;
+  mf.value = latex;
+  // These throw "Mathfield not mounted" if set earlier, so wait for MathLive's
+  // `mount` event (fired when the field is attached to the page).
+  mf.addEventListener(
+    "mount",
+    () => {
+      mf.menuItems = [];
+      mf.inlineShortcuts = {};
+    },
+    { once: true },
+  );
+  return mf;
+}
+
+/** Focus a field with the caret at its start or end. */
+export function focusMathField(mf: MathfieldElement, where: "start" | "end"): void {
+  mf.focus();
+  mf.position = where === "start" ? 0 : mf.lastOffset;
+}

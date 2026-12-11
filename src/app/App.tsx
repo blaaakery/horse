@@ -1,5 +1,6 @@
 import { EditorContent } from "@tiptap/react";
 import { useDocumentStats } from "../editor/useDocumentStats";
+import { useMathMode } from "../editor/useMathMode";
 import { useNoteEditor } from "../editor/useNoteEditor";
 import { useTheme } from "../theme/useTheme";
 import { FormattingToolbar } from "../ui/FormattingToolbar";
@@ -13,6 +14,7 @@ export function App() {
   const { theme, setTheme } = useTheme();
   const editor = useNoteEditor();
   const stats = useDocumentStats(editor);
+  const mode = useMathMode(editor);
   useAppMenu(editor, theme, setTheme);
 
   return (
@@ -23,7 +25,7 @@ export function App() {
           <EditorContent editor={editor} />
         </Page>
       </main>
-      <StatusBar stats={stats} />
+      <StatusBar stats={stats} mode={mode} />
     </div>
   );
 }

@@ -1,0 +1,273 @@
+// Inline math: a formula inside a sentence (ARCHITECTURE.md "Document model").
+//
+// In the document it's an *atom*: ProseMirror treats the whole formula as one
+// character and never looks inside. On screen it's a MathLive <math-field>,
+// which owns every key while it has focus. That split keeps the two editors
+// from fighting over the same keystrokes.
+//
+// Behavior follows docs/MATH_INPUT.md, "Entering and leaving Math Mode".
+import { Node, mergeAttributes, type Editor } from "@tiptap/core";
+import type { Node as PMNode } from "@tiptap/pm/model";
+import { NodeSelection, Plugin, PluginKey, TextSelection } from "@tiptap/pm/state";
+import type { EditorView } from "@tiptap/pm/view";
+import { createMathField, focusMathField, type MathfieldElement } from "../../math/mathlive";
+import { ModeStore, type ActiveMathField, type LeaveDirection } from "../mathMode";
+
+export interface InlineMathStorage {
+  modes: ModeStore;
+}
+
+declare module "@tiptap/core" {
+  interface Commands<ReturnType> {
+    inlineMath: {
+      /** Insert an empty inline math field at the cursor and enter Math Mode. */
+      insertInlineMath: () => ReturnType;
+      /** ⌘M: enter Math Mode from text, or leave the current field. */
+      toggleMathMode: () => ReturnType;
+    };
+  }
+  interface Storage {
+    inlineMath: InlineMathStorage;
+  }
+}
+
+/** The <math-field> inside the inline math node at `pos`, if it's rendered. */
+function mathFieldAt(view: EditorView, pos: number): MathfieldElement | null {
+  const dom = view.nodeDOM(pos);
+  return dom instanceof HTMLElement ? dom.querySelector("math-field") : null;
+}
+
+/** Move the keyboard into the field at `pos`. Waits a tick for the node view to mount. */
+function enterFieldAt(editor: Editor, pos: number, where: "start" | "end"): void {
+  setTimeout(() => {
+    if (editor.isDestroyed) return;
+    const mf = mathFieldAt(editor.view, pos);
+    if (mf) focusMathField(mf, where);
+  });
+}
+
+export const InlineMath = Node.create<Record<string, never>, InlineMathStorage>({
+  name: "inlineMath",
+  group: "inline",
+  inline: true,
+  atom: true,
+  selectable: true,
+  draggable: false,
+  // Its keys (Backspace, arrows, `$`) must run before TipTap's defaults.
+  priority: 1000,
+
+  addStorage() {
+    return { modes: new ModeStore() };
+  },
+
+  addAttributes() {
+    return {
+      latex: {
+        default: "",
+        parseHTML: (el) => el.getAttribute("data-latex") ?? "",
+        renderHTML: (attrs) => ({ "data-latex": attrs.latex }),
+      },
+    };
+  },
+
+  parseHTML() {
+    return [{ tag: 'span[data-type="inline-math"]' }];
+  },
+
+  renderHTML({ HTMLAttributes }) {
+    return ["span", mergeAttributes(HTMLAttributes, { "data-type": "inline-math" })];
+  },
+
+  addCommands() {
+    return {
+      insertInlineMath:
+        () =>
+        ({ tr, dispatch, editor }) => {
+          if (dispatch) {
+            const pos = tr.selection.from;
+            tr.replaceSelectionWith(this.type.create({ latex: "" }), false);
+            enterFieldAt(editor, pos, "start");
+          }
+          return true;
+        },
+
+      toggleMathMode:
+        () =>
+        ({ commands }) => {
+          const active = this.storage.modes.active;
+          if (active) {
+            active.leave("forward");
+            return true;
+          }
+          return commands.insertInlineMath();
+        },
+    };
+  },
+
+  addKeyboardShortcuts() {
+    // These only run in Text Mode: while a math field has focus, it gets the
+    // keys and ProseMirror never sees them (see stopEvent below).
+    // (`$` is handled in addProseMirrorPlugins, as typed text, not as a key.)
+    return {
+      // Backspace into a field from the right selects it; a second Backspace
+      // deletes it (TipTap's default handles a selected node).
+      Backspace: ({ editor }) => {
+        const { selection } = editor.state;
+        const before = selection.$from.nodeBefore;
+        if (!selection.empty || before?.type.name !== this.name) return false;
+        const pos = selection.from - before.nodeSize;
+        editor.view.dispatch(editor.state.tr.setSelection(NodeSelection.create(editor.state.doc, pos)));
+        return true;
+      },
+      Delete: ({ editor }) => {
+        const { selection } = editor.state;
+        const after = selection.$from.nodeAfter;
+        if (!selection.empty || after?.type.name !== this.name) return false;
+        editor.view.dispatch(editor.state.tr.setSelection(NodeSelection.create(editor.state.doc, selection.from)));
+        return true;
+      },
+
+      // Arrow keys move *into* a field, mirroring how they move out of one,
+      // so you can reach any formula without the mouse.
+      ArrowRight: ({ editor }) => {
+        const { selection } = editor.state;
+        if (!selection.empty || selection.$from.nodeAfter?.type.name !== this.name) return false;
+        enterFieldAt(editor, selection.from, "start");
+        return true;
+      },
+      ArrowLeft: ({ editor }) => {
+        const { selection } = editor.state;
+        const before = selection.$from.nodeBefore;
+        if (!selection.empty || before?.type.name !== this.name) return false;
+        enterFieldAt(editor, selection.from - before.nodeSize, "end");
+        return true;
+      },
+      // Enter on a selected formula edits it.
+      Enter: ({ editor }) => {
+        const { selection } = editor.state;
+        if (!(selection instanceof NodeSelection) || selection.node.type.name !== this.name) return false;
+        enterFieldAt(editor, selection.from, "end");
+        return true;
+      },
+    };
+  },
+
+  addProseMirrorPlugins() {
+    const editor = this.editor;
+    return [
+      new Plugin({
+        key: new PluginKey("inlineMathDollar"),
+        props: {
+          // `$` is caught as *typed text*, not as a key binding: text can
+          // arrive without a matching keydown (other keyboard layouts, input
+          // methods, accessibility tools), and this hook sees all of it.
+          handleTextInput(view, from, to, text) {
+            if (text !== "$") return false;
+            // `\$` types a literal dollar sign: swap the backslash for "$".
+            if (from === to && view.state.doc.textBetween(Math.max(0, from - 1), from) === "\\") {
+              view.dispatch(view.state.tr.insertText("$", from - 1, to));
+              return true;
+            }
+            return editor.commands.insertInlineMath();
+          },
+        },
+      }),
+    ];
+  },
+
+  addNodeView() {
+    const modes = this.storage.modes;
+
+    return ({ node, getPos, editor }) => {
+      let current: PMNode = node;
+      const pos = (): number | undefined => (typeof getPos === "function" ? getPos() : undefined);
+
+      const dom = document.createElement("span");
+      dom.className = "math-inline";
+      dom.contentEditable = "false";
+      const mf = createMathField(current.attrs.latex as string);
+      dom.append(mf);
+
+      const field: ActiveMathField = {
+        leave(direction: LeaveDirection) {
+          const at = pos();
+          if (at === undefined) return;
+          const { state, view } = editor;
+          const tr = state.tr;
+          if (mf.value.trim() === "") {
+            // An empty field left behind is just clutter (e.g. a stray `$`).
+            tr.delete(at, at + current.nodeSize);
+            tr.setSelection(TextSelection.create(tr.doc, at));
+          } else {
+            const target = direction === "forward" ? at + current.nodeSize : at;
+            tr.setSelection(TextSelection.create(tr.doc, target));
+          }
+          view.dispatch(tr.scrollIntoView());
+          view.focus();
+        },
+        command(name) {
+          mf.executeCommand(name);
+        },
+      };
+
+      // Keep the document's `latex` attribute in step with what's typed.
+      mf.addEventListener("input", () => {
+        const at = pos();
+        if (at === undefined || mf.value === current.attrs.latex) return;
+        editor.view.dispatch(editor.state.tr.setNodeMarkup(at, undefined, { ...current.attrs, latex: mf.value }));
+      });
+
+      // → past the end or ← before the start leaves in that direction.
+      mf.addEventListener("move-out", (e) => {
+        const dir = e.detail.direction;
+        if (dir !== "forward" && dir !== "backward") return;
+        e.preventDefault();
+        field.leave(dir);
+      });
+
+      // Capture phase: runs before MathLive's own key handling.
+      mf.addEventListener(
+        "keydown",
+        (e) => {
+          // MathLive's default Esc switches to raw-LaTeX typing; noted's Esc leaves.
+          // (Step 2 adds: Esc closes the suggestion list first, if it's open.)
+          const isEsc = e.key === "Escape";
+          const isCmdM = e.metaKey && !e.shiftKey && !e.altKey && e.key.toLowerCase() === "m";
+          if (isEsc || isCmdM) {
+            e.preventDefault();
+            e.stopPropagation();
+            field.leave("forward");
+          }
+        },
+        { capture: true },
+      );
+
+      mf.addEventListener("focus", () => modes.enter(field));
+      mf.addEventListener("blur", () => modes.exit(field));
+
+      return {
+        dom,
+        update(next) {
+          if (next.type !== current.type) return false;
+          current = next;
+          // Undo/redo changes the attribute; show it in the field.
+          if (mf.value !== next.attrs.latex) mf.setValue(next.attrs.latex as string, { silenceNotifications: true });
+          return true;
+        },
+        selectNode() {
+          dom.classList.add("is-selected");
+        },
+        deselectNode() {
+          dom.classList.remove("is-selected");
+        },
+        // Events inside the field belong to MathLive, not ProseMirror.
+        stopEvent: (event) => event.target === mf || mf.contains(event.target as globalThis.Node),
+        // MathLive manages its own DOM.
+        ignoreMutation: () => true,
+        destroy() {
+          modes.exit(field);
+        },
+      };
+    };
+  },
+});

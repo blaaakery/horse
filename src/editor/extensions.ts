@@ -1,5 +1,5 @@
 // The TipTap extensions that make up a noted document.
-// Math nodes (inlineMath, displayMath) are added here in Milestone 2.
+// Math nodes: inlineMath now; displayMath comes later in Milestone 2.
 import type { Extensions } from "@tiptap/core";
 import StarterKit from "@tiptap/starter-kit";
 import TextAlign from "@tiptap/extension-text-align";
@@ -9,6 +9,7 @@ import Strike from "@tiptap/extension-strike";
 import Superscript from "@tiptap/extension-superscript";
 import Subscript from "@tiptap/extension-subscript";
 import { Indent } from "./indent";
+import { InlineMath } from "./nodes/InlineMath";
 import { NotedShortcuts } from "./shortcuts";
 
 export const HEADING_LEVELS = [1, 2, 3] as const;
@@ -42,6 +43,7 @@ export function noteExtensions(): Extensions {
     Superscript.extend(noKeys),
     Subscript.extend(noKeys),
     Indent,
+    InlineMath,
     NotedShortcuts,
   ];
 }

@@ -1,0 +1,11 @@
+import { useSyncExternalStore } from "react";
+import type { Editor } from "@tiptap/react";
+import type { Mode } from "./mathMode";
+
+const textMode = () => (): void => {};
+
+/** The current mode, re-rendering when it changes. "text" until the editor exists. */
+export function useMathMode(editor: Editor | null): Mode {
+  const store = editor?.storage.inlineMath.modes;
+  return useSyncExternalStore(store?.subscribe ?? textMode, store?.getSnapshot ?? (() => "text"));
+}

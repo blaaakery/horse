@@ -67,3 +67,47 @@
   font-size: 0.75em;
   line-height: 0;
 }
+
+/* ---------- Inline math ---------- */
+
+.math-inline {
+  display: inline-block;
+  vertical-align: baseline;
+}
+
+.note math-field {
+  display: inline-block;
+  min-width: 0.6em;
+  padding: 0 1px;
+  border: 0;
+  border-radius: 0;
+  outline: none;
+  background: transparent;
+  color: var(--noted-page-text);
+  font-size: 1em;
+  /* MathLive's own variables: caret, selection and placeholder colors. */
+  --caret-color: var(--noted-page-text);
+  --selection-background-color: var(--noted-sel);
+  --selection-color: white;
+  --contains-highlight-background-color: transparent;
+  --placeholder-color: var(--noted-marks);
+  --placeholder-opacity: 1;
+}
+
+/* Writer's field shading on the field being edited (DESIGN.md "Math visuals"). */
+.note math-field:focus-within {
+  background: var(--noted-shade);
+}
+
+/* MathLive's built-in buttons: noted has its own menus and no on-screen keyboard. */
+.note math-field::part(virtual-keyboard-toggle),
+.note math-field::part(menu-toggle) {
+  display: none;
+}
+
+/* A formula selected as a whole (e.g. after one Backspace from its right). */
+.math-inline.is-selected math-field {
+  background: var(--noted-sel);
+  --caret-color: transparent;
+  color: white;
+}

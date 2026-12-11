@@ -41,7 +41,7 @@ export interface TopMenu {
   role?: "window" | "help";
 }
 
-/** ⌘M enters Math Mode (MATH_INPUT.md), so Minimize can't use it. */
+/** ⌘M toggles Math Mode (MATH_INPUT.md), so Minimize can't use it. Must match ACTIONS.mathMode. */
 export const MATH_MODE_SHORTCUT = "CmdOrCtrl+M";
 
 const sep: MenuEntry = { type: "separator" };
@@ -127,7 +127,7 @@ export const MENU: TopMenu[] = [
   {
     label: "Insert",
     items: [
-      stub("Inline Formula", 2),
+      act("inlineFormula"),
       stub("Display Formula", 2),
       stub("Graph", 6),
       stub("Diagram", 7),
@@ -183,9 +183,9 @@ export const MENU: TopMenu[] = [
   {
     label: "Math",
     items: [
-      stub("Math Mode", 2, MATH_MODE_SHORTCUT),
+      act("mathMode"),
       sep,
-      stub("Inline Formula", 2),
+      act("inlineFormula"),
       stub("Display Formula", 2),
       sep,
       stub("Copy as LaTeX", 5),

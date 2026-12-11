@@ -61,7 +61,7 @@ describe("menu bar", () => {
 
   it("keeps ⌘M for Math Mode only", () => {
     const users = allEntries().filter((e) => shortcutOf(e) === MATH_MODE_SHORTCUT);
-    expect(users).toEqual([{ type: "stub", label: "Math Mode", milestone: 2, shortcut: MATH_MODE_SHORTCUT }]);
+    expect(users).toEqual([{ type: "action", action: "mathMode" }]);
   });
 
   it("doesn't steal standard Mac shortcuts for formatting", () => {

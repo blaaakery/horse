@@ -40,7 +40,16 @@ export function useAppMenu(editor: Editor | null, theme: ThemeName, setTheme: (t
         {
           runAction: (id: ActionId) => {
             const e = editorRef.current;
-            if (e && !e.isDestroyed) ACTIONS[id].run(e);
+            if (!e || e.isDestroyed) return;
+            // In Math Mode the field owns editing: Undo/Redo go to it, ⌘M
+            // leaves it, and text formatting (Bold, lists…) does nothing.
+            const field = e.storage.inlineMath.modes.active;
+            if (field) {
+              if (id === "undo" || id === "redo") field.command(id);
+              else if (id === "mathMode") ACTIONS.mathMode.run(e);
+              return;
+            }
+            ACTIONS[id].run(e);
           },
           runCommand: (id) => {
             runCommand(id).catch((err: unknown) => console.error(`Menu command ${id} failed`, err));
