@@ -104,9 +104,11 @@
   padding: 0;
 }
 .note math-field::part(content) {
-  /* The content box clips what pokes out of it, so keep a pixel of room above
-     and below: tall parts (fraction bars, exponents, big brackets) aren't cut off. */
-  padding: 1px;
+  /* The content box clips what pokes out of it. Tall parts (an integral's
+     empty bound box, fraction bars, exponents, big brackets) reach past the
+     line, so never clip, and leave 2px above and below so the shading covers them. */
+  padding: 2px 1px;
+  overflow: visible;
 }
 
 /* Writer's field shading on the field being edited (DESIGN.md "Math visuals"). */
