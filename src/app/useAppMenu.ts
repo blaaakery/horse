@@ -4,6 +4,7 @@ import { ACTIONS, type ActionId } from "../editor/actions";
 import type { ThemeName } from "../theme/tokens";
 import type { AppCommandId } from "./menuSpec";
 import type { BuiltMenu } from "./nativeMenu";
+import type { RecentApi } from "./useDocument";
 
 import { inTauri } from "./inTauri";
 
@@ -22,10 +23,12 @@ export function useAppMenu(
   theme: ThemeName,
   setTheme: (t: ThemeName) => void,
   runDocumentCommand: (id: AppCommandId) => void,
+  recent: RecentApi,
 ): void {
   const editorRef = useRef(editor);
   const setThemeRef = useRef(setTheme);
   const commandRef = useRef(runDocumentCommand);
+  const recentRef = useRef(recent);
   const menuRef = useRef<Promise<BuiltMenu> | null>(null);
   const initialTheme = useRef(theme);
 
@@ -33,6 +36,7 @@ export function useAppMenu(
     editorRef.current = editor;
     setThemeRef.current = setTheme;
     commandRef.current = runDocumentCommand;
+    recentRef.current = recent;
   });
 
   useEffect(() => {
@@ -60,6 +64,8 @@ export function useAppMenu(
               commandRef.current(id); // File ▸ New / Open / Save / Save As, Quit
             }
           },
+          openRecent: (path) => recentRef.current.open(path),
+          clearRecent: () => recentRef.current.clear(),
           setTheme: (t) => setThemeRef.current(t),
         },
         initialTheme.current,
@@ -73,4 +79,12 @@ export function useAppMenu(
       ?.then((m) => m.showTheme(theme))
       .catch((err: unknown) => console.warn("Could not update Appearance menu", err));
   }, [theme]);
+
+  // Keep File ▸ Recent Documents in step with the list.
+  useEffect(() => {
+    const items = recent.entries.map((e, i) => ({ label: recent.labels[i], path: e.path }));
+    menuRef.current
+      ?.then((m) => m.showRecent(items))
+      .catch((err: unknown) => console.warn("Could not update Recent Documents", err));
+  }, [recent.entries, recent.labels]);
 }

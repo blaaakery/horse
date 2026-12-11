@@ -36,6 +36,11 @@ function setup(options: { unsaved?: UnsavedChoice; autosave?: boolean } = {}) {
       return Promise.resolve(pathFor(n));
     },
     remove: (p) => (log.removed.push(p), disk.delete(p), Promise.resolve()),
+    exists: (p) => Promise.resolve(disk.has(p)),
+    loadRecent: () => Promise.resolve(null),
+    saveRecent: () => Promise.resolve(),
+    listNotebooks: () => Promise.resolve([]),
+    createNotebook: () => Promise.resolve(),
     pickOpen: () => (log.dialogs.push("open"), Promise.resolve(nextOpen)),
     pickSave: (suggested) => (log.dialogs.push(`save:${suggested}`), Promise.resolve(nextSave)),
     read: (p) => (disk.has(p) ? Promise.resolve(disk.get(p)!) : Promise.reject(new Error("no such file"))),
@@ -50,9 +55,14 @@ function setup(options: { unsaved?: UnsavedChoice; autosave?: boolean } = {}) {
     showError: (m) => (log.errors.push(m), Promise.resolve()),
   };
   const clock = new Date("2026-12-11T12:00:00Z");
-  const session = new DocumentSession(editorLike, files, "noted 0.1.0", () => clock);
+  const recent = { added: [] as string[], removed: [] as string[] };
+  const session = new DocumentSession(editorLike, files, "noted 0.1.0", () => clock, 2000, {
+    add: (p) => void recent.added.push(p),
+    remove: (p) => void recent.removed.push(p),
+  });
   return {
     session,
+    recent,
     editor,
     disk,
     log,
@@ -293,6 +303,17 @@ describe("autosave", () => {
     expect(t.log.dialogs).toEqual([]); // no dialog, ever
   });
 
+  it("neither drafts nor background saves go on the recent list", async () => {
+    const t = setup({ autosave: true });
+    t.type("hello");
+    await wait(2000); // draft written
+    t.chooseSave("/notes/Real.mnote");
+    await t.session.save(); // you saved it yourself: this one counts
+    t.type("hello again");
+    await wait(2000); // quiet save of Real.mnote
+    expect(t.recent.added).toEqual(["/notes/Real.mnote"]);
+  });
+
   it("keeps waiting while you keep typing", async () => {
     const t = setup({ autosave: true });
     for (let i = 0; i < 5; i++) {
@@ -387,5 +408,51 @@ describe("autosave", () => {
     expect(t.session.getSnapshot().dirty).toBe(true);
     expect(await t.session.confirmDiscard()).toBe(false);
     expect(t.log.asked).toBe(1);
+  });
+});
+
+describe("recent documents", () => {
+  const noteBytes = (text: string) => writeMnote({ content: doc(text), meta: newMeta("n", "", new Date()), extras: {} }, "noted 0.1.0");
+
+  it("a note you open is added", async () => {
+    const t = setup();
+    t.disk.set("/notes/a.mnote", noteBytes("a"));
+    t.chooseOpen("/notes/a.mnote");
+    await t.session.open();
+    expect(t.recent.added).toEqual(["/notes/a.mnote"]);
+  });
+
+  it("a note you save is added, under the name you chose", async () => {
+    const t = setup();
+    t.type("x");
+    t.chooseSave("/notes/Orbits.mnote");
+    await t.session.save();
+    expect(t.recent.added).toEqual(["/notes/Orbits.mnote"]);
+  });
+
+  it("opening by path (from the Recent menu) skips the dialog", async () => {
+    const t = setup();
+    t.disk.set("/notes/b.mnote", noteBytes("b"));
+    expect(await t.session.open("/notes/b.mnote")).toBe(true);
+    expect(t.log.dialogs).toEqual([]);
+    expect(t.editor.content).toEqual(doc("b"));
+    expect(t.recent.added).toEqual(["/notes/b.mnote"]);
+  });
+
+  it("a recent note that's gone shows an error, and is taken off the list", async () => {
+    const t = setup();
+    expect(await t.session.open("/notes/missing.mnote")).toBe(false);
+    expect(t.log.errors[0]).toContain("missing");
+    expect(t.recent.removed).toEqual(["/notes/missing.mnote"]);
+    expect(t.editor.loads).toBe(0); // the open note is untouched
+  });
+
+  it("a file that fails to open from the Open dialog isn't removed from anything", async () => {
+    const t = setup();
+    t.disk.set("/notes/junk.mnote", new Uint8Array([1, 2, 3]));
+    t.chooseOpen("/notes/junk.mnote");
+    await t.session.open();
+    expect(t.recent.removed).toEqual([]);
+    expect(t.recent.added).toEqual([]);
   });
 });

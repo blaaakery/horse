@@ -35,6 +35,7 @@ export type MenuEntry =
   | { type: "action"; action: ActionId } // label and shortcut come from ACTIONS
   | { type: "command"; id: AppCommandId; label: string; shortcut?: string }
   | { type: "theme"; theme: ThemeName; label: string } // a checkmark item
+  | { type: "recent"; label: string } // a submenu that fills itself from the recent-documents list
   | { type: "stub"; label: string; shortcut?: string; milestone: number }
   | { type: "native"; item: NativeItem; label?: string }
   | { type: "separator" }
@@ -88,7 +89,7 @@ export const MENU: TopMenu[] = [
     items: [
       command("file.new", "New", "CmdOrCtrl+N"),
       command("file.open", "Open…", "CmdOrCtrl+O"),
-      stub("Recent Documents", 3),
+      { type: "recent", label: "Recent Documents" },
       sep,
       command("file.save", "Save", "CmdOrCtrl+S"),
       command("file.saveAs", "Save As…", "CmdOrCtrl+Shift+S"),

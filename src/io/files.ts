@@ -28,6 +28,15 @@ export interface FileBackend {
   newDraftPath(): Promise<string>;
   /** Delete a file (used to clear an Untitled draft once you save it elsewhere). */
   remove(path: string): Promise<void>;
+  /** Does a file or folder exist at `path`? */
+  exists(path: string): Promise<boolean>;
+  /** The saved recent-documents list (recent.json in the app's data folder), or null if there isn't one yet. */
+  loadRecent(): Promise<string | null>;
+  saveRecent(text: string): Promise<void>;
+  /** Names of the notebooks: the folders in ~/Documents/noted/, sorted. Makes the folder if needed. */
+  listNotebooks(): Promise<string[]>;
+  /** Make a notebook folder. Throws if the name is invalid or already taken. */
+  createNotebook(name: string): Promise<void>;
   /** Show the Open dialog. Returns the chosen path, or null if cancelled. */
   pickOpen(): Promise<string | null>;
   /** Show the Save dialog, suggesting `suggestedName`. Returns the path, or null if cancelled. */

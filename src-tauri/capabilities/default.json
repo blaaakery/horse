@@ -20,6 +20,9 @@
     "fs:allow-mkdir",
     "fs:allow-exists",
     "fs:allow-remove",
+    "fs:allow-read-text-file",
+    "fs:allow-write-text-file",
+    "fs:allow-read-dir",
     {
       "identifier": "fs:scope",
       "allow": [
@@ -28,6 +31,12 @@
         },
         {
           "path": "$DOCUMENT/noted/**"
+        },
+        {
+          "path": "$APPDATA"
+        },
+        {
+          "path": "$APPDATA/**"
         }
       ]
     }

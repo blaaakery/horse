@@ -16,18 +16,26 @@ import { version as APP_VERSION } from "../../package.json";
 export interface MenuHandlers {
   runAction: (id: ActionId) => void;
   runCommand: (id: AppCommandId) => void;
+  /** File ▸ Recent Documents ▸ a note. */
+  openRecent: (path: string) => void;
+  /** File ▸ Recent Documents ▸ Clear Menu. */
+  clearRecent: () => void;
   setTheme: (theme: ThemeName) => void;
 }
 
 export interface BuiltMenu {
   /** Moves the checkmark in View ▸ Appearance. */
   showTheme: (theme: ThemeName) => Promise<void>;
+  /** Rebuilds File ▸ Recent Documents. `items` are menu text and path, newest first. */
+  showRecent: (items: { label: string; path: string }[]) => Promise<void>;
 }
 
 type Item = MenuItem | CheckMenuItem | PredefinedMenuItem | Submenu;
 
 export async function installAppMenu(handlers: MenuHandlers, theme: ThemeName): Promise<BuiltMenu> {
   const themeItems = new Map<ThemeName, CheckMenuItem>();
+  let recentMenu: Submenu | null = null;
+  let recentQueue: Promise<void> = Promise.resolve(); // rebuilds run one at a time
 
   const build = async (entry: MenuEntry): Promise<Item> => {
     switch (entry.type) {
@@ -54,6 +62,13 @@ export async function installAppMenu(handlers: MenuHandlers, theme: ThemeName): 
         });
         themeItems.set(entry.theme, item);
         return item;
+      }
+      case "recent": {
+        recentMenu = await Submenu.new({
+          text: entry.label,
+          items: [await MenuItem.new({ text: "No Recent Documents", enabled: false })],
+        });
+        return recentMenu;
       }
       case "stub":
         return MenuItem.new({ text: entry.label, accelerator: entry.shortcut, enabled: false });
@@ -84,6 +99,26 @@ export async function installAppMenu(handlers: MenuHandlers, theme: ThemeName): 
     showTheme: async (current) => {
       // A checkmark item toggles itself when clicked, so set both explicitly.
       await Promise.all([...themeItems].map(([name, item]) => item.setChecked(name === current)));
+    },
+    showRecent: (list) => {
+      const rebuild = async (): Promise<void> => {
+        const menu = recentMenu;
+        if (!menu) return;
+        // Menus can't be replaced item by item, so empty it and fill it again.
+        while ((await menu.items()).length > 0) await menu.removeAt(0);
+        if (list.length === 0) {
+          await menu.append(await MenuItem.new({ text: "No Recent Documents", enabled: false }));
+          return;
+        }
+        const items: Item[] = await Promise.all(
+          list.map(({ label, path }) => MenuItem.new({ text: label, action: () => handlers.openRecent(path) })),
+        );
+        items.push(await PredefinedMenuItem.new({ item: "Separator" }));
+        items.push(await MenuItem.new({ text: "Clear Menu", action: () => handlers.clearRecent() }));
+        await menu.append(items);
+      };
+      recentQueue = recentQueue.then(rebuild, rebuild);
+      return recentQueue;
     },
   };
 }

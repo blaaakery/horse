@@ -23,6 +23,12 @@ export const browserFiles: FileBackend = {
   canAutosave: false,
   newDraftPath: () => Promise.reject(new Error("The browser stand-in has no draft folder.")),
   remove: () => Promise.resolve(),
+  // A browser can't reopen a file by path, so there's nothing to remember or list.
+  exists: () => Promise.resolve(false),
+  loadRecent: () => Promise.resolve(null),
+  saveRecent: () => Promise.resolve(),
+  listNotebooks: () => Promise.resolve([]),
+  createNotebook: () => Promise.reject(new Error("Notebooks are folders, so they need the app.")),
 
   async pickOpen() {
     const file = await pickFile();

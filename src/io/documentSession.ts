@@ -7,6 +7,7 @@
 // side (useDocument.ts) is a thin layer on top.
 import type { JSONContent } from "@tiptap/core";
 import { DEFAULT_NOTEBOOK, baseName, type FileBackend } from "./files";
+import type { RecentStore } from "./recent";
 import { MnoteError, newMeta, readMnote, writeMnote, type MnoteMeta } from "./mnote";
 
 /** The two things the session needs from the editor. */
@@ -66,6 +67,7 @@ export class DocumentSession {
     private readonly app: string,
     private readonly now: () => Date = () => new Date(),
     private readonly autosaveMs: number = AUTOSAVE_MS,
+    private readonly recent?: Pick<RecentStore, "add" | "remove">,
   ) {
     this.meta = newMeta(UNTITLED, "", now());
   }
@@ -114,10 +116,13 @@ export class DocumentSession {
     return true;
   }
 
-  /** File ▸ Open…. Returns false if cancelled or the file couldn't be opened. */
-  async open(): Promise<boolean> {
+  /**
+   * File ▸ Open… (shows the dialog), or File ▸ Recent Documents (pass the
+   * path). Returns false if cancelled or the file couldn't be opened.
+   */
+  async open(known?: string): Promise<boolean> {
     if (!(await this.confirmDiscard())) return false;
-    const path = await this.files.pickOpen();
+    const path = known ?? (await this.files.pickOpen());
     if (!path) return false;
     let note;
     try {
@@ -125,12 +130,15 @@ export class DocumentSession {
     } catch (error) {
       // Nothing has changed yet: the note you had is still open.
       await this.files.showError(`Couldn’t open “${baseName(path)}”.\n${describe(error)}`);
+      // A recent entry that can't be read has been moved or deleted: stop offering it.
+      if (known) this.recent?.remove(known);
       return false;
     }
     await this.dropEmptyDraft();
     this.editor.loadContent(note.content);
     this.reset(note.meta, note.extras);
     this.set({ path, name: baseName(path), dirty: false, draft: false });
+    this.recent?.add(path);
     return true;
   }
 
@@ -233,6 +241,9 @@ export class DocumentSession {
     this.meta = meta;
     // Typing during the write isn't in the file, so the note stays "changed".
     this.set({ path, name, dirty: this.changes !== atStart, draft: options.draft });
+    // Only a save you asked for counts: not an Untitled draft, and not the quiet
+    // autosave (which would rewrite the list every 2 seconds for nothing).
+    if (!options.draft && !options.quiet) this.recent?.add(path);
     return true;
   }
 }

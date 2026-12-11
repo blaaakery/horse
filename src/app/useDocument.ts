@@ -1,13 +1,15 @@
 // Connects the open note (DocumentSession) to the editor, the window title,
 // the File menu and closing the window.
-import { useEffect, useState, useSyncExternalStore } from "react";
+import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
 import type { Editor } from "@tiptap/react";
 import { DocumentSession, type SessionState } from "../io/documentSession";
 import { getFileBackend } from "../io/files";
+import { RecentStore, recentLabels, type RecentEntry } from "../io/recent";
 import { version as APP_VERSION } from "../../package.json";
 import { inTauri } from "./inTauri";
 import type { AppCommandId } from "./menuSpec";
 
+const NO_RECENT: RecentEntry[] = [];
 const NO_SESSION: SessionState = { path: null, name: "Untitled", dirty: false, draft: false };
 const noSubscribe = () => () => {};
 
@@ -16,14 +18,27 @@ export function windowTitle(state: SessionState): string {
   return `${state.dirty ? "● " : ""}${state.name} — noted`;
 }
 
+/** The recent-documents list, for File ▸ Recent Documents. */
+export interface RecentApi {
+  /** Newest first. */
+  entries: RecentEntry[];
+  /** Menu text for each entry (file name, plus folder if two share a name). */
+  labels: string[];
+  /** Open one of them (asks about unsaved changes first, like File ▸ Open). */
+  open: (path: string) => void;
+  clear: () => void;
+}
+
 export interface DocumentApi {
   state: SessionState;
+  recent: RecentApi;
   /** Run a File-menu command. Does nothing until the session is ready. */
   run: (id: AppCommandId) => void;
 }
 
 export function useDocument(editor: Editor | null): DocumentApi {
   const [session, setSession] = useState<DocumentSession | null>(null);
+  const [recentStore, setRecentStore] = useState<RecentStore | null>(null);
 
   // Create the session once the editor and the file backend are ready.
   useEffect(() => {
@@ -34,6 +49,8 @@ export function useDocument(editor: Editor | null): DocumentApi {
     getFileBackend()
       .then((files) => {
         if (cancelled) return;
+        // The recent list only means something where files have paths (the app).
+        const recent = inTauri() ? new RecentStore(files) : undefined;
         made = new DocumentSession(
           {
             getJSON: () => editor.getJSON(),
@@ -43,7 +60,15 @@ export function useDocument(editor: Editor | null): DocumentApi {
           },
           files,
           `noted ${APP_VERSION}`,
+          undefined,
+          undefined,
+          recent,
         );
+        if (recent) {
+          // A damaged or unreadable list just starts empty; it's only a convenience.
+          recent.load().catch((err: unknown) => console.warn("Could not read the recent documents list", err));
+          setRecentStore(recent);
+        }
         editor.on("update", markChanged);
         setSession(made);
       })
@@ -54,6 +79,22 @@ export function useDocument(editor: Editor | null): DocumentApi {
       made?.dispose();
     };
   }, [editor]);
+
+  const recentEntries = useSyncExternalStore(
+    recentStore ? recentStore.subscribe : noSubscribe,
+    recentStore ? recentStore.getSnapshot : () => NO_RECENT,
+  );
+  const recent = useMemo<RecentApi>(
+    () => ({
+      entries: recentEntries,
+      labels: recentLabels(recentEntries),
+      open: (path) => {
+        session?.open(path).catch((err: unknown) => console.error("Opening a recent note failed", err));
+      },
+      clear: () => recentStore?.clear(),
+    }),
+    [recentEntries, recentStore, session],
+  );
 
   const state = useSyncExternalStore(
     session ? session.subscribe : noSubscribe,
@@ -138,5 +179,5 @@ export function useDocument(editor: Editor | null): DocumentApi {
     return () => window.removeEventListener("keydown", onKey, true);
   });
 
-  return { state, run };
+  return { state, run, recent };
 }

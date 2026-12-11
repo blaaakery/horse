@@ -17,7 +17,7 @@ export function App() {
   const stats = useDocumentStats(editor);
   const mode = useMathMode(editor);
   const note = useDocument(editor);
-  useAppMenu(editor, theme, setTheme, note.run);
+  useAppMenu(editor, theme, setTheme, note.run, note.recent);
 
   return (
     <div className="app">
