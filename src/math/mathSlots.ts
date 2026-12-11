@@ -10,6 +10,10 @@ import type { MathfieldElement } from "mathlive";
 import type { Trigger } from "./commands";
 import { PLACEHOLDER, buildStructure, shiftStructure, tabMove, type Item, type Structure } from "./slots";
 
+/** The `unit` / `text` commands are an invisible-bracket group; this is how to spot one. */
+const UPRIGHT_OPEN = "\\left.";
+const UPRIGHT_CLOSE = "\\right.";
+
 export class MathSlots {
   private structures: Structure[] = [];
   /**
@@ -20,6 +24,8 @@ export class MathSlots {
   private pending: { at: number; last: number; fromKey: boolean } | null = null;
   /** True during our own edits, which we account for ourselves. */
   private busy = false;
+  /** The value right after restyle() last ran, so its own change isn't styled again. */
+  private styled = "";
 
   constructor(private readonly mf: MathfieldElement) {}
 
@@ -71,6 +77,40 @@ export class MathSlots {
     if (!s) return; // not what we expected: MathLive's own placement and Tab stay
     this.structures.push(s);
     this.goTo(s, 0);
+  }
+
+  /**
+   * Keep the inside of every `unit` / `text` group upright (D-015). MathLive
+   * types new letters in italic, so after each edit this sets them right.
+   * Those groups are the invisible-bracket ones (\left. ... \right.), found
+   * by scanning the formula, so it works for groups typed earlier, reloaded,
+   * or entered again with the arrow keys: no state to go stale. The style is a
+   * font attribute, so no offsets change.
+   */
+  restyle(): void {
+    if (this.busy) return;
+    const value = this.mf.value;
+    if (value === this.styled) return; // our own change coming back as an input event
+    if (!value.includes(UPRIGHT_OPEN)) {
+      this.styled = value;
+      return;
+    }
+    const groups: [number, number][] = [];
+    for (let k = 1; k <= this.mf.lastOffset; k++) {
+      const info = this.mf.getElementInfo(k);
+      if (!info || !info.latex?.startsWith(UPRIGHT_OPEN) || !info.latex.endsWith(UPRIGHT_CLOSE)) continue;
+      // The text is every deeper item just before the bracket item itself.
+      let j = k - 1;
+      while (j >= 1 && (this.mf.getElementInfo(j)?.depth ?? 0) > (info.depth ?? 0)) j--;
+      if (j + 1 <= k - 1) groups.push([j + 1, k - 1]);
+    }
+    this.busy = true;
+    try {
+      for (const range of groups) this.mf.applyStyle({ variantStyle: "up" }, { operation: "set", range });
+    } finally {
+      this.busy = false;
+    }
+    this.styled = this.mf.value;
   }
 
   /** Tab (1) or Shift-Tab (-1). Returns false if MathLive should handle the key. */

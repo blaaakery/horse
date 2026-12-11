@@ -256,6 +256,7 @@ export const InlineMath = Node.create<Record<string, never>, InlineMathStorage>(
       mf.addEventListener("beforeinput", () => slots.beforeEdit());
       mf.addEventListener("input", (e) => {
         autocomplete.onInput(e as InputEvent);
+        slots.restyle();
         save();
       });
 

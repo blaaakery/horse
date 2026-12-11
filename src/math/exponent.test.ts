@@ -6,6 +6,11 @@ describe("a digit after a variable is an exponent (D-013)", () => {
     for (const a of ["x", "y", "A", "n", "\\theta", "\\pi", "\\alpha", "\\Gamma"]) expect(isVariableAtom(a)).toBe(true);
   });
 
+  it("treats upright letters (units) as variables too", () => {
+    expect(isVariableAtom("\\mathrm{s}")).toBe(true);
+    expect(isVariableAtom("\\mathrm{2}")).toBe(false);
+  });
+
   it("does not treat numbers, operators, functions or structures as variables", () => {
     for (const a of ["2", "+", "=", "", ")", "\\sin", "\\log", "\\cdot", "\\frac{1}{2}", "x^2", "x_1", "\\int"]) {
       expect(isVariableAtom(a)).toBe(false);

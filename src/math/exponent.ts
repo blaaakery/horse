@@ -18,7 +18,9 @@ const GREEK_VARIABLES: ReadonlySet<string> = new Set(
  * exponent or subscript (its LaTeX is longer than the letter).
  */
 export function isVariableAtom(latex: string): boolean {
-  return /^[A-Za-z]$/.test(latex) || GREEK_VARIABLES.has(latex);
+  // Letters inside a unit or text group are upright: MathLive writes them \mathrm{s}.
+  const plain = latex.replace(/^\\mathrm\{(.)\}$/, "$1");
+  return /^[A-Za-z]$/.test(plain) || GREEK_VARIABLES.has(plain);
 }
 
 /** What the next key does while a shortcut exponent (from a digit after a variable) is open. */

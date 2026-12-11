@@ -256,3 +256,17 @@ describe("a command word right after letters (2xint -> 2x then the integral)", (
     expect(decide("xy", TRIGGERS)).toEqual({ kind: "none" });
   });
 });
+
+describe("unit and text: upright text inside a formula (D-015)", () => {
+  it("both words insert the same invisible-bracket group with one slot", () => {
+    for (const word of ["unit", "text"]) {
+      const d = decide(word, TRIGGERS);
+      expect(d).toMatchObject({ kind: "insert", length: word.length, trigger: { slots: 1, latex: "\\left.\\placeholder{}\\right." } });
+    }
+  });
+
+  it("show in the list while the word is still being typed", () => {
+    expect(decide("te", TRIGGERS)).toMatchObject({ kind: "list" });
+    expect(decide("un", TRIGGERS)).toMatchObject({ kind: "list" });
+  });
+});
