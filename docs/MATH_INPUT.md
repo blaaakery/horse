@@ -43,6 +43,8 @@ This is the most important part of noted. Every rule here should have a test.
 - Empty slots are allowed when leaving. For example, an integral with empty bounds is an indefinite integral.
 - Empty slots render as faint boxes on screen and nothing in exports.
 
+**Backspace at the very start of a formula** (cursor before everything, or a formula you just opened with `$`) leaves Math Mode (D-012): an empty formula is removed, otherwise the cursor goes just before the formula and the formula stays.
+
 In Text Mode, Tab never jumps into a formula: in a list it indents the item (Shift-Tab outdents), anywhere else it types a tab, like Writer.
 
 The **Σ Math Mode** toolbar button (and ⌘M) turns Math Mode on and off, and stays pressed while it's on.

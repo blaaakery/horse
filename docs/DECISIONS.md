@@ -32,3 +32,6 @@ SwiftUI would feel the most native, but macOS has no rich-text editor with embed
 
 ## D-011: Space at the end of a formula leaves it (decided 2026-12-11)
 With Space already moving between slots, Space at the very end of a formula (not inside any slot) means "done": it goes back to Text Mode with the cursor right after the formula, without typing a space, so punctuation can follow directly ("πr²,"). Another Space types one. Space in the middle of a formula still separates words (`r theta`), so a variable after a space is still possible by moving the cursor back. Esc and ⌘M still leave without a space.
+
+## D-012: Backspace at the start of a formula leaves Math Mode (decided 2026-12-11)
+Backspace with nothing before the cursor used to do nothing, which left you stuck in Math Mode after a stray `$`. Now it backs out: an empty formula is deleted (the same as Esc on an empty one), a non-empty one stays and the cursor goes just before it. A selection is deleted first, as usual.

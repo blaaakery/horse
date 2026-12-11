@@ -289,6 +289,21 @@ export const InlineMath = Node.create<Record<string, never>, InlineMathStorage>(
             e.stopPropagation();
             return;
           }
+          // Backspace with nothing left to delete before the cursor (the very
+          // start of the formula, or a formula you just opened) backs out of
+          // Math Mode. An empty formula is removed; otherwise the cursor lands
+          // just before the formula (D-012).
+          if (
+            e.key === "Backspace" &&
+            !e.shiftKey && !e.metaKey && !e.ctrlKey && !e.altKey &&
+            mf.position === 0 &&
+            mf.selection.ranges.every(([a, b]) => a === b)
+          ) {
+            e.preventDefault();
+            e.stopPropagation();
+            field.leave("backward");
+            return;
+          }
           // Space at the very end of the formula (not in any slot) is "done":
           // back to Text Mode with the cursor right after it, no space typed (D-011).
           if (e.key === " " && !e.shiftKey && !e.metaKey && !e.ctrlKey && !e.altKey && mf.position === mf.lastOffset) {
