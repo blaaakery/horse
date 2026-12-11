@@ -276,6 +276,9 @@ export const InlineMath = Node.create<Record<string, never>, InlineMathStorage>(
       mf.addEventListener(
         "keydown",
         (e) => {
+          // First, act on any letters typed a moment ago that MathLive hasn't
+          // reported yet (a fast `int` + Tab must insert ∫ before Tab runs).
+          autocomplete.flush();
           // Before MathLive changes anything, so slots can follow the edit.
           slots.beforeKey();
           // The suggestion list gets first pick (Tab, Enter, ↑↓, Esc while open).
@@ -367,6 +370,7 @@ export const InlineMath = Node.create<Record<string, never>, InlineMathStorage>(
           if (mf.value !== next.attrs.latex) {
             mf.setValue(next.attrs.latex as string, { silenceNotifications: true });
             slots.reset();
+            autocomplete.markSeen();
           }
           return true;
         },

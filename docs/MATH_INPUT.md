@@ -45,6 +45,8 @@ This is the most important part of noted. Every rule here should have a test.
 
 **A digit right after a variable is its exponent** (D-013): `x2` → x², `x12` → x¹² (more digits stay in the exponent, and the next key that isn't a digit closes it: `x2+1` is x²+1 with no Space). A digit before a variable is just a number: `2x` stays 2x. This applies after a single letter or a Greek letter (`theta2` → θ²). It does not apply after a number, a bracket, a function name (`sin2` stays sin 2), or anything else, and `_` still makes a subscript (`x_1`). An exponent typed with `^` is different: it stays open until Space or →, because you may be writing something longer (`x^2n`).
 
+**Keys never outrun the typing.** If a key (Tab, Space…) arrives before the last letters have been turned into a symbol, the letters are handled first: a fast `int` Tab inserts ∫ and then moves to its first bound; it never jumps out of the formula.
+
 **Backspace at the very start of a formula** (cursor before everything, or a formula you just opened with `$`) leaves Math Mode (D-012): an empty formula is removed, otherwise the cursor goes just before the formula and the formula stays.
 
 In Text Mode, Tab never jumps into a formula: in a list it indents the item (Shift-Tab outdents), anywhere else it types a tab, like Writer.

@@ -61,7 +61,12 @@ export class MathAutocomplete {
     private readonly slots: MathSlots,
     private readonly triggers: readonly Trigger[] = TRIGGERS,
     private readonly replacements: Readonly<Record<string, string>> = REPLACEMENTS,
-  ) {}
+  ) {
+    this.seen = mf.value;
+  }
+
+  /** The field's value the last time we looked at it (see flush). */
+  private seen: string;
 
   get isOpen(): boolean {
     return this.open;
@@ -69,6 +74,26 @@ export class MathAutocomplete {
 
   /** After every edit in the field: decide whether to list, insert or do nothing. */
   onInput(e?: InputEvent): void {
+    this.handle(e);
+    this.seen = this.mf.value;
+  }
+
+  /**
+   * Catch up on letters MathLive hasn't reported yet. It sends its `input`
+   * event a moment after the key, so a fast `int` + Tab reached us before the
+   * ∫ existed, and Tab then jumped out of the formula. Called at the start of
+   * every key; does nothing when we're already up to date.
+   */
+  flush(): void {
+    if (!this.busy && this.mf.value !== this.seen) this.onInput();
+  }
+
+  /** The value was set from outside (undo of the document, reload): not typing, so don't act on it. */
+  markSeen(): void {
+    this.seen = this.mf.value;
+  }
+
+  private handle(e?: InputEvent): void {
     if (this.busy) return;
     const type = e?.inputType;
 
