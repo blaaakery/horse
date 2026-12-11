@@ -10,7 +10,7 @@ Build in this order. Each milestone ends with something that runs and can be sho
 
 **Done when:** `npm run tauri dev` opens a dark window with a white (or dark) page and the theme can be switched.
 
-## Milestone 1: Text editor (2–4 sessions)
+## Milestone 1: Text editor (2–4 sessions) ✅ Done 2026-12-10
 - TipTap editor on the page: paragraphs, headings, bold/italic/underline/strike, lists, alignment
 - Formatting toolbar wired to the editor (style, font and size boxes, B I U S, align, lists)
 - Status bar: page count (estimated), word and character count

@@ -4,7 +4,7 @@ A macOS note-taking app where math is as fast to type as text.
 
 Type `int` in Math Mode and get ∫ with slots for the bounds. Type `/` and get a fraction. You never write LaTeX, though notes can still export to it. The look and feel copies LibreOffice Writer, dark by default.
 
-**Status:** Milestone 0 (skeleton) done: the window opens with a themed page. See `docs/ROADMAP.md`.
+**Status:** Milestone 1 (text editor) done: you can write and format notes. Next: Milestone 2, Math. See `docs/ROADMAP.md`.
 
 ## Run it
 
