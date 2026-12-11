@@ -1,0 +1,32 @@
+.page {
+  position: relative;
+  flex: none;
+  width: var(--noted-page-width);
+  min-height: var(--noted-page-height);
+  margin: 0 auto;
+  box-sizing: border-box;
+  padding: var(--noted-page-margin);
+  background: var(--noted-page);
+  color: var(--noted-page-text);
+  /* A neutral drop shadow, the same in both themes (it's black, not a token color). */
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.35);
+  font-family: var(--noted-document);
+  font-size: var(--noted-body-px);
+  line-height: var(--noted-line-height);
+}
+
+/* Writer's text-boundary marks: an L at each corner of the text area,
+   sitting just outside the 1-inch margin. 12 px arms, 1 px lines. */
+.page__mark {
+  --arm: 12px;
+  --at: calc(var(--noted-page-margin) - var(--arm));
+  position: absolute;
+  width: var(--arm);
+  height: var(--arm);
+  border: 0 solid var(--noted-marks);
+  pointer-events: none;
+}
+.page__mark--tl { left: var(--at); top: var(--at); border-right-width: 1px; border-bottom-width: 1px; }
+.page__mark--tr { right: var(--at); top: var(--at); border-left-width: 1px; border-bottom-width: 1px; }
+.page__mark--bl { left: var(--at); bottom: var(--at); border-right-width: 1px; border-top-width: 1px; }
+.page__mark--br { right: var(--at); bottom: var(--at); border-left-width: 1px; border-top-width: 1px; }

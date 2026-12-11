@@ -1,0 +1,34 @@
+html,
+body,
+#root {
+  height: 100%;
+  margin: 0;
+}
+
+body {
+  background: var(--noted-appbg);
+  color: var(--noted-text);
+  font-family: var(--noted-ui);
+  font-size: var(--noted-ui-text);
+  /* Feel like a native app: no rubber-band page scroll, no selecting UI text. */
+  overscroll-behavior: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.app {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+
+/* The gray area around the page. It scrolls; the status bar doesn't. */
+.app__document {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  display: flex;
+  flex-direction: column;
+  padding: 24px 16px;
+  background: var(--noted-appbg);
+}

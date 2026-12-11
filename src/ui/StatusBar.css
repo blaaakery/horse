@@ -1,0 +1,36 @@
+.statusbar {
+  flex: none;
+  display: flex;
+  align-items: center;
+  height: var(--noted-status-bar);
+  box-sizing: border-box;
+  background: var(--noted-tool);
+  border-top: 1px solid var(--noted-border);
+  color: var(--noted-text);
+  font-size: var(--noted-status-text);
+  overflow: hidden;
+  white-space: nowrap;
+}
+
+.statusbar__cell {
+  padding: 0 10px;
+  border-right: 1px solid var(--noted-border);
+}
+
+.statusbar__button {
+  margin-left: auto;
+  height: 100%;
+  padding: 0 10px;
+  border: 1px solid transparent;
+  border-radius: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: default;
+}
+.statusbar__button:hover {
+  border-color: var(--noted-border);
+}
+.statusbar__button:active {
+  background: var(--noted-pressed);
+}

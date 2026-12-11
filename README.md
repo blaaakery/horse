@@ -4,7 +4,18 @@ A macOS note-taking app where math is as fast to type as text.
 
 Type `int` in Math Mode and get ∫ with slots for the bounds. Type `/` and get a fraction. You never write LaTeX, though notes can still export to it. The look and feel copies LibreOffice Writer, dark by default.
 
-**Status:** planning. Nothing is built yet. See `docs/ROADMAP.md`.
+**Status:** Milestone 0 (skeleton) done: the window opens with a themed page. See `docs/ROADMAP.md`.
+
+## Run it
+
+```
+npm install
+npm run tauri dev   # open the app
+npm test            # unit tests
+npm run lint        # ESLint + type check
+```
+
+Needs Node.js and Rust (`brew install node rustup && rustup default stable`).
 
 ## Layout of this folder
 
