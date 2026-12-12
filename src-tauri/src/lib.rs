@@ -3,6 +3,8 @@
 // and writing the .mnote the user picked), and persisted-scope, which
 // remembers which files you picked so Recent Documents still works after a
 // restart. Everything else is in the web UI.
+mod pdf;
+
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     tauri::Builder::default()
@@ -10,6 +12,7 @@ pub fn run() {
         .plugin(tauri_plugin_fs::init())
         // After fs: it saves the fs scope on exit and restores it on start.
         .plugin(tauri_plugin_persisted_scope::init())
+        .invoke_handler(tauri::generate_handler![pdf::export_pdf])
         .run(tauri::generate_context!())
         .expect("error while running tauri application");
 }

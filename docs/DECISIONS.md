@@ -54,6 +54,8 @@ MathLive fires a `move-out` event for ↓/↑ when there's no lower or upper par
 ## D-018: Export as PDF is one click, written straight to a file (decided 2026-12-11)
 Export as PDF… asks for a file name and writes the PDF directly, rather than sending you through the macOS print dialog. Why: it's the nicer flow for notes you share. The cost is macOS-specific code on the Rust side (the web view can render itself to PDF). Print… stays a separate, later item.
 
+How it ended up (step 6): Rust asks the web view for a print job that saves to a file with no dialog (`src-tauri/src/pdf.rs`), and `src/ui/print.css` plus a print block in the theme CSS make the page look like paper. Two things were learned the hard way: (1) the print service writes the file itself and is not allowed into folders like Documents ("returned -61"), so the PDF is printed into the system temp folder and then copied to the place you chose; (2) the print settings must be a copy of the app's shared ones, not a blank new object. It uses the `objc2*` crates directly on macOS only; they were already in the build through Tauri's window library, so nothing new was downloaded.
+
 ## D-019: Untitled notes autosave to the default notebook; the first ⌘S still asks (decided 2026-12-11)
 A new note is saved at once as "Untitled" in the default notebook and kept up to date by autosave, so a crash or quit never loses it. ⌘S on a note that hasn't been saved by you yet shows the Save dialog, as if it were the first save; after you choose a name and place, the note lives there and the "Untitled" draft is removed. Why: nothing is ever lost, and saving still feels like saving.
 

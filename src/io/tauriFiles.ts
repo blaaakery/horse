@@ -1,4 +1,5 @@
 // The real file backend: native macOS dialogs and the disk, through Tauri's plugins.
+import { invoke } from "@tauri-apps/api/core";
 import { appDataDir, documentDir, join } from "@tauri-apps/api/path";
 import { message, open, save } from "@tauri-apps/plugin-dialog";
 import { exists, mkdir, readDir, readFile, readTextFile, remove, writeFile, writeTextFile } from "@tauri-apps/plugin-fs";
@@ -86,6 +87,18 @@ export const tauriFiles: FileBackend = {
       filters: FILTERS,
     });
   },
+
+  async pickSavePdf(suggestedName) {
+    const folder = await join(await notebooksRoot(), DEFAULT_NOTEBOOK);
+    await mkdir(folder, { recursive: true });
+    return save({
+      defaultPath: await join(folder, `${suggestedName}.pdf`),
+      filters: [{ name: "PDF document", extensions: ["pdf"] }],
+    });
+  },
+
+  // The Rust side (src-tauri/src/pdf.rs) prints the window's page into the file.
+  exportPdf: (path) => invoke("export_pdf", { path }),
 
   read: (path) => readFile(path),
 

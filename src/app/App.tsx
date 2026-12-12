@@ -25,8 +25,19 @@ export function App() {
   // you add ?start to the address, so the editor tests start on the page.)
   const [startOpen, setStartOpen] = useState(() => inTauri() || new URLSearchParams(location.search).has("start"));
   const closeStart = useCallback(() => setStartOpen(false), []);
-  const run = (id: AppCommandId): void => (id === "file.startCenter" ? setStartOpen(true) : note.run(id));
-  useAppMenu(editor, theme, setTheme, run, note.recent);
+  // Opening or starting a note from anywhere (the File menu, Recent Documents,
+  // the Start Center itself) ends the Start Center, so it never covers the note you just opened.
+  const thenLeaveStart = (done: Promise<boolean>): void => {
+    done.then((went) => went && closeStart()).catch((err: unknown) => console.error("Could not open the note", err));
+  };
+  const run = (id: AppCommandId): void => {
+    if (id === "file.startCenter") setStartOpen(true);
+    else if (id === "file.new") thenLeaveStart(note.newNote());
+    else if (id === "file.open") thenLeaveStart(note.openNote(null));
+    else note.run(id);
+  };
+  const recent = { ...note.recent, open: (path: string) => thenLeaveStart(note.openNote(path)) };
+  useAppMenu(editor, theme, setTheme, run, recent);
 
   return (
     <>

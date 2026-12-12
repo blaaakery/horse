@@ -1,0 +1,48 @@
+/*
+ * What the note looks like on paper: Export as PDF (and, later, Print) use
+ * this. Only the page is printed: no toolbar, status bar or Start Center, no
+ * gray desk, no shadow or corner marks. The page margin comes from the print
+ * job itself (US Letter, 1 inch, set in src-tauri/src/pdf.rs), so the page's
+ * own padding is turned off here; otherwise the margin would be counted twice.
+ * Colors are the light theme's (see themeToCss in src/theme/tokens.ts).
+ */
+@media print {
+  html,
+  body,
+  #root {
+    height: auto;
+    background: var(--noted-page);
+  }
+
+  .app {
+    display: block;
+    height: auto;
+  }
+  .fmtbar,
+  .statusbar,
+  .start {
+    display: none !important;
+  }
+
+  .app__document {
+    display: block;
+    overflow: visible;
+    padding: 0;
+    background: var(--noted-page);
+  }
+
+  .page {
+    width: auto;
+    min-height: 0;
+    margin: 0;
+    padding: 0;
+    box-shadow: none;
+  }
+  .page__mark {
+    display: none;
+  }
+  /* On screen the editor is as tall as a page; on paper that would add a blank page. */
+  .note {
+    min-height: 0;
+  }
+}

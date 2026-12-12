@@ -43,6 +43,10 @@ export interface FileBackend {
   pickOpen(): Promise<string | null>;
   /** Show the Save dialog, suggesting `suggestedName`. Returns the path, or null if cancelled. */
   pickSave(suggestedName: string): Promise<string | null>;
+  /** Show the Save dialog for a PDF, suggesting `suggestedName`. Returns the path, or null if cancelled. */
+  pickSavePdf(suggestedName: string): Promise<string | null>;
+  /** Write the note on screen to `path` as a PDF (D-018). Rejects with a plain message if it can't. */
+  exportPdf(path: string): Promise<void>;
   read(path: string): Promise<Uint8Array>;
   write(path: string, bytes: Uint8Array): Promise<void>;
   /** "Save changes to <name>?" with Save / Don't Save / Cancel. */

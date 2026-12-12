@@ -21,9 +21,11 @@ function setup(options: { unsaved?: UnsavedChoice; autosave?: boolean } = {}) {
     },
   };
   const disk = new Map<string, Uint8Array>();
-  const log = { dialogs: [] as string[], errors: [] as string[], asked: 0, removed: [] as string[] };
+  const log = { dialogs: [] as string[], errors: [] as string[], asked: 0, removed: [] as string[], pdfs: [] as string[] };
   let nextOpen: string | null = null;
   let nextSave: string | null = null;
+  let nextPdf: string | null = null;
+  let pdfFails = false;
   let writeFails = false;
   let finishWrite: (() => void) | null = null; // set while a write is being held open
   let holdWrites = false;
@@ -42,6 +44,8 @@ function setup(options: { unsaved?: UnsavedChoice; autosave?: boolean } = {}) {
     listNotebooks: () => Promise.resolve([]),
     listNotes: () => Promise.resolve([]),
     createNotebook: () => Promise.resolve(),
+    pickSavePdf: (suggested) => (log.dialogs.push(`pdf:${suggested}`), Promise.resolve(nextPdf)),
+    exportPdf: (p) => (pdfFails ? Promise.reject(new Error("no room")) : (log.pdfs.push(p), Promise.resolve())),
     pickOpen: () => (log.dialogs.push("open"), Promise.resolve(nextOpen)),
     pickSave: (suggested) => (log.dialogs.push(`save:${suggested}`), Promise.resolve(nextSave)),
     read: (p) => (disk.has(p) ? Promise.resolve(disk.get(p)!) : Promise.reject(new Error("no such file"))),
@@ -69,6 +73,8 @@ function setup(options: { unsaved?: UnsavedChoice; autosave?: boolean } = {}) {
     log,
     chooseOpen: (p: string | null) => (nextOpen = p),
     chooseSave: (p: string | null) => (nextSave = p),
+    choosePdf: (p: string | null) => (nextPdf = p),
+    failPdf: () => (pdfFails = true),
     failWrites: () => (writeFails = true),
     holdWrites: () => (holdWrites = true),
     finishWrite: () => finishWrite?.(),
@@ -455,5 +461,48 @@ describe("recent documents", () => {
     await t.session.open();
     expect(t.recent.removed).toEqual([]);
     expect(t.recent.added).toEqual([]);
+  });
+});
+
+describe("Export as PDF", () => {
+  it("asks where, suggesting the note's name, and exports to that path", async () => {
+    const t = setup();
+    t.type("Kepler");
+    t.chooseSave("/notes/Orbits.mnote");
+    await t.session.save();
+    t.choosePdf("/out/Orbits.pdf");
+    expect(await t.session.exportPdf()).toBe(true);
+    expect(t.log.dialogs).toContain("pdf:Orbits");
+    expect(t.log.pdfs).toEqual(["/out/Orbits.pdf"]);
+  });
+
+  it("cancelling the dialog exports nothing", async () => {
+    const t = setup();
+    t.choosePdf(null);
+    expect(await t.session.exportPdf()).toBe(false);
+    expect(t.log.pdfs).toEqual([]);
+    expect(t.log.errors).toEqual([]);
+  });
+
+  it("doesn't change the note: no unsaved mark, same file, same name", async () => {
+    const t = setup();
+    t.type("x");
+    t.chooseSave("/notes/a.mnote");
+    await t.session.save();
+    const before = t.session.getSnapshot();
+    t.choosePdf("/out/a.pdf");
+    await t.session.exportPdf();
+    expect(t.session.getSnapshot()).toEqual(before);
+  });
+
+  it("a failed export says so in plain words and keeps the note as it was", async () => {
+    const t = setup();
+    t.type("unsaved");
+    t.choosePdf("/out/x.pdf");
+    t.failPdf();
+    expect(await t.session.exportPdf()).toBe(false);
+    expect(t.log.errors[0]).toContain("Couldn’t export");
+    expect(t.log.errors[0]).toContain("no room");
+    expect(t.session.getSnapshot().dirty).toBe(true);
   });
 });

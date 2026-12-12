@@ -6,6 +6,7 @@ import "@fontsource/tinos/700.css";
 import "@fontsource/tinos/700-italic.css";
 import ReactDOM from "react-dom/client";
 import { App } from "./app/App";
+import "./ui/print.css";
 import { installTokens } from "./theme/tokens";
 import { applyTheme, browserStorage, loadTheme } from "./theme/theme";
 

@@ -31,6 +31,14 @@ export const browserFiles: FileBackend = {
   listNotes: () => Promise.resolve([]),
   createNotebook: () => Promise.reject(new Error("Notebooks are folders, so they need the app.")),
 
+  // No dialog to show, and no way to write a file silently: the browser's own
+  // print window has "Save as PDF", so that's the stand-in.
+  pickSavePdf: (suggestedName) => Promise.resolve(`${suggestedName}.pdf`),
+  exportPdf() {
+    window.print();
+    return Promise.resolve();
+  },
+
   async pickOpen() {
     const file = await pickFile();
     if (!file) return null;

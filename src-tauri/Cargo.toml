@@ -25,6 +25,15 @@ tauri-plugin-dialog = "2.9.0"
 tauri-plugin-fs = "2.8.0"
 tauri-plugin-persisted-scope = "2.5.0"
 
+# Export as PDF (D-018) drives the macOS print system directly. These are the
+# same versions Tauri's web view layer (wry) already uses, so nothing new is
+# downloaded; we just name them here so our own code can call them.
+[target.'cfg(target_os = "macos")'.dependencies]
+objc2 = "0.6.5"
+objc2-foundation = { version = "0.3.2", features = ["NSString", "NSURL", "NSDictionary", "NSGeometry"] }
+objc2-app-kit = { version = "0.3.2", features = ["NSPrintInfo", "NSPrintOperation", "NSView", "NSWindow", "NSResponder"] }
+objc2-web-kit = { version = "0.3.2", features = ["WKWebView", "objc2-app-kit"] }
+
 
 # Read the optimization guideline for more details: https://tauri.app/concept/size/#cargo-configuration
 [profile.release]

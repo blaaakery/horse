@@ -49,6 +49,11 @@ export function themeToCss(t: Tokens): string {
       `:root[data-theme="${name}"] {\n  color-scheme: ${name};\n${declarations(colors)}\n}`,
     );
   }
+  // Paper is always the light theme, whichever theme is on screen: Export as
+  // PDF and printing must not give you a black page. Same selector weight as
+  // the theme blocks, and last, so it wins.
+  const paper = Object.entries(t.themes.light);
+  blocks.push(`@media print {\n:root[data-theme] {\n  color-scheme: light;\n${declarations(paper)}\n}\n}`);
   return blocks.join("\n\n") + "\n";
 }
 

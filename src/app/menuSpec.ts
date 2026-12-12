@@ -30,6 +30,7 @@ export type AppCommandId =
   | "file.open"
   | "file.save"
   | "file.saveAs"
+  | "file.exportPdf"
   | "app.quit";
 
 export type MenuEntry =
@@ -97,7 +98,7 @@ export const MENU: TopMenu[] = [
       command("file.save", "Save", "CmdOrCtrl+S"),
       command("file.saveAs", "Save As…", "CmdOrCtrl+Shift+S"),
       sep,
-      stub("Export as PDF…", 3),
+      command("file.exportPdf", "Export as PDF…"),
       stub("Print…", 3, "CmdOrCtrl+P"),
       sep,
       { type: "native", item: "CloseWindow" },

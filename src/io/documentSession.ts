@@ -142,6 +142,23 @@ export class DocumentSession {
     return true;
   }
 
+  /**
+   * File ▸ Export as PDF…. Asks where to put it (suggesting the note's name)
+   * and writes it in one go. It doesn't touch the note: no "changed" mark, no
+   * new file name. Returns false if cancelled or it failed.
+   */
+  async exportPdf(): Promise<boolean> {
+    const path = await this.files.pickSavePdf(this.state.name);
+    if (!path) return false;
+    try {
+      await this.files.exportPdf(path);
+      return true;
+    } catch (error) {
+      await this.files.showError(`Couldn’t export “${this.state.name}” as a PDF.\n${describe(error)}`);
+      return false;
+    }
+  }
+
   private reset(meta: MnoteMeta, extras: Record<string, Uint8Array>): void {
     this.cancelTimer();
     this.meta = meta;

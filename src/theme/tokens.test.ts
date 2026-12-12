@@ -29,6 +29,17 @@ describe("themeToCss", () => {
     expect(css).toContain(':root[data-theme="light"]');
   });
 
+  it("prints on paper in the light colors whatever theme is showing", () => {
+    const print = css.slice(css.indexOf("@media print"));
+    expect(print).toContain(":root[data-theme]");
+    for (const [key, value] of Object.entries(tokens.themes.light)) {
+      expect(print).toContain(`${cssVarName(key)}: ${value};`);
+    }
+    // Nothing after it can undo it.
+    expect(css.trimEnd().endsWith("}")).toBe(true);
+    expect(css.indexOf("@media print")).toBeGreaterThan(css.lastIndexOf(':root[data-theme="light"]'));
+  });
+
   it("emits every color token for both themes", () => {
     for (const name of ["dark", "light"] as const) {
       for (const [key, value] of Object.entries(tokens.themes[name])) {
