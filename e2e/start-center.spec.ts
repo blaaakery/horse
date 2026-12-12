@@ -59,3 +59,12 @@ test("keys typed while it's open don't reach the note underneath", async ({ page
   await expect(page.locator(".note")).toHaveText("");
   await expect(page).toHaveTitle("Untitled — noted"); // no unsaved dot
 });
+
+test("closing it puts the cursor in the page, so you can type straight away", async ({ page }) => {
+  await page.goto("/?start");
+  await expect(page.getByRole("dialog", { name: "Start Center" })).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(page.locator(".note")).toBeFocused();
+  await page.keyboard.type("ready");
+  await expect(page.locator(".note")).toHaveText("ready");
+});

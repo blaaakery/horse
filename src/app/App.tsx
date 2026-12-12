@@ -1,4 +1,4 @@
-import { useCallback, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { EditorContent } from "@tiptap/react";
 import { useDocumentStats } from "../editor/useDocumentStats";
 import { useMathMode } from "../editor/useMathMode";
@@ -25,6 +25,11 @@ export function App() {
   // you add ?start to the address, so the editor tests start on the page.)
   const [startOpen, setStartOpen] = useState(() => inTauri() || new URLSearchParams(location.search).has("start"));
   const closeStart = useCallback(() => setStartOpen(false), []);
+  // When the Start Center goes away, put the cursor back in the page so you can type at once.
+  // (An effect, because the page is only `inert` until this render finishes.)
+  useEffect(() => {
+    if (!startOpen && editor) editor.commands.focus();
+  }, [startOpen, editor]);
   // Opening or starting a note from anywhere (the File menu, Recent Documents,
   // the Start Center itself) ends the Start Center, so it never covers the note you just opened.
   const thenLeaveStart = (done: Promise<boolean>): void => {
