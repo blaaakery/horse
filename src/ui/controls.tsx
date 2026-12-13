@@ -14,16 +14,18 @@ export function ToolButton(props: {
   pressed?: boolean;
   /** Fits a word next to the icon, like "Σ Math Mode". */
   wide?: boolean;
+  disabled?: boolean;
   onClick: () => void;
   children: ReactNode;
 }) {
-  const { label, title, pressed, wide, onClick, children } = props;
+  const { label, title, pressed, wide, disabled, onClick, children } = props;
   return (
     <button
       type="button"
       className={wide ? "tb tb--wide" : "tb"}
       aria-label={label}
       aria-pressed={pressed}
+      disabled={disabled}
       title={title ?? label}
       onMouseDown={keepEditorFocus}
       onClick={onClick}

@@ -63,3 +63,13 @@ export function sameOutline(a: Outline, b: Outline): boolean {
     a.equations.every((q, i) => q.latex === b.equations[i].latex && q.pos === b.equations[i].pos)
   );
 }
+
+/**
+ * The equation just before or just after `from` (the selected equation's
+ * position, or the caret), or null at either end of the list.
+ */
+export function adjacentEquation(equations: OutlineEquation[], from: number, direction: 1 | -1): OutlineEquation | null {
+  if (direction === 1) return equations.find((e) => e.pos > from) ?? null;
+  for (let i = equations.length - 1; i >= 0; i--) if (equations[i].pos < from) return equations[i];
+  return null;
+}

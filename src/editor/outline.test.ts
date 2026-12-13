@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { outlineOf, sameOutline, type OutlineNode, type OutlineSource } from "./outline";
+import { adjacentEquation, outlineOf, sameOutline, type OutlineNode, type OutlineSource } from "./outline";
 
 interface Fake {
   name: string;
@@ -73,5 +73,24 @@ describe("sameOutline", () => {
     expect(sameOutline(a, outlineOf(fakeDoc([h(1, "A"), para(inline("x"))])))).toBe(true);
     expect(sameOutline(a, outlineOf(fakeDoc([h(1, "B"), para(inline("x"))])))).toBe(false);
     expect(sameOutline(a, outlineOf(fakeDoc([h(1, "A")])))).toBe(false);
+  });
+});
+
+describe("adjacentEquation", () => {
+  const eqs = [
+    { latex: "a", display: false, pos: 5 },
+    { latex: "b", display: true, pos: 12 },
+    { latex: "c", display: false, pos: 20 },
+  ];
+  it("finds the next and the previous equation from the caret or a selected equation", () => {
+    expect(adjacentEquation(eqs, 0, 1)?.latex).toBe("a");
+    expect(adjacentEquation(eqs, 5, 1)?.latex).toBe("b");
+    expect(adjacentEquation(eqs, 12, -1)?.latex).toBe("a");
+    expect(adjacentEquation(eqs, 15, -1)?.latex).toBe("b");
+  });
+  it("returns null past either end", () => {
+    expect(adjacentEquation(eqs, 20, 1)).toBeNull();
+    expect(adjacentEquation(eqs, 5, -1)).toBeNull();
+    expect(adjacentEquation([], 0, 1)).toBeNull();
   });
 });
