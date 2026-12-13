@@ -12,6 +12,7 @@ import { Sidebar, type DeckId } from "../ui/Sidebar";
 import { StartCenter } from "../ui/StartCenter";
 import { StatusBar } from "../ui/StatusBar";
 import { inTauri } from "./inTauri";
+import { loadSidebarPrefs, saveSidebarPrefs } from "./sidebarPrefs";
 import type { AppCommandId } from "./menuSpec";
 import { useAppMenu } from "./useAppMenu";
 import { useDocument } from "./useDocument";
@@ -28,9 +29,10 @@ export function App() {
   // The Start Center opens with the app. (In a plain browser it's off unless
   // you add ?start to the address, so the editor tests start on the page.)
   const [startOpen, setStartOpen] = useState(() => inTauri() || new URLSearchParams(location.search).has("start"));
-  // The sidebar is open at first, like Writer. (Remembering it between launches comes with settings.)
-  const [sidebarOpen, setSidebarOpen] = useState(true);
-  const [deck, setDeck] = useState<DeckId>("properties");
+  // The sidebar is open at first, like Writer, and then stays how you left it.
+  const [sidebarOpen, setSidebarOpen] = useState(() => loadSidebarPrefs().open);
+  const [deck, setDeck] = useState<DeckId>(() => loadSidebarPrefs().deck);
+  useEffect(() => saveSidebarPrefs({ open: sidebarOpen, deck }), [sidebarOpen, deck]);
   // A click in the Navigator: move to that heading, or select that equation, and scroll it into view.
   const jump = (target: JumpTarget): void => {
     if (!editor) return;

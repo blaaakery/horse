@@ -26,3 +26,10 @@ test("clicking a deck tab doesn't take the cursor out of the page", async ({ pag
   await page.getByRole("button", { name: "Styles" }).click();
   await expect(page.locator(".note")).toBeFocused();
 });
+
+test("the chosen deck is remembered after a reload", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("button", { name: "Navigator" }).click();
+  await page.reload();
+  await expect(page.getByRole("complementary", { name: "Navigator deck" })).toBeVisible();
+});
