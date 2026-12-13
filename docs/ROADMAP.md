@@ -45,7 +45,7 @@ Steps (each one runs on its own; see D-018 and D-019 in DECISIONS.md):
 All file access goes through `src/io/files.ts`, with a stand-in for the plain browser, so Playwright can still test saving and opening.
 
 ## Milestone 4: Sidebar and Navigator
-- Right sidebar with deck tabs (Properties, Styles, Navigator, Math) (Started: the empty sidebar shell is in: a 250 px deck and a 30 px tab strip, open at launch, View ▸ Sidebar (⌥⌘S) hides it. The decks have no panels yet. Gallery from DESIGN.md is left out until it has a use.)
+- Right sidebar with deck tabs (Properties, Styles, Navigator, Math) (Started: the empty sidebar shell is in: a 250 px deck and a 30 px tab strip, open at launch, View ▸ Sidebar (⌥⌘S) hides it. Navigator deck: Headings (indented by level) and Equations (typeset) with counts; click to jump; the heading you are under is highlighted; categories fold. Graphs/diagrams/tables/images, the find box and promote/demote come later. The other decks have no panels yet. Gallery from DESIGN.md is left out until it has a use.)
 - Properties deck: Character, Paragraph, Math, Page panels
 - Navigator: headings and equations tree, previous/next equation, search inside equations
 

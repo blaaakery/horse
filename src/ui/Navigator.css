@@ -1,0 +1,47 @@
+.nav {
+  display: flex;
+  flex-direction: column;
+  margin: 0 -10px; /* rows run edge to edge in the deck */
+}
+
+.nav__row {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 22px;
+  box-sizing: border-box;
+  padding: 2px 6px 2px 20px; /* formulas with fractions are taller than a line */
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  white-space: nowrap;
+  overflow: hidden;
+  cursor: default;
+}
+
+.nav__category {
+  padding-left: 6px;
+}
+
+.nav__twisty {
+  width: 12px;
+  font-size: 8px;
+}
+
+.nav__count {
+  margin-left: auto;
+  color: var(--noted-muted);
+}
+
+.nav__item[aria-selected="true"] {
+  background: var(--noted-sel);
+  color: var(--noted-sel-text);
+}
+
+.nav__none {
+  margin: 0;
+  padding: 2px 6px 4px 20px;
+  color: var(--noted-dim);
+}

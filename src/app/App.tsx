@@ -3,9 +3,11 @@ import { EditorContent } from "@tiptap/react";
 import { useDocumentStats } from "../editor/useDocumentStats";
 import { useMathMode } from "../editor/useMathMode";
 import { useNoteEditor } from "../editor/useNoteEditor";
+import { useOutline } from "../editor/useOutline";
 import { useTheme } from "../theme/useTheme";
 import { FormattingToolbar } from "../ui/FormattingToolbar";
 import { Page } from "../ui/Page";
+import type { JumpTarget } from "../ui/Navigator";
 import { Sidebar, type DeckId } from "../ui/Sidebar";
 import { StartCenter } from "../ui/StartCenter";
 import { StatusBar } from "../ui/StatusBar";
@@ -21,6 +23,7 @@ export function App() {
   const editor = useNoteEditor();
   const stats = useDocumentStats(editor);
   const mode = useMathMode(editor);
+  const outline = useOutline(editor);
   const note = useDocument(editor);
   // The Start Center opens with the app. (In a plain browser it's off unless
   // you add ?start to the address, so the editor tests start on the page.)
@@ -28,6 +31,14 @@ export function App() {
   // The sidebar is open at first, like Writer. (Remembering it between launches comes with settings.)
   const [sidebarOpen, setSidebarOpen] = useState(true);
   const [deck, setDeck] = useState<DeckId>("properties");
+  // A click in the Navigator: move to that heading, or select that equation, and scroll it into view.
+  const jump = (target: JumpTarget): void => {
+    if (!editor) return;
+    const chain = editor.chain().focus();
+    if (target.kind === "heading") chain.setTextSelection(target.pos + 1);
+    else chain.setNodeSelection(target.pos);
+    chain.scrollIntoView().run();
+  };
   const closeStart = useCallback(() => setStartOpen(false), []);
   // When the Start Center goes away, put the cursor back in the page so you can type at once.
   // (An effect, because the page is only `inert` until this render finishes.)
@@ -60,7 +71,7 @@ export function App() {
               <EditorContent editor={editor} />
             </Page>
           </main>
-          {sidebarOpen && <Sidebar deck={deck} onDeck={setDeck} />}
+          {sidebarOpen && <Sidebar deck={deck} onDeck={setDeck} outline={outline} onJump={jump} />}
         </div>
         <StatusBar stats={stats} mode={mode} />
       </div>
