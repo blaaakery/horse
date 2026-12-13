@@ -54,6 +54,11 @@ export function App() {
     if (id === "file.startCenter") setStartOpen(true);
     else if (id === "file.new") thenLeaveStart(note.newNote());
     else if (id === "view.sidebar") setSidebarOpen((open) => !open);
+    else if (id === "view.navigator") {
+      // Like Writer's F5: show the Navigator deck, opening the sidebar if it was hidden.
+      setDeck("navigator");
+      setSidebarOpen(true);
+    }
     else if (id === "file.open") thenLeaveStart(note.openNote(null));
     else note.run(id);
   };

@@ -169,6 +169,7 @@ export function useDocument(editor: Editor | null): DocumentApi {
         return void done(import("@tauri-apps/api/window").then(({ getCurrentWindow }) => getCurrentWindow().close()));
       case "window.minimize":
       case "view.sidebar": // handled by App, which owns the sidebar
+      case "view.navigator":
         return;
     }
   };

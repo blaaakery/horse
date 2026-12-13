@@ -32,6 +32,7 @@ export type AppCommandId =
   | "file.saveAs"
   | "file.exportPdf"
   | "view.sidebar"
+  | "view.navigator"
   | "app.quit";
 
 export type MenuEntry =
@@ -135,7 +136,7 @@ export const MENU: TopMenu[] = [
       },
       sep,
       command("view.sidebar", "Sidebar", "CmdOrCtrl+Alt+S"),
-      stub("Navigator", 4),
+      command("view.navigator", "Navigator", "F5"),
       sep,
       stub("Zoom In", 5, "CmdOrCtrl+Equal"),
       stub("Zoom Out", 5, "CmdOrCtrl+Minus"),
