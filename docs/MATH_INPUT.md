@@ -8,7 +8,7 @@ This is the most important part of horse. Every rule here should have a test.
 | Type `$` in Text Mode | Creates an empty inline math field at the cursor and enters Math Mode. The `$` itself is not inserted. |
 | Type `$` twice (`$$`) at the start of an empty paragraph | Converts the paragraph to a display math block (D-017). The second `$` has to come right after the first, before anything else is typed. After text, `$$` stays inline. |
 | ⌘M | Toggles the mode. In Text Mode it creates an inline math field; in Math Mode it leaves the field, putting the cursor right after it. |
-| Esc in Math Mode (no suggestion open) | Leaves the field; the cursor goes after it. |
+| Esc or Enter in Math Mode (no suggestion open) | Leaves the field; the cursor goes after it. With a suggestion open, Enter inserts the command instead. |
 | → at the end of the field, or ← at the start | Leaves the field in that direction. |
 | `\$` in Text Mode | Inserts a literal dollar sign. |
 | Backspace into a math field from the right | Selects it first; a second Backspace deletes it. |

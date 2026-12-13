@@ -7,6 +7,8 @@
 // This is a tiny observable store (not React state) because it's written by
 // ProseMirror node views, which live outside React.
 
+import type { Trigger } from "../math/commands";
+
 export type Mode = "text" | "math";
 export type LeaveDirection = "forward" | "backward";
 
@@ -16,6 +18,10 @@ export interface ActiveMathField {
   leave(direction: LeaveDirection): void;
   /** Run an editing command inside the field (used by the Edit menu). */
   command(name: "undo" | "redo"): void;
+  /** Insert a command or symbol at the caret, as if its word had been typed (the Math deck's dictionary). */
+  insert(trigger: Trigger): void;
+  /** The field's whole formula as LaTeX (Math ▸ Copy as LaTeX). */
+  latex(): string;
 }
 
 export class ModeStore {

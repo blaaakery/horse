@@ -327,6 +327,408 @@
       "slotOrder": [],
       "priority": 3,
       "note": "For M☉, L☉ in astronomy"
+    },
+    {
+      "trigger": "times",
+      "name": "Times",
+      "latex": "\\times",
+      "slots": [],
+      "slotOrder": [],
+      "priority": 3
+    },
+    {
+      "trigger": "div",
+      "name": "Divide",
+      "latex": "\\div",
+      "slots": [],
+      "slotOrder": [],
+      "priority": 3
+    },
+    {
+      "trigger": "neq",
+      "name": "Not equal",
+      "latex": "\\ne",
+      "slots": [],
+      "slotOrder": [],
+      "priority": 2
+    },
+    {
+      "trigger": "leq",
+      "name": "Less or equal",
+      "latex": "\\le",
+      "slots": [],
+      "slotOrder": [],
+      "priority": 2
+    },
+    {
+      "trigger": "geq",
+      "name": "Greater or equal",
+      "latex": "\\ge",
+      "slots": [],
+      "slotOrder": [],
+      "priority": 2
+    },
+    {
+      "trigger": "equiv",
+      "name": "Equivalent",
+      "latex": "\\equiv",
+      "slots": [],
+      "slotOrder": [],
+      "priority": 3
+    },
+    {
+      "trigger": "sim",
+      "name": "Similar",
+      "latex": "\\sim",
+      "slots": [],
+      "slotOrder": [],
+      "priority": 2
+    },
+    {
+      "trigger": "propto",
+      "name": "Proportional to",
+      "latex": "\\propto",
+      "slots": [],
+      "slotOrder": [],
+      "priority": 3
+    },
+    {
+      "trigger": "perp",
+      "name": "Perpendicular",
+      "latex": "\\perp",
+      "slots": [],
+      "slotOrder": [],
+      "priority": 3
+    },
+    {
+      "trigger": "parallel",
+      "name": "Parallel",
+      "latex": "\\parallel",
+      "slots": [],
+      "slotOrder": [],
+      "priority": 3
+    },
+    {
+      "trigger": "angle",
+      "name": "Angle",
+      "latex": "\\angle",
+      "slots": [],
+      "slotOrder": [],
+      "priority": 3
+    },
+    {
+      "trigger": "triangle",
+      "name": "Triangle",
+      "latex": "\\triangle",
+      "slots": [],
+      "slotOrder": [],
+      "priority": 3
+    },
+    {
+      "trigger": "forall",
+      "name": "For all",
+      "latex": "\\forall",
+      "slots": [],
+      "slotOrder": [],
+      "priority": 3
+    },
+    {
+      "trigger": "exists",
+      "name": "There exists",
+      "latex": "\\exists",
+      "slots": [],
+      "slotOrder": [],
+      "priority": 3
+    },
+    {
+      "trigger": "neg",
+      "name": "Not",
+      "latex": "\\neg",
+      "slots": [],
+      "slotOrder": [],
+      "priority": 2
+    },
+    {
+      "trigger": "implies",
+      "name": "Implies",
+      "latex": "\\Rightarrow",
+      "slots": [],
+      "slotOrder": [],
+      "priority": 3
+    },
+    {
+      "trigger": "iff",
+      "name": "If and only if",
+      "latex": "\\Leftrightarrow",
+      "slots": [],
+      "slotOrder": [],
+      "priority": 3
+    },
+    {
+      "trigger": "therefore",
+      "name": "Therefore",
+      "latex": "\\therefore",
+      "slots": [],
+      "slotOrder": [],
+      "priority": 3
+    },
+    {
+      "trigger": "because",
+      "name": "Because",
+      "latex": "\\because",
+      "slots": [],
+      "slotOrder": [],
+      "priority": 3
+    },
+    {
+      "trigger": "elem",
+      "name": "Element of",
+      "latex": "\\in",
+      "slots": [],
+      "slotOrder": [],
+      "priority": 3
+    },
+    {
+      "trigger": "notin",
+      "name": "Not an element of",
+      "latex": "\\notin",
+      "slots": [],
+      "slotOrder": [],
+      "priority": 3
+    },
+    {
+      "trigger": "subset",
+      "name": "Subset",
+      "latex": "\\subset",
+      "slots": [],
+      "slotOrder": [],
+      "priority": 3
+    },
+    {
+      "trigger": "subseteq",
+      "name": "Subset or equal",
+      "latex": "\\subseteq",
+      "slots": [],
+      "slotOrder": [],
+      "priority": 3
+    },
+    {
+      "trigger": "supset",
+      "name": "Superset",
+      "latex": "\\supset",
+      "slots": [],
+      "slotOrder": [],
+      "priority": 3
+    },
+    {
+      "trigger": "cup",
+      "name": "Union",
+      "latex": "\\cup",
+      "slots": [],
+      "slotOrder": [],
+      "priority": 3
+    },
+    {
+      "trigger": "cap",
+      "name": "Intersection",
+      "latex": "\\cap",
+      "slots": [],
+      "slotOrder": [],
+      "priority": 3
+    },
+    {
+      "trigger": "emptyset",
+      "name": "Empty set",
+      "latex": "\\emptyset",
+      "slots": [],
+      "slotOrder": [],
+      "priority": 3
+    },
+    {
+      "trigger": "reals",
+      "name": "Real numbers",
+      "latex": "\\mathbb{R}",
+      "slots": [],
+      "slotOrder": [],
+      "priority": 3
+    },
+    {
+      "trigger": "naturals",
+      "name": "Natural numbers",
+      "latex": "\\mathbb{N}",
+      "slots": [],
+      "slotOrder": [],
+      "priority": 3
+    },
+    {
+      "trigger": "rationals",
+      "name": "Rational numbers",
+      "latex": "\\mathbb{Q}",
+      "slots": [],
+      "slotOrder": [],
+      "priority": 3
+    },
+    {
+      "trigger": "complexes",
+      "name": "Complex numbers",
+      "latex": "\\mathbb{C}",
+      "slots": [],
+      "slotOrder": [],
+      "priority": 3
+    },
+    {
+      "trigger": "zahlen",
+      "name": "Integers (ℤ, from German Zahlen)",
+      "latex": "\\mathbb{Z}",
+      "slots": [],
+      "slotOrder": [],
+      "priority": 3
+    },
+    {
+      "trigger": "rarr",
+      "name": "Right arrow",
+      "latex": "\\rightarrow",
+      "slots": [],
+      "slotOrder": [],
+      "priority": 3
+    },
+    {
+      "trigger": "larr",
+      "name": "Left arrow",
+      "latex": "\\leftarrow",
+      "slots": [],
+      "slotOrder": [],
+      "priority": 3
+    },
+    {
+      "trigger": "uarr",
+      "name": "Up arrow",
+      "latex": "\\uparrow",
+      "slots": [],
+      "slotOrder": [],
+      "priority": 3
+    },
+    {
+      "trigger": "darr",
+      "name": "Down arrow",
+      "latex": "\\downarrow",
+      "slots": [],
+      "slotOrder": [],
+      "priority": 3
+    },
+    {
+      "trigger": "mapsto",
+      "name": "Maps to",
+      "latex": "\\mapsto",
+      "slots": [],
+      "slotOrder": [],
+      "priority": 3
+    },
+    {
+      "trigger": "hbar",
+      "name": "h-bar (reduced Planck)",
+      "latex": "\\hbar",
+      "slots": [],
+      "slotOrder": [],
+      "priority": 3
+    },
+    {
+      "trigger": "ell",
+      "name": "Script l",
+      "latex": "\\ell",
+      "slots": [],
+      "slotOrder": [],
+      "priority": 2
+    },
+    {
+      "trigger": "cdots",
+      "name": "Centered dots",
+      "latex": "\\cdots",
+      "slots": [],
+      "slotOrder": [],
+      "priority": 3
+    },
+    {
+      "trigger": "ldots",
+      "name": "Dots",
+      "latex": "\\ldots",
+      "slots": [],
+      "slotOrder": [],
+      "priority": 3
+    },
+    {
+      "trigger": "dot",
+      "name": "Dot (time derivative)",
+      "latex": "\\dot{#0}",
+      "slots": [
+        "base"
+      ],
+      "slotOrder": [
+        0
+      ],
+      "priority": 4
+    },
+    {
+      "trigger": "ddot",
+      "name": "Double dot",
+      "latex": "\\ddot{#0}",
+      "slots": [
+        "base"
+      ],
+      "slotOrder": [
+        0
+      ],
+      "priority": 4
+    },
+    {
+      "trigger": "floor",
+      "name": "Floor",
+      "latex": "\\lfloor #0 \\rfloor",
+      "slots": [
+        "argument"
+      ],
+      "slotOrder": [
+        0
+      ],
+      "priority": 4
+    },
+    {
+      "trigger": "ceil",
+      "name": "Ceiling",
+      "latex": "\\lceil #0 \\rceil",
+      "slots": [
+        "argument"
+      ],
+      "slotOrder": [
+        0
+      ],
+      "priority": 4
+    },
+    {
+      "trigger": "norm",
+      "name": "Norm",
+      "latex": "\\left\\lVert #0\\right\\rVert",
+      "slots": [
+        "argument"
+      ],
+      "slotOrder": [
+        0
+      ],
+      "priority": 4
+    },
+    {
+      "trigger": "binom",
+      "name": "Binomial coefficient",
+      "latex": "\\binom{#0}{#1}",
+      "slots": [
+        "n",
+        "k"
+      ],
+      "slotOrder": [
+        0,
+        1
+      ],
+      "priority": 4
     }
   ],
   "greek": {

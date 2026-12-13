@@ -41,6 +41,15 @@ test("Cmd+M in Text Mode makes a field; in Math Mode it leaves with the caret af
   expect(await doc(page)).toEqual(["{x}z"]);
 });
 
+test("Enter in Math Mode (no list open) leaves with the caret after the field", async ({ page }) => {
+  await openMath(page);
+  await keys(page, "x");
+  await press(page, "Enter");
+  expect(await mode(page)).toBe("Text Mode");
+  await keys(page, "z");
+  expect(await doc(page)).toEqual(["{x}z"]);
+});
+
 test("Esc in Math Mode (no list open) leaves with the caret after the field", async ({ page }) => {
   await openMath(page);
   await keys(page, "x");

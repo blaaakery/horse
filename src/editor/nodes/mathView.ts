@@ -131,6 +131,12 @@ export function createMathNodeView(kind: MathKind, modes: ModeStore): NodeViewRe
       command(name) {
         mf.executeCommand(name);
       },
+      insert(trigger) {
+        autocomplete.insertAtCaret(trigger);
+      },
+      latex() {
+        return mf.getValue("latex");
+      },
     };
 
     // Swap this formula's paragraph for a display formula, and move into it.
@@ -208,7 +214,10 @@ export function createMathNodeView(kind: MathKind, modes: ModeStore): NodeViewRe
           return;
         }
         // MathLive's default Esc switches to raw-LaTeX typing; horse's Esc leaves.
-        const isEsc = e.key === "Escape";
+        // Enter leaves too (the suggestion list already took its Enter above, so
+        // this one only runs when no list is open). Shift/⌘-Enter are left alone.
+        const isEsc =
+          e.key === "Escape" || (e.key === "Enter" && !e.shiftKey && !e.metaKey && !e.ctrlKey && !e.altKey);
         const isCmdM = e.metaKey && !e.shiftKey && !e.altKey && e.key.toLowerCase() === "m";
         if (isEsc || isCmdM) {
           e.preventDefault();

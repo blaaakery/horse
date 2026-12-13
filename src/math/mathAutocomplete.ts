@@ -203,6 +203,13 @@ export class MathAutocomplete {
     this.view.hide();
   }
 
+  /** Insert `t` at the caret (or over the selection), with its slots tracked like a typed command. */
+  insertAtCaret(t: Trigger): void {
+    this.close();
+    const [a, b] = this.mf.selection.ranges[0] ?? [this.mf.position, this.mf.position];
+    this.replace(Math.min(a, b), Math.max(a, b), t);
+  }
+
   private accept(index: number): void {
     const t = this.items[index];
     const run = this.readRun();

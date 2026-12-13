@@ -52,7 +52,7 @@ describe("rule 2: matching and ranking", () => {
 
   it("ranks exact matches first, then priority, then alphabetically", () => {
     expect(names("int")[0]).toBe("int");
-    expect(names("i")).toEqual(["int", "inf", "iint", "iota"]); // 10, 8, 5, then Greek
+    expect(names("i")).toEqual(["int", "inf", "iint", "iff", "implies", "iota"]); // 10, 8, 5, then Greek
     expect(names("de")).toEqual(["deriv", "deg", "delta"]);
   });
 
@@ -62,7 +62,7 @@ describe("rule 2: matching and ranking", () => {
   });
 
   it("never lists function names", () => {
-    expect(names("si")).toEqual(["sigma"]);
+    expect(names("si")).toEqual(["sim", "sigma"]);
   });
 
   it("needs at least 2 letters before showing the list", () => {
