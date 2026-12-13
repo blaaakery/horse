@@ -20,8 +20,12 @@
   }
   .fmtbar,
   .statusbar,
+  .sidebar,
   .start {
     display: none !important;
+  }
+  .app__body {
+    display: block;
   }
 
   .app__document {

@@ -6,6 +6,7 @@ import { useNoteEditor } from "../editor/useNoteEditor";
 import { useTheme } from "../theme/useTheme";
 import { FormattingToolbar } from "../ui/FormattingToolbar";
 import { Page } from "../ui/Page";
+import { Sidebar, type DeckId } from "../ui/Sidebar";
 import { StartCenter } from "../ui/StartCenter";
 import { StatusBar } from "../ui/StatusBar";
 import { inTauri } from "./inTauri";
@@ -24,6 +25,9 @@ export function App() {
   // The Start Center opens with the app. (In a plain browser it's off unless
   // you add ?start to the address, so the editor tests start on the page.)
   const [startOpen, setStartOpen] = useState(() => inTauri() || new URLSearchParams(location.search).has("start"));
+  // The sidebar is open at first, like Writer. (Remembering it between launches comes with settings.)
+  const [sidebarOpen, setSidebarOpen] = useState(true);
+  const [deck, setDeck] = useState<DeckId>("properties");
   const closeStart = useCallback(() => setStartOpen(false), []);
   // When the Start Center goes away, put the cursor back in the page so you can type at once.
   // (An effect, because the page is only `inert` until this render finishes.)
@@ -38,6 +42,7 @@ export function App() {
   const run = (id: AppCommandId): void => {
     if (id === "file.startCenter") setStartOpen(true);
     else if (id === "file.new") thenLeaveStart(note.newNote());
+    else if (id === "view.sidebar") setSidebarOpen((open) => !open);
     else if (id === "file.open") thenLeaveStart(note.openNote(null));
     else note.run(id);
   };
@@ -49,11 +54,14 @@ export function App() {
       {/* inert: while the Start Center is open, the page underneath can't take focus or keys. */}
       <div className="app" inert={startOpen}>
         {editor && <FormattingToolbar editor={editor} mode={mode} />}
-        <main className="app__document">
-          <Page>
-            <EditorContent editor={editor} />
-          </Page>
-        </main>
+        <div className="app__body">
+          <main className="app__document">
+            <Page>
+              <EditorContent editor={editor} />
+            </Page>
+          </main>
+          {sidebarOpen && <Sidebar deck={deck} onDeck={setDeck} />}
+        </div>
         <StatusBar stats={stats} mode={mode} />
       </div>
       {startOpen && note.files && (

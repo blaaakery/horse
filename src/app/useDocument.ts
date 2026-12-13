@@ -168,6 +168,7 @@ export function useDocument(editor: Editor | null): DocumentApi {
         // Closing the window asks about unsaved changes; the app ends with its last window.
         return void done(import("@tauri-apps/api/window").then(({ getCurrentWindow }) => getCurrentWindow().close()));
       case "window.minimize":
+      case "view.sidebar": // handled by App, which owns the sidebar
         return;
     }
   };

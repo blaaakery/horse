@@ -22,6 +22,13 @@ body {
   height: 100%;
 }
 
+/* The page area, with the sidebar (when it's open) on its right. */
+.app__body {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+}
+
 /* The gray area around the page. It scrolls; the status bar doesn't. */
 .app__document {
   flex: 1;

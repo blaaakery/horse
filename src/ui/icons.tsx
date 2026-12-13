@@ -15,6 +15,11 @@ export const ICON_PATHS = {
   document: "M4 1.5h5l3 3v10H4z M9 1.5v3h3 M6 8.5h4 M6 11h4",
   notebook: "M3.5 1.5h9v13h-9z M6 1.5v13",
   search: "M7 2.5a4.5 4.5 0 1 0 .01 0 M10.3 10.3L14 14",
+  // Sidebar decks (from design/mockups/Main.dc.html)
+  properties: "M3 4h10M3 8h10M3 12h10M6 2.5v3M10 6.5v3M5 10.5v3",
+  styles: "M3 13l2-7 3 3-5 4z M8 9l5-6",
+  navigator: "M8 1.5a6.5 6.5 0 1 0 .01 0 M10.5 5.5L9 9l-3.5 1.5L7 7z",
+  math: "M12 3H4l5 5-5 5h8",
 } as const;
 
 export type IconName = keyof typeof ICON_PATHS;
