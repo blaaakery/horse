@@ -37,3 +37,8 @@
   background: var(--noted-tool);
   border-left: 1px solid var(--noted-border);
 }
+
+/* The open deck's tab gets a small orange mark on the edge next to the deck. */
+.sidebar__tabs .tb[aria-pressed="true"] {
+  box-shadow: inset 2px 0 0 var(--noted-brand);
+}

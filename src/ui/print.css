@@ -20,6 +20,7 @@
   }
   .fmtbar,
   .statusbar,
+  .brandbar,
   .sidebar,
   .start {
     display: none !important;

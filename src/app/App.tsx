@@ -5,6 +5,7 @@ import { useMathMode } from "../editor/useMathMode";
 import { useNoteEditor } from "../editor/useNoteEditor";
 import { useOutline } from "../editor/useOutline";
 import { useTheme } from "../theme/useTheme";
+import { BrandBar } from "../ui/BrandBar";
 import { FormattingToolbar } from "../ui/FormattingToolbar";
 import { Page } from "../ui/Page";
 import type { JumpTarget } from "../ui/Navigator";
@@ -71,6 +72,7 @@ export function App() {
     <>
       {/* inert: while the Start Center is open, the page underneath can't take focus or keys. */}
       <div className="app" inert={startOpen}>
+        <BrandBar />
         {editor && <FormattingToolbar editor={editor} mode={mode} />}
         <div className="app__body">
           <main className="app__document">

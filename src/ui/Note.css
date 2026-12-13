@@ -4,7 +4,7 @@
   /* Fill the whole text area, so clicking anywhere on the page puts the caret in. */
   min-height: calc(var(--noted-page-height) - 2 * var(--noted-page-margin));
   outline: none;
-  caret-color: var(--noted-page-text);
+  caret-color: var(--noted-brand);
   /* The app shell turns text selection off; the document needs it back. */
   user-select: text;
   -webkit-user-select: text;
@@ -100,7 +100,7 @@
   color: var(--noted-page-text);
   font-size: 1em;
   /* MathLive's own variables: caret, selection and placeholder colors. */
-  --caret-color: var(--noted-page-text);
+  --caret-color: var(--noted-brand);
   --selection-background-color: var(--noted-sel);
   --selection-color: white;
   --contains-highlight-background-color: transparent;

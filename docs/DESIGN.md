@@ -45,3 +45,8 @@ These are deliberate choices, not decoration:
 - Full Screen hides everything except the page. The timer is opt-in and shows time *left*, which works as an external time cue.
 - A session word count gives visible progress.
 - No modal dialogs in the middle of typing. Suggestions never steal keys other than Tab, Enter, the arrow keys and Esc.
+
+## Brand (Horse logo)
+- App icon: `design/app-icon.svg` (the horse-of-math-symbols on navy). Regenerate the icon files with `npx tauri icon design/app-icon.svg`, then delete the `android/` and `ios/` folders and `64x64.png` it adds.
+- A 30px strip at the very top of the window holds the wordmark (`src/ui/BrandBar.tsx`, art in `src/assets/horse-wordmark.svg`). Its letters use the `ink` token and its θ the `brand` token, so it works in both themes. It is hidden when printing.
+- Orange (`brand`) is used sparingly: the text caret, the open sidebar deck's tab mark, and the θ. Never for text.

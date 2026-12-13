@@ -1,0 +1,20 @@
+.brandbar {
+  flex: none;
+  height: 30px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--noted-title);
+  border-bottom: 1px solid var(--noted-border);
+  color: var(--noted-ink);
+}
+
+.brandbar__logo {
+  display: flex;
+}
+
+/* The wordmark's viewBox is 4342x1492; this height keeps it small and calm. */
+.brandbar__logo svg {
+  height: 15px;
+  width: auto;
+}
