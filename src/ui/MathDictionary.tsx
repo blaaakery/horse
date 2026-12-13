@@ -59,7 +59,8 @@ export function MathDictionary({ onInsert }: { onInsert: (entry: DictionaryEntry
               onClick={() => onInsert(e)}
             >
               <span className="dict__symbol">
-                <Formula latex={e.latex} />
+                {/* Empty slots shown as □, so you can see where things go. */}
+                <Formula latex={e.latex.replace(/\\placeholder\{\}/g, "\\square")} />
               </span>
               {/* Codes keep their case: "Gamma" gives Γ, "gamma" gives γ. */}
               <code className="dict__code user-text">{e.code}</code>

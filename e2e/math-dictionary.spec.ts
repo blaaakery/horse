@@ -31,7 +31,7 @@ test("clicking a structure inside a formula inserts it at the caret, with slots"
   await openMath(page);
   await keys(page, "y=");
   await page.getByRole("navigation", { name: "Sidebar decks" }).getByRole("button", { name: "Math" }).click();
-  await page.getByRole("complementary", { name: "Math deck" }).getByRole("button", { name: /^\S* *sqrt/ }).click();
+  await page.getByRole("complementary", { name: "Math deck" }).getByRole("button", { name: /\bsqrt\b.*square root/i }).click();
   await keys(page, "2");
   await press(page, "Space"); // leave the root's slot
   await press(page, "Enter");

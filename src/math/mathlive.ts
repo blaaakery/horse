@@ -2,6 +2,7 @@
 import { MathfieldElement } from "mathlive";
 // Bundled by Vite, so the math fonts work offline and inside the app package.
 import "mathlive/fonts.css";
+import { watchArrows } from "./vectorArrow";
 
 // Fonts come from the CSS import above, so MathLive shouldn't try to load
 // its own copy. Keypress sounds are off: clicks while typing are a distraction.
@@ -35,6 +36,7 @@ export function createMathField(latex: string): MathfieldElement {
     () => {
       mf.menuItems = [];
       mf.inlineShortcuts = {};
+      if (mf.shadowRoot) watchArrows(mf.shadowRoot); // centers \vec's arrow over what's under it
     },
     { once: true },
   );
