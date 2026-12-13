@@ -27,7 +27,7 @@ Build in this order. Each milestone ends with something that runs and can be sho
 
 **Done when:** you can type the Kepler and orbital-energy notes from the mockups without touching the mouse or typing any LaTeX.
 
-## Milestone 3: Files
+## Milestone 3: Files ✅ Done 2026-12-12
 - `.mnote` save/open (see ARCHITECTURE.md), autosave, recent files
 - Start Center: notebooks, recent documents grid with thumbnails
 - Export to PDF
