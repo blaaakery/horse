@@ -1,24 +1,66 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useState, type CSSProperties } from "react";
 import { EditorContent } from "@tiptap/react";
 import { useDocumentStats } from "../editor/useDocumentStats";
 import { useMathMode } from "../editor/useMathMode";
 import { useNoteEditor } from "../editor/useNoteEditor";
 import { useOutline } from "../editor/useOutline";
+import { ACTIONS, type ActionId } from "../editor/actions";
+import { insertMath } from "../editor/insertMath";
+import { pickImage } from "../editor/image";
 import { useTheme } from "../theme/useTheme";
 import { BrandBar } from "../ui/BrandBar";
+import { FindBar } from "../ui/FindBar";
 import { FormattingToolbar } from "../ui/FormattingToolbar";
 import { Page } from "../ui/Page";
 import type { JumpTarget } from "../ui/Navigator";
 import { Sidebar, type DeckId } from "../ui/Sidebar";
 import { StartCenter } from "../ui/StartCenter";
 import { StatusBar } from "../ui/StatusBar";
+import { Modal } from "../ui/Modal";
+import { CharacterDialog } from "../ui/dialogs/CharacterDialog";
+import { CommentDialog } from "../ui/dialogs/CommentDialog";
+import { HelpDialog } from "../ui/dialogs/HelpDialog";
+import { LinkDialog } from "../ui/dialogs/LinkDialog";
+import { PageStyleDialog } from "../ui/dialogs/PageStyleDialog";
+import { ParagraphDialog } from "../ui/dialogs/ParagraphDialog";
+import { SettingsDialog } from "../ui/dialogs/SettingsDialog";
+import { ShortcutsDialog } from "../ui/dialogs/ShortcutsDialog";
+import { SpecialCharacterDialog } from "../ui/dialogs/SpecialCharacterDialog";
+import { TableDialog } from "../ui/dialogs/TableDialog";
+import { WordCountDialog } from "../ui/dialogs/WordCountDialog";
+import { currentLatex, printNote, toggleFullScreen } from "./commands";
 import { inTauri } from "./inTauri";
+import { PAPER, loadPrefs, savePrefs, stepZoom, type Prefs } from "./prefs";
 import { loadSidebarPrefs, saveSidebarPrefs } from "./sidebarPrefs";
 import type { AppCommandId } from "./menuSpec";
 import { useAppMenu } from "./useAppMenu";
 import { useDocument } from "./useDocument";
 import "../ui/Note.css";
 import "./App.css";
+
+declare global {
+  interface Window {
+    /** Runs a menu command (plain browser only; for Playwright). */
+    __horseRun?: (id: AppCommandId) => void;
+    /** Runs an editor action (Format, Table…) the way the menu would (plain browser only). */
+    __horseAction?: (id: ActionId) => void;
+  }
+}
+
+/** The dialogs a menu item can open (one at a time). */
+type DialogId =
+  | "settings"
+  | "wordCount"
+  | "shortcuts"
+  | "help"
+  | "specialCharacter"
+  | "hyperlink"
+  | "comment"
+  | "table"
+  | "character"
+  | "paragraph"
+  | "pageStyle"
+  | "notice";
 
 export function App() {
   const { theme, setTheme } = useTheme();
@@ -27,13 +69,41 @@ export function App() {
   const mode = useMathMode(editor);
   const outline = useOutline(editor);
   const note = useDocument(editor);
-  // The Start Center opens with the app. (In a plain browser it's off unless
-  // you add ?start to the address, so the editor tests start on the page.)
-  const [startOpen, setStartOpen] = useState(() => inTauri() || new URLSearchParams(location.search).has("start"));
+  const [prefs, setPrefsState] = useState<Prefs>(loadPrefs);
+  const setPrefs = (next: Prefs) => {
+    setPrefsState(next);
+    savePrefs(next);
+  };
+  // The barn (the Start Center) opens with the app, unless Settings says not to.
+  // (In a plain browser it's off unless you add ?start to the address, so the
+  // editor tests start on the page.)
+  const [startOpen, setStartOpen] = useState(
+    () => (inTauri() && loadPrefs().openBarnOnLaunch) || new URLSearchParams(location.search).has("start"),
+  );
   // The sidebar is open at first, like Writer, and then stays how you left it.
   const [sidebarOpen, setSidebarOpen] = useState(() => loadSidebarPrefs().open);
   const [deck, setDeck] = useState<DeckId>(() => loadSidebarPrefs().deck);
   useEffect(() => saveSidebarPrefs({ open: sidebarOpen, deck }), [sidebarOpen, deck]);
+  const [dialog, setDialog] = useState<DialogId | null>(null);
+  const [notice, setNotice] = useState("");
+  const [findOpen, setFindOpen] = useState(false);
+  const closeDialog = useCallback(() => {
+    setDialog(null);
+    editor?.commands.focus();
+  }, [editor]);
+  const tell = (text: string) => {
+    setNotice(text);
+    setDialog("notice");
+  };
+
+  // Spelling (Tools ▸ Check Spelling While Typing) is an attribute on the page.
+  useEffect(() => {
+    if (!editor || editor.isDestroyed) return;
+    editor.setOptions({
+      editorProps: { attributes: { class: "note", "aria-label": "Document", spellcheck: String(prefs.spellcheck) } },
+    });
+  }, [editor, prefs.spellcheck]);
+
   // A click in the Navigator: move to that heading, or select that equation, and scroll it into view.
   const jump = (target: JumpTarget): void => {
     if (!editor) return;
@@ -53,36 +123,131 @@ export function App() {
   const thenLeaveStart = (done: Promise<boolean>): void => {
     done.then((went) => went && closeStart()).catch((err: unknown) => console.error("Could not open the note", err));
   };
+  const failed = (what: string) => (err: unknown) => {
+    console.error(`${what} failed`, err);
+    tell(`${what} didn’t work: ${err instanceof Error ? err.message : String(err)}`);
+  };
+  const showMathDeck = () => {
+    setDeck("math");
+    setSidebarOpen(true);
+  };
+
   const run = (id: AppCommandId): void => {
-    if (id === "file.startCenter") setStartOpen(true);
-    else if (id === "file.new") thenLeaveStart(note.newNote());
-    else if (id === "view.sidebar") setSidebarOpen((open) => !open);
-    else if (id === "view.navigator") {
-      // Like Writer's F5: show the Navigator deck, opening the sidebar if it was hidden.
-      setDeck("navigator");
-      setSidebarOpen(true);
+    switch (id) {
+      case "file.startCenter":
+        return setStartOpen(true);
+      case "file.new":
+        return thenLeaveStart(note.newNote());
+      case "file.open":
+        return thenLeaveStart(note.openNote(null));
+      case "file.print":
+        return void printNote(prefs).catch(failed("Printing"));
+      case "view.sidebar":
+        return setSidebarOpen((open) => !open);
+      case "view.navigator":
+        // Like Writer's F5: show the Navigator deck, opening the sidebar if it was hidden.
+        setDeck("navigator");
+        return setSidebarOpen(true);
+      case "view.formattingMarks":
+        return setPrefs({ ...prefs, formattingMarks: !prefs.formattingMarks });
+      case "view.zoomIn":
+        return setPrefs({ ...prefs, zoom: stepZoom(prefs.zoom, 1) });
+      case "view.zoomOut":
+        return setPrefs({ ...prefs, zoom: stepZoom(prefs.zoom, -1) });
+      case "view.zoomReset":
+        return setPrefs({ ...prefs, zoom: 100 });
+      case "view.fullScreen":
+        return void toggleFullScreen().catch(failed("Full screen"));
+      case "tools.spelling":
+        return setPrefs({ ...prefs, spellcheck: !prefs.spellcheck });
+      case "edit.find":
+        return setFindOpen(true);
+      case "insert.image":
+        if (editor) {
+          void pickImage().then((img) => {
+            if (img) editor.chain().focus().insertImage(img).run();
+          });
+        }
+        return;
+      case "math.copyLatex": {
+        const latex = editor && currentLatex(editor);
+        if (latex === null || latex === undefined) return tell("Put the cursor in a formula (or select one) first.");
+        return void navigator.clipboard.writeText(latex).catch(failed("Copying"));
+      }
+      case "math.dictionary":
+        return showMathDeck();
+      case "app.settings":
+        return setDialog("settings");
+      case "tools.wordCount":
+        return setDialog("wordCount");
+      case "help.shortcuts":
+        return setDialog("shortcuts");
+      case "help.guide":
+        return setDialog("help");
+      case "insert.specialCharacter":
+        return setDialog("specialCharacter");
+      case "insert.hyperlink":
+        return setDialog("hyperlink");
+      case "insert.comment":
+        return setDialog("comment");
+      case "insert.table":
+        return setDialog("table");
+      case "format.character":
+        return setDialog("character");
+      case "format.paragraph":
+        return setDialog("paragraph");
+      case "format.pageStyle":
+        return setDialog("pageStyle");
+      default:
+        return note.run(id);
     }
-    else if (id === "file.open") thenLeaveStart(note.openNote(null));
-    else note.run(id);
   };
   const recent = { ...note.recent, open: (path: string) => thenLeaveStart(note.openNote(path)) };
   useAppMenu(editor, theme, setTheme, run, recent);
+  // Browser tests have no native menu: they run menu commands through this.
+  // Never set inside the app.
+  useEffect(() => {
+    if (inTauri()) return;
+    window.__horseRun = run;
+    window.__horseAction = (id) => {
+      if (editor) ACTIONS[id].run(editor);
+    };
+  });
+
+  // Page Style and zoom, as CSS variables the page reads (Page.css).
+  const paper = PAPER[prefs.paper];
+  const pageVars = {
+    "--horse-page-width": `${Math.round(paper.widthIn * 96)}px`,
+    "--horse-page-height": `${Math.round(paper.heightIn * 96)}px`,
+    "--horse-page-margin": `${prefs.marginInches * 96}px`,
+  } as CSSProperties;
 
   return (
     <>
       {/* inert: while the Start Center is open, the page underneath can't take focus or keys. */}
-      <div className="app" inert={startOpen}>
-        <BrandBar />
+      <div className={prefs.formattingMarks ? "app app--marks" : "app"} inert={startOpen}>
+        <BrandBar onBarn={() => setStartOpen(true)} />
         {editor && <FormattingToolbar editor={editor} mode={mode} />}
+        {editor && findOpen && <FindBar editor={editor} onClose={() => setFindOpen(false)} />}
         <div className="app__body">
-          <main className="app__document">
-            <Page>
-              <EditorContent editor={editor} />
-            </Page>
+          <main className="app__document" style={pageVars}>
+            <div className="app__zoom" style={{ zoom: prefs.zoom / 100 }}>
+              <Page>
+                <EditorContent editor={editor} />
+              </Page>
+            </div>
           </main>
-          {sidebarOpen && <Sidebar deck={deck} onDeck={setDeck} outline={outline} onJump={jump} />}
+          {sidebarOpen && (
+            <Sidebar
+              deck={deck}
+              onDeck={setDeck}
+              outline={outline}
+              onJump={jump}
+              onInsertMath={(entry) => editor && insertMath(editor, entry.trigger)}
+            />
+          )}
         </div>
-        <StatusBar stats={stats} mode={mode} />
+        <StatusBar stats={stats} mode={mode} zoom={prefs.zoom} />
       </div>
       {startOpen && note.files && (
         <StartCenter
@@ -91,8 +256,38 @@ export function App() {
           onOpen={note.openNote}
           onNew={note.newNote}
           onClose={closeStart}
+          currentPath={note.state.path}
+          onForget={note.recent.forget}
         />
       )}
+      {dialog === "settings" && (
+        <SettingsDialog prefs={prefs} onPrefs={setPrefs} theme={theme} onTheme={setTheme} onClose={closeDialog} />
+      )}
+      {dialog === "pageStyle" && <PageStyleDialog prefs={prefs} onPrefs={setPrefs} onClose={closeDialog} />}
+      {dialog === "shortcuts" && <ShortcutsDialog onClose={closeDialog} />}
+      {dialog === "help" && (
+        <HelpDialog
+          onClose={closeDialog}
+          onMathGuide={() => {
+            closeDialog();
+            showMathDeck();
+          }}
+        />
+      )}
+      {dialog === "notice" && (
+        <Modal title="horse" onClose={closeDialog}>
+          <p className="modal__note">{notice}</p>
+        </Modal>
+      )}
+      {editor && dialog === "wordCount" && <WordCountDialog editor={editor} onClose={closeDialog} />}
+      {editor && dialog === "specialCharacter" && (
+        <SpecialCharacterDialog onPick={(c) => editor.chain().focus().insertContent(c).run()} onClose={closeDialog} />
+      )}
+      {editor && dialog === "hyperlink" && <LinkDialog editor={editor} onClose={closeDialog} />}
+      {editor && dialog === "comment" && <CommentDialog editor={editor} onClose={closeDialog} />}
+      {editor && dialog === "table" && <TableDialog editor={editor} onClose={closeDialog} />}
+      {editor && dialog === "character" && <CharacterDialog editor={editor} onClose={closeDialog} />}
+      {editor && dialog === "paragraph" && <ParagraphDialog editor={editor} onClose={closeDialog} />}
     </>
   );
 }

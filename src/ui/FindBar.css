@@ -1,0 +1,58 @@
+.findbar {
+  flex: none;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 5px 10px;
+  background: var(--horse-tool);
+  border-bottom: 1px solid var(--horse-border);
+  font-size: 12px;
+}
+.findbar input:not([type="checkbox"]) {
+  width: 170px;
+  height: 22px;
+  box-sizing: border-box;
+  padding: 0 5px;
+  border: 1px solid var(--horse-field-border);
+  border-radius: var(--horse-radius-max);
+  background: var(--horse-field);
+  color: var(--horse-text);
+  font: inherit;
+  user-select: text;
+  -webkit-user-select: text;
+}
+.findbar button {
+  height: 22px;
+  min-width: 24px;
+  padding: 0 8px;
+  border: 1px solid var(--horse-border);
+  border-radius: var(--horse-radius-max);
+  background: var(--horse-pressed);
+  color: inherit;
+  font: inherit;
+  cursor: default;
+}
+.findbar button:disabled {
+  opacity: 0.45;
+}
+.findbar__status {
+  min-width: 60px;
+  color: var(--horse-muted);
+}
+.findbar__case {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.findbar__close {
+  margin-left: auto;
+}
+
+/* Matches in the page. */
+.find-match {
+  background: color-mix(in srgb, var(--horse-brand) 30%, transparent);
+}
+.find-match--current {
+  background: color-mix(in srgb, var(--horse-brand) 65%, transparent);
+}

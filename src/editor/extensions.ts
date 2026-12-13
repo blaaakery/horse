@@ -8,6 +8,12 @@ import Highlight from "@tiptap/extension-highlight";
 import Strike from "@tiptap/extension-strike";
 import Superscript from "@tiptap/extension-superscript";
 import Subscript from "@tiptap/extension-subscript";
+import { TableKit } from "@tiptap/extension-table";
+import { Comment } from "./comment";
+import { Find } from "./find";
+import { Image } from "./image";
+import { LineSpacing } from "./lineSpacing";
+import { LinkClick } from "./linkClick";
 import { Indent } from "./indent";
 import { InlineMath } from "./nodes/InlineMath";
 import { DisplayMath } from "./nodes/DisplayMath";
@@ -26,9 +32,9 @@ export function noteExtensions(): Extensions {
   return [
     StarterKit.configure({
       heading: { levels: [...HEADING_LEVELS] },
-      // Off for now: clicking a link would navigate the whole app window away.
-      // Hyperlinks come back with a handler that opens the system browser.
-      link: false,
+      // A plain click on a link must not navigate the app window away: links
+      // open in the browser with ⌘-click instead (linkClick.ts).
+      link: { openOnClick: false, autolink: true, linkOnPaste: true, defaultProtocol: "https" },
       // Writer has no code blocks or inline code; keep the schema small.
       code: false,
       codeBlock: false,
@@ -51,5 +57,12 @@ export function noteExtensions(): Extensions {
     HorseShortcuts,
     TabKey,
     DragSelect,
+    // Table ▸ / Insert ▸ Table… (resizable columns, like Writer).
+    TableKit.configure({ table: { resizable: true } }),
+    Comment,
+    Image,
+    LineSpacing,
+    LinkClick,
+    Find,
   ];
 }

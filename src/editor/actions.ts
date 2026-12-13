@@ -76,6 +76,19 @@ export const ACTIONS = {
   // Math (MATH_INPUT.md). ⌘M toggles; Insert ▸ Inline Formula always makes a new field.
   mathMode: { label: "Math Mode", shortcut: "CmdOrCtrl+M", run: (e) => e.commands.toggleMathMode() },
   inlineFormula: { label: "Inline Formula", run: (e) => e.chain().focus().insertInlineMath().run() },
+  displayFormula: { label: "Display Formula", run: (e) => e.chain().focus().insertDisplayMath().run() },
+
+  // Table menu (TipTap's table extension). Each does nothing outside a table.
+  tableRowAbove: { label: "Insert Row Above", run: (e) => e.chain().focus().addRowBefore().run() },
+  tableRowBelow: { label: "Insert Row Below", run: (e) => e.chain().focus().addRowAfter().run() },
+  tableColumnBefore: { label: "Insert Column Before", run: (e) => e.chain().focus().addColumnBefore().run() },
+  tableColumnAfter: { label: "Insert Column After", run: (e) => e.chain().focus().addColumnAfter().run() },
+  tableDeleteRow: { label: "Delete Row", run: (e) => e.chain().focus().deleteRow().run() },
+  tableDeleteColumn: { label: "Delete Column", run: (e) => e.chain().focus().deleteColumn().run() },
+  tableDelete: { label: "Delete Table", run: (e) => e.chain().focus().deleteTable().run() },
+  tableMergeCells: { label: "Merge Cells", run: (e) => e.chain().focus().mergeCells().run() },
+  tableSplitCell: { label: "Split Cell", run: (e) => e.chain().focus().splitCell().run() },
+  tableHeaderRow: { label: "Header Row", run: (e) => e.chain().focus().toggleHeaderRow().run() },
 } satisfies Record<string, EditorAction>;
 
 export type ActionId = keyof typeof ACTIONS;

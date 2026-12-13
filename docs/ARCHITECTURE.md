@@ -18,8 +18,8 @@ Native SwiftUI was considered. It is better for "feeling" native, but it has no 
 ```
 src/
   main.tsx
-  app/            App shell, routing between Start Center, Editor, Full Screen
-  ui/             Toolbars, sidebar decks, status bar, Start Center (presentational)
+  app/            App shell, routing between barn, Editor, Full Screen
+  ui/             Toolbars, sidebar decks, status bar, barn (presentational)
   editor/         TipTap setup and extensions
     nodes/        InlineMath, DisplayMath, GraphBlock, DiagramBlock
     modes.ts      Text Mode / Math Mode state
@@ -50,7 +50,7 @@ note.horse
   manifest.json   { "format": "horse", "version": 1, "app": "horse 0.1.0" }
   content.json    TipTap document JSON
   meta.json       { "title", "stall", "created", "modified", "tags": [] }
-  thumbnail.png   First page, for the Start Center
+  thumbnail.png   First page, for the barn
   assets/         Images
 ```
 

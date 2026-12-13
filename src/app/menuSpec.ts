@@ -33,7 +33,29 @@ export type AppCommandId =
   | "file.exportPdf"
   | "view.sidebar"
   | "view.navigator"
-  | "app.quit";
+  | "app.quit"
+  | "app.settings"
+  | "file.print"
+  | "edit.find"
+  | "view.formattingMarks"
+  | "view.zoomIn"
+  | "view.zoomOut"
+  | "view.zoomReset"
+  | "view.fullScreen"
+  | "insert.image"
+  | "insert.table"
+  | "insert.specialCharacter"
+  | "insert.hyperlink"
+  | "insert.comment"
+  | "format.character"
+  | "format.paragraph"
+  | "format.pageStyle"
+  | "math.copyLatex"
+  | "math.dictionary"
+  | "tools.wordCount"
+  | "tools.spelling"
+  | "help.guide"
+  | "help.shortcuts";
 
 export type MenuEntry =
   | { type: "action"; action: ActionId } // label and shortcut come from ACTIONS
@@ -76,7 +98,7 @@ export const MENU: TopMenu[] = [
     items: [
       { type: "native", item: "About", label: "About horse" },
       sep,
-      stub("Settings…", 3, "CmdOrCtrl+Comma"),
+      command("app.settings", "Settings…", "CmdOrCtrl+Comma"),
       sep,
       { type: "native", item: "Services" },
       sep,
@@ -91,7 +113,7 @@ export const MENU: TopMenu[] = [
   {
     label: "File",
     items: [
-      command("file.startCenter", "Start Center", "CmdOrCtrl+Shift+O"),
+      command("file.startCenter", "Barn", "CmdOrCtrl+Shift+O"),
       sep,
       command("file.new", "New", "CmdOrCtrl+N"),
       command("file.open", "Open…", "CmdOrCtrl+O"),
@@ -101,7 +123,7 @@ export const MENU: TopMenu[] = [
       command("file.saveAs", "Save As…", "CmdOrCtrl+Shift+S"),
       sep,
       command("file.exportPdf", "Export as PDF…"),
-      stub("Print…", 3, "CmdOrCtrl+P"),
+      command("file.print", "Print…", "CmdOrCtrl+P"),
       sep,
       { type: "native", item: "CloseWindow" },
     ],
@@ -118,13 +140,13 @@ export const MENU: TopMenu[] = [
       { type: "native", item: "Paste" },
       { type: "native", item: "SelectAll" },
       sep,
-      stub("Find & Replace…", 4, "CmdOrCtrl+F"),
+      command("edit.find", "Find & Replace…", "CmdOrCtrl+F"),
     ],
   },
   {
     label: "View",
     items: [
-      stub("Formatting Marks", 5),
+      command("view.formattingMarks", "Formatting Marks", "CmdOrCtrl+F10"),
       sep,
       {
         type: "submenu",
@@ -138,25 +160,27 @@ export const MENU: TopMenu[] = [
       command("view.sidebar", "Sidebar", "CmdOrCtrl+Alt+S"),
       command("view.navigator", "Navigator", "F5"),
       sep,
-      stub("Zoom In", 5, "CmdOrCtrl+Equal"),
-      stub("Zoom Out", 5, "CmdOrCtrl+Minus"),
+      command("view.zoomIn", "Zoom In", "CmdOrCtrl+Equal"),
+      command("view.zoomOut", "Zoom Out", "CmdOrCtrl+Minus"),
+      command("view.zoomReset", "Actual Size"),
       sep,
-      stub("Full Screen", 5),
+      command("view.fullScreen", "Full Screen", "Ctrl+CmdOrCtrl+F"),
     ],
   },
   {
     label: "Insert",
     items: [
       act("inlineFormula"),
-      stub("Display Formula", 2),
+      act("displayFormula"),
+      // Graphs and diagrams are whole milestones of their own (ROADMAP.md 6 and Later).
       stub("Graph", 6),
       stub("Diagram", 7),
       sep,
-      stub("Image…", 3),
-      stub("Table…", 4),
-      stub("Special Character…", 4),
-      stub("Hyperlink…", 4, "CmdOrCtrl+K"),
-      stub("Comment", 4),
+      command("insert.image", "Image…"),
+      command("insert.table", "Table…"),
+      command("insert.specialCharacter", "Special Character…"),
+      command("insert.hyperlink", "Hyperlink…", "CmdOrCtrl+K"),
+      command("insert.comment", "Comment…", "CmdOrCtrl+Alt+C"),
       sep,
       act("horizontalRule"),
     ],
@@ -195,9 +219,9 @@ export const MENU: TopMenu[] = [
       sep,
       act("clearFormatting"),
       sep,
-      stub("Character…", 4),
-      stub("Paragraph…", 4),
-      stub("Page Style…", 4),
+      command("format.character", "Character…"),
+      command("format.paragraph", "Paragraph…"),
+      command("format.pageStyle", "Page Style…"),
     ],
   },
   {
@@ -206,20 +230,40 @@ export const MENU: TopMenu[] = [
       act("mathMode"),
       sep,
       act("inlineFormula"),
-      stub("Display Formula", 2),
+      act("displayFormula"),
       sep,
-      stub("Copy as LaTeX", 5),
+      command("math.copyLatex", "Copy as LaTeX", "CmdOrCtrl+Shift+C"),
       sep,
-      stub("Autocomplete Commands…", 2),
+      command("math.dictionary", "Math Dictionary"),
     ],
   },
   {
     label: "Table",
-    items: [stub("Insert Table…", 4)],
+    items: [
+      command("insert.table", "Insert Table…"),
+      sep,
+      act("tableRowAbove"),
+      act("tableRowBelow"),
+      act("tableColumnBefore"),
+      act("tableColumnAfter"),
+      sep,
+      act("tableDeleteRow"),
+      act("tableDeleteColumn"),
+      act("tableDelete"),
+      sep,
+      act("tableMergeCells"),
+      act("tableSplitCell"),
+      act("tableHeaderRow"),
+    ],
   },
   {
     label: "Tools",
-    items: [stub("Word and Character Count", 4), stub("Spelling…", 4), sep, stub("Options…", 3)],
+    items: [
+      command("tools.wordCount", "Word and Character Count…"),
+      command("tools.spelling", "Check Spelling While Typing"),
+      sep,
+      command("app.settings", "Options…"),
+    ],
   },
   {
     label: "Window",
@@ -235,7 +279,11 @@ export const MENU: TopMenu[] = [
   {
     label: "Help",
     role: "help",
-    items: [stub("horse Help", 3), stub("Math Input Guide", 2), stub("Keyboard Shortcuts", 4)],
+    items: [
+      command("help.guide", "horse Help"),
+      command("math.dictionary", "Math Input Guide"),
+      command("help.shortcuts", "Keyboard Shortcuts"),
+    ],
   },
 ];
 

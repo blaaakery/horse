@@ -10,6 +10,15 @@ import { Node, mergeAttributes } from "@tiptap/core";
 import { NodeSelection } from "@tiptap/pm/state";
 import { createMathNodeView, enterFieldAt } from "./mathView";
 
+declare module "@tiptap/core" {
+  interface Commands<ReturnType> {
+    displayMath: {
+      /** Insert ▸ Display Formula: an empty display formula on its own line, with the caret in it. */
+      insertDisplayMath: () => ReturnType;
+    };
+  }
+}
+
 export const DisplayMath = Node.create({
   name: "displayMath",
   group: "block",
@@ -39,6 +48,32 @@ export const DisplayMath = Node.create({
 
   renderHTML({ HTMLAttributes }) {
     return ["div", mergeAttributes(HTMLAttributes, { "data-type": "display-math" })];
+  },
+
+  addCommands() {
+    return {
+      insertDisplayMath:
+        () =>
+        ({ state, tr, dispatch, editor }) => {
+          const { $from } = state.selection;
+          if ($from.depth < 1) return false;
+          if (dispatch) {
+            let at: number;
+            if ($from.parent.isTextblock && $from.parent.content.size === 0) {
+              // An empty line becomes the formula.
+              at = $from.before();
+              tr.replaceWith(at, $from.after(), this.type.create());
+            } else {
+              // Otherwise it goes on a new line after this one.
+              at = $from.after();
+              tr.insert(at, this.type.create());
+            }
+            dispatch(tr);
+            enterFieldAt(editor, at, "start");
+          }
+          return true;
+        },
+    };
   },
 
   addKeyboardShortcuts() {

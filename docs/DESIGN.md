@@ -35,7 +35,7 @@ Buttons are 26 × 26 px, transparent with a 1 px border on hover; pressed button
 | Main.dc.html | Editor | Math Mode on, autocomplete open on `int`, Properties deck |
 | Navigator.dc.html | Editor + Navigator | Equations category, the selected equation highlighted on the page |
 | Graphs.dc.html | Graph block | Selected chart object with 8 handles, Graph deck (Expressions, Variables, Axes and Grid, Position and Size). Chart colors are LibreOffice defaults. Diagram in Draw default blue. |
-| Library.dc.html | Start Center | Left: Open File, Remote Files, Recent Documents, Templates, Create. Right: thumbnail grid. |
+| Library.dc.html | barn | Left: Open File, Remote Files, Recent Documents, Templates, Create. Right: thumbnail grid. |
 | Focus.dc.html | Full Screen | Page only, plus a small floating "Full Screen" toolbar: exit, Math Mode, timer, session word count. Earlier paragraphs slightly dimmed. |
 | Autocomplete.dc.html | Help page | The 4-step autocomplete walkthrough and the starter commands |
 
@@ -47,6 +47,6 @@ These are deliberate choices, not decoration:
 - No modal dialogs in the middle of typing. Suggestions never steal keys other than Tab, Enter, the arrow keys and Esc.
 
 ## Brand (Horse logo)
-- App icon: `design/app-icon.svg` (the horse-of-math-symbols on navy). Regenerate the icon files with `npx tauri icon design/app-icon.svg`, then delete the `android/` and `ios/` folders and `64x64.png` it adds.
+- App icon: `design/app-icon.svg` (a horse head drawn with a few big math symbols on navy: a tall ∫ for the mane, Δ ear, ∫ forehead ending in a nostril curl, ∂ muzzle, ∫ throat, orange θ eye. Keep it sparse so it reads at 32 px). Regenerate the icon files with `npx tauri icon design/app-icon.svg`, then delete the `android/` and `ios/` folders and `64x64.png` it adds.
 - A 30px strip at the very top of the window holds the wordmark (`src/ui/BrandBar.tsx`, art in `src/assets/horse-wordmark.svg`). Its letters use the `ink` token and its θ the `brand` token, so it works in both themes. It is hidden when printing.
 - Orange (`brand`) is used sparingly: the text caret, the open sidebar deck's tab mark, and the θ. Never for text.

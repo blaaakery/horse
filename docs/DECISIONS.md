@@ -59,9 +59,38 @@ How it ended up (step 6): Rust asks the web view for a print job that saves to a
 ## D-019: Untitled notes autosave to the default stall; the first ⌘S still asks (decided 2026-12-11)
 A new note is saved at once as "Untitled" in the default stall and kept up to date by autosave, so a crash or quit never loses it. ⌘S on a note that hasn't been saved by you yet shows the Save dialog, as if it were the first save; after you choose a name and place, the note lives there and the "Untitled" draft is removed. Why: nothing is ever lost, and saving still feels like saving.
 
-How it works: the first edit of an untitled note creates `~/Documents/horse/Notes/Untitled.horse` (or `Untitled 2`, …); "Notes" is the default stall. After that, any note with a file is saved about 2 seconds after your last keystroke. Closing the window, quitting, New and Open save first and don't ask, because there's nothing to lose; the "save changes?" question only appears if the background save isn't possible or failed. A draft with nothing in it is deleted when you leave it. The plain-browser stand-in has no autosave (a download every 2 seconds would be unusable), so it still asks.
+How it works: the first edit of an untitled note creates `~/Documents/horse/Untitled.horse` (or `Untitled 2`, …), loose in no stall (changed by D-022; it used to go in a default "Notes" stall). After that, any note with a file is saved about 2 seconds after your last keystroke. Closing the window, quitting, New and Open save first and don't ask, because there's nothing to lose; the "save changes?" question only appears if the background save isn't possible or failed. A draft with nothing in it is deleted when you leave it. The plain-browser stand-in has no autosave (a download every 2 seconds would be unusable), so it still asks.
 
 ## D-020: Renamed to "horse"; notebooks are now "stalls"; notes are `.horse` (decided 2026-12-13)
 The app, packages, CSS variables (`--horse-*`), notes folder (`~/Documents/horse/`), and file extension (`.horse`) all follow the logo. A notebook is now a **stall**. Why: one name everywhere beats a half-renamed codebase.
 
 No backwards compatibility: old `.mnote` files are not read. The two existing notes were converted once by hand. Saved preferences (theme, sidebar) reset once.
+
+## D-021: The Start Center is "the barn"; right-click can rename and delete (decided 2026-12-13)
+The Start Center is now called **the barn** in the app (menu File ▸ Barn, ⇧⌘O, and a Barn button at the top left of the editor). The code still says `StartCenter`. Right-clicking in the barn gives Open / Rename / Delete on a horse or stall and New horse / New stall on the background.
+
+Why delete is cautious: it is permanent (no Trash yet), so a native dialog confirms it, a stall can only be deleted when empty, and the horse open in the editor can't be renamed, moved or deleted from the barn (the editor would keep saving to the old path). Moving to the Trash needs a Rust command; it's a candidate for later.
+
+## D-022: No default stall: new horses are loose, beside the stalls in the barn (decided 2026-12-13)
+There is no "Notes" (or "The Field") stall any more. A new untitled horse is saved straight into `~/Documents/horse/`, in no stall, and the barn's top level shows those loose horses as page cards right beside the stall tiles. Right-click a horse ▸ **Move to <stall>** files it (and **Move out of this stall** undoes that). Save As also starts in `~/Documents/horse/`. Why: a default stall made every new horse look "filed" when it wasn't, and it was a name nobody picked. Your existing notes in the old "Notes" folder were moved out to the top level once, by hand. Old files still say `stall: "Notes"` in their metadata; nothing reads it.
+
+Update: **New horse** pressed while you are inside a stall creates the horse in that stall; at the top level it is loose. Horses can also be dragged onto stall tiles (pointer events, not HTML drag-and-drop, which the Tauri web view handles badly).
+
+## D-023: Stalls can go inside stalls, with a telling-off (decided 2026-12-13)
+A stall can now hold other stalls (folders inside folders), to any depth. Every level of the barn shows its own stall tiles, then its horses, and the trail shows the whole path ("All stalls › Astronomy › Moons"). Each step you're not on is a link and a drop target. New horse, New stall, drag-and-drop and Move to… all work at whatever level you're on. **Move out of this stall** moves a horse up one level.
+
+Making a stall inside a stall works, but it pops up "A stall in a stall? Seriously?" with a random telling-off (`src/ui/scolding.ts`: an opener, a charge and a closer) and a link to Wikipedia's "Cruelty to animals" page. The link opens in your browser through a small Rust command (`src-tauri/src/link.rs`, which uses macOS `open`) that only accepts `https://en.wikipedia.org/wiki/` links. I chose that over adding the opener plugin to avoid a new dependency for one link.
+
+## D-024: All of horse's own text is lowercase (decided 2026-12-13)
+Every label, button, menu item and message is lowercase. One CSS rule on `body` (`src/app/App.css`) does the app window. The native menu bar gets lowercase text in `src/app/nativeMenu.ts`, including our own labels for macOS's built-in items (cut, copy, hide horse…). Native dialogs are lowercased where they're sent (`src/io/lowercase.ts`). What you wrote keeps its real case: the page, math (MathLive's shadow DOM would inherit the rule, turning X into x), text boxes while you type, and names you chose (horse and stall names, Navigator headings, marked `.user-text`). Names in “quotes” inside a dialog keep their case too. Still capitalized: the window title's file name ("Untitled") and the source strings themselves, which stay readable for tests and code.
+
+## D-025: Every menu item does something; one new dependency for tables (decided 2026-12-13)
+The menu bar's placeholders are filled in, ahead of their milestones because the owner asked for it. Settings… / Options… (theme, zoom, open the barn on launch, spelling, formatting marks; saved in `src/app/prefs.ts`), Print… (the macOS print dialog, `print_page` in `src-tauri/src/pdf.rs`), Find & Replace (⌘F, `src/editor/find.ts`, skips formulas), Formatting Marks, Zoom In/Out/Actual Size (shown in the status bar), Full Screen, Display Formula, Image… (stored inside the note as a data: URL, so the file carries it), Table… and the Table menu, Special Character…, Hyperlink… (⌘K; ⌘-click opens it in the browser), Comment… (a mark with a hover note), Character…, Paragraph… (with line spacing), Page Style… (US Letter or A4, margins; used on screen, for Print and for PDF), Copy as LaTeX (⇧⌘C), Math Dictionary / Math Input Guide (the Math deck), Word and Character Count…, Check Spelling While Typing, horse Help and Keyboard Shortcuts (read from the menu itself).
+
+Still greyed out: **Graph** (Milestone 6) and **Diagram** (Later). Each is a whole feature, not a menu item.
+
+New dependency: `@tiptap/extension-table` (TipTap's own table support, same version as the rest of TipTap). Writing table editing from scratch would be a lot of code for no gain. Links use the Link extension that was already in StarterKit. Hyperlinks open through the Rust `open_link` command, which now allows http, https and mailto links only.
+
+Known gap: the status bar's page count still assumes US Letter with 1-inch margins, so it's approximate on A4 or other margins.
+
+Browser tests can't use the native menu, so outside the app `window.__horseRun(id)` and `window.__horseAction(id)` run menu commands (`e2e/menus.spec.ts`). They aren't set inside the app.

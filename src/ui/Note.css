@@ -141,3 +141,97 @@
   --caret-color: transparent;
   color: white;
 }
+
+/* View ▸ Formatting Marks: a ¶ at the end of every paragraph and heading. */
+.app--marks .note p::after,
+.app--marks .note h1::after,
+.app--marks .note h2::after,
+.app--marks .note h3::after {
+  content: "¶";
+  margin-left: 1px;
+  color: var(--horse-marks);
+  font-weight: 400;
+  font-style: normal;
+}
+
+/* Insert ▸ Comment: commented text has a soft brand-colored wash. */
+.note .comment {
+  background: color-mix(in srgb, var(--horse-brand) 18%, transparent);
+  border-bottom: 1px dotted var(--horse-brand);
+  cursor: help;
+}
+
+/* Insert ▸ Hyperlink. */
+.note a {
+  color: var(--horse-sel);
+  text-decoration: underline;
+}
+
+/* Insert ▸ Image: fits the page width. */
+.note img.note-image {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  margin: 6px auto;
+}
+.note img.note-image.ProseMirror-selectednode {
+  outline: 2px solid var(--horse-sel);
+}
+
+/* Tables (Insert ▸ Table…). */
+.note table {
+  width: 100%;
+  margin: 8px 0;
+  border-collapse: collapse;
+  table-layout: fixed;
+}
+.note th,
+.note td {
+  position: relative;
+  min-width: 2em;
+  padding: 3px 6px;
+  border: 1px solid var(--horse-marks);
+  vertical-align: top;
+}
+.note th {
+  font-weight: 700;
+  text-align: left;
+}
+.note th > p,
+.note td > p {
+  margin: 0;
+}
+.note .selectedCell::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: color-mix(in srgb, var(--horse-sel) 25%, transparent);
+  pointer-events: none;
+}
+.note .column-resize-handle {
+  position: absolute;
+  top: 0;
+  right: -2px;
+  bottom: 0;
+  width: 4px;
+  background: var(--horse-sel);
+  pointer-events: none;
+}
+.note.resize-cursor {
+  cursor: col-resize;
+}
+.note .tableWrapper {
+  overflow-x: auto;
+}
+
+@media print {
+  .app--marks .note p::after,
+  .app--marks .note h1::after,
+  .app--marks .note h2::after,
+  .app--marks .note h3::after {
+    content: none;
+  }
+  .app__zoom {
+    zoom: 1 !important;
+  }
+}

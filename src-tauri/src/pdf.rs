@@ -14,12 +14,27 @@ use std::time::{Duration, Instant};
 /// ... returned -61", a write-permission error); the temporary folder it can
 /// write to. It also means a failed export never damages a PDF that was
 /// already at `path`.
+/// The paper and margin for a print job, in points (1/72 inch). Comes from
+/// Format ▸ Page Style… (US Letter with 1-inch margins unless you change it).
+#[derive(serde::Deserialize, Clone, Copy)]
+pub struct PageSetup {
+    pub width: f64,
+    pub height: f64,
+    pub margin: f64,
+}
+
+impl Default for PageSetup {
+    fn default() -> Self {
+        PageSetup { width: 612.0, height: 792.0, margin: 72.0 }
+    }
+}
+
 #[tauri::command]
-pub async fn export_pdf(window: tauri::WebviewWindow, path: String) -> Result<(), String> {
+pub async fn export_pdf(window: tauri::WebviewWindow, path: String, page: Option<PageSetup>) -> Result<(), String> {
     let target = PathBuf::from(&path);
     let partial = partial_path();
 
-    start_print(&window, &partial)?;
+    start_print(&window, page.unwrap_or_default(), Some(&partial))?;
     // Waiting is plain sleeping, so it runs on a worker thread (the main thread has to stay free to print).
     let waited = partial.clone();
     tauri::async_runtime::spawn_blocking(move || wait_until_written(&waited, Duration::from_secs(60)))
@@ -64,14 +79,22 @@ fn wait_until_written(file: &Path, limit: Duration) -> Result<(), String> {
 }
 
 #[cfg(target_os = "macos")]
-fn start_print(window: &tauri::WebviewWindow, file: &Path) -> Result<(), String> {
+/// File ▸ Print…: the normal macOS print dialog, with horse's page setup.
+#[tauri::command]
+pub fn print_page(window: tauri::WebviewWindow, page: Option<PageSetup>) -> Result<(), String> {
+    start_print(&window, page.unwrap_or_default(), None)
+}
+
+/// Prints the window's page. With `file`, silently into that PDF; without,
+/// through the print dialog.
+fn start_print(window: &tauri::WebviewWindow, page: PageSetup, file: Option<&Path>) -> Result<(), String> {
     use objc2::msg_send;
     use objc2::rc::Retained;
     use objc2_app_kit::{NSPrintInfo, NSPrintJobSavingURL, NSPrintSaveJob};
     use objc2_foundation::{NSMutableDictionary, NSSize, NSString, NSURL};
     use objc2_web_kit::WKWebView;
 
-    let file = file.to_string_lossy().into_owned();
+    let file = file.map(|f| f.to_string_lossy().into_owned());
     window
         .with_webview(move |view| {
             // Runs on the main thread, where AppKit wants to be called.
@@ -81,20 +104,23 @@ fn start_print(window: &tauri::WebviewWindow, file: &Path) -> Result<(), String>
                 // Start from the app's shared print settings, as Tauri's own print code does;
                 // a blank NSPrintInfo::new() makes the print system throw while rendering.
                 let info: Retained<NSPrintInfo> = msg_send![&*NSPrintInfo::sharedPrintInfo(), copy];
-                info.setPaperSize(NSSize::new(612.0, 792.0)); // US Letter, in points
-                info.setTopMargin(72.0); // 1 inch
-                info.setBottomMargin(72.0);
-                info.setLeftMargin(72.0);
-                info.setRightMargin(72.0);
-                info.setJobDisposition(NSPrintSaveJob);
-                let url: Retained<NSURL> = NSURL::fileURLWithPath(&NSString::from_str(&file));
-                let settings: Retained<NSMutableDictionary<NSString, objc2::runtime::AnyObject>> =
-                    msg_send![&*info, dictionary];
-                let _: () = msg_send![&*settings, setObject: &*url, forKey: NSPrintJobSavingURL];
+                info.setPaperSize(NSSize::new(page.width, page.height)); // in points
+                info.setTopMargin(page.margin);
+                info.setBottomMargin(page.margin);
+                info.setLeftMargin(page.margin);
+                info.setRightMargin(page.margin);
+                if let Some(file) = &file {
+                    info.setJobDisposition(NSPrintSaveJob);
+                    let url: Retained<NSURL> = NSURL::fileURLWithPath(&NSString::from_str(file));
+                    let settings: Retained<NSMutableDictionary<NSString, objc2::runtime::AnyObject>> =
+                        msg_send![&*info, dictionary];
+                    let _: () = msg_send![&*settings, setObject: &*url, forKey: NSPrintJobSavingURL];
+                }
 
                 let op = web.printOperationWithPrintInfo(&info);
-                op.setShowsPrintPanel(false);
-                op.setShowsProgressPanel(false);
+                let silent = file.is_some();
+                op.setShowsPrintPanel(!silent);
+                op.setShowsProgressPanel(!silent);
                 // Run as a sheet on the window so the print system has a window to work with.
                 if let Some(ns_window) = web.window() {
                     op.runOperationModalForWindow_delegate_didRunSelector_contextInfo(
@@ -110,6 +136,6 @@ fn start_print(window: &tauri::WebviewWindow, file: &Path) -> Result<(), String>
 }
 
 #[cfg(not(target_os = "macos"))]
-fn start_print(_window: &tauri::WebviewWindow, _file: &Path) -> Result<(), String> {
+fn start_print(_window: &tauri::WebviewWindow, _page: PageSetup, _file: Option<&Path>) -> Result<(), String> {
     Err("Export as PDF is only built for macOS so far.".into())
 }

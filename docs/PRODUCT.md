@@ -21,7 +21,7 @@ The first user is the developer: a high school senior taking STEM classes and co
 - Math Mode with autocomplete (see MATH_INPUT.md): commands, slots, Space (or Tab) to move between slots, Esc to keep letters
 - Text Mode ⇄ Math Mode with `$` and ⌘M
 - Save and open `.horse` files; autosave
-- Stalls (folders) and a Start Center listing recent notes with page thumbnails
+- Stalls (folders) and a barn listing recent notes with page thumbnails
 - Dark (default) and light themes
 - Export to PDF
 
