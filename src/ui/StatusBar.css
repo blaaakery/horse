@@ -2,17 +2,17 @@
   flex: none;
   display: flex;
   align-items: center;
-  height: var(--noted-status-bar);
+  height: var(--horse-status-bar);
   box-sizing: border-box;
-  background: var(--noted-tool);
-  border-top: 1px solid var(--noted-border);
-  color: var(--noted-text);
-  font-size: var(--noted-status-text);
+  background: var(--horse-tool);
+  border-top: 1px solid var(--horse-border);
+  color: var(--horse-text);
+  font-size: var(--horse-status-text);
   overflow: hidden;
   white-space: nowrap;
 }
 
 .statusbar__cell {
   padding: 0 10px;
-  border-right: 1px solid var(--noted-border);
+  border-right: 1px solid var(--horse-border);
 }

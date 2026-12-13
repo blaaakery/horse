@@ -12,7 +12,7 @@ Live design canvas: https://claude.ai/artifact/23n3Jo64e5WYYV4HAR6xNV. The sourc
 - Math: MathLive's default math font, or STIX Two for symbols. Variables italic, functions upright.
 
 ## Window anatomy (top to bottom)
-1. **macOS menu bar** (system): noted, File, Edit, View, Insert, Format, Math, Table, Tools, Window, Help
+1. **macOS menu bar** (system): horse, File, Edit, View, Insert, Format, Math, Table, Tools, Window, Help
 2. **Title bar**, 28 px: traffic lights, centered document name
 3. **Standard toolbar**, 32 px: New, Open, Save | Export PDF, Print | Cut, Copy, Paste, Clone Formatting | Undo, Redo | Find & Replace, Spelling, Formatting Marks | Table, Image, Chart, **Graph**, Formula, **Diagram**, Special Character, Hyperlink, Comment | Full Screen
 4. **Formatting toolbar**, 32 px: Paragraph Style box (170 px), Font box (140 px), Size box (60 px) | B I U S, superscript, subscript | Font Color, Highlight | Align ×4 | Lists, Indent ×2 | **Math Mode** toggle (pressed when on)

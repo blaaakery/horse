@@ -1,4 +1,4 @@
-// The TipTap extensions that make up a noted document.
+// The TipTap extensions that make up a horse document.
 // Math nodes: inlineMath and displayMath.
 import type { Extensions } from "@tiptap/core";
 import StarterKit from "@tiptap/starter-kit";
@@ -11,7 +11,7 @@ import Subscript from "@tiptap/extension-subscript";
 import { Indent } from "./indent";
 import { InlineMath } from "./nodes/InlineMath";
 import { DisplayMath } from "./nodes/DisplayMath";
-import { NotedShortcuts } from "./shortcuts";
+import { HorseShortcuts } from "./shortcuts";
 import { TabKey } from "./tabKey";
 import { DragSelect } from "./dragSelect";
 
@@ -19,7 +19,7 @@ export const HEADING_LEVELS = [1, 2, 3] as const;
 
 // These three come with default shortcuts that clash with standard Mac keys:
 // ⌘⇧S (Save As), ⌘. (Cancel) and ⌘, (Settings). Their real shortcuts are
-// in actions.ts and bound by NotedShortcuts.
+// in actions.ts and bound by HorseShortcuts.
 const noKeys = { addKeyboardShortcuts: () => ({}) };
 
 export function noteExtensions(): Extensions {
@@ -48,7 +48,7 @@ export function noteExtensions(): Extensions {
     Indent,
     InlineMath,
     DisplayMath,
-    NotedShortcuts,
+    HorseShortcuts,
     TabKey,
     DragSelect,
   ];

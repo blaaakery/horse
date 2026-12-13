@@ -1,6 +1,6 @@
 // The Rust side stays thin (see docs/ARCHITECTURE.md). It opens the window and
 // provides three plugins: file dialogs (Open / Save As), file access (reading
-// and writing the .mnote the user picked), and persisted-scope, which
+// and writing the .horse the user picked), and persisted-scope, which
 // remembers which files you picked so Recent Documents still works after a
 // restart. Everything else is in the web UI.
 mod pdf;

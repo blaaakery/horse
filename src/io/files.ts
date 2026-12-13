@@ -1,7 +1,7 @@
 // All file access goes through this one interface (ROADMAP.md, Milestone 3).
 //
 // Why: the Tauri file APIs only exist inside the app window. Behind an
-// interface, the rest of noted (and its tests) never need to know whether
+// interface, the rest of horse (and its tests) never need to know whether
 // they're running in the app, in a plain browser, or against a fake.
 //   tauriFiles.ts    the real thing: native dialogs and the disk
 //   browserFiles.ts  a stand-in for the plain browser: upload to open,
@@ -10,8 +10,8 @@
 /** What the user chose to do about unsaved changes. */
 export type UnsavedChoice = "save" | "discard" | "cancel";
 
-/** Where notes go until you save them somewhere yourself: ~/Documents/noted/<this>/ (D-019). */
-export const DEFAULT_NOTEBOOK = "Notes";
+/** Where notes go until you save them somewhere yourself: ~/Documents/horse/<this>/ (D-019). */
+export const DEFAULT_STALL = "Notes";
 
 export interface FileBackend {
   /**
@@ -21,8 +21,8 @@ export interface FileBackend {
    */
   readonly canAutosave: boolean;
   /**
-   * A fresh path for an Untitled draft in the default notebook, such as
-   * ".../noted/Notes/Untitled.mnote" (or "Untitled 2" if that name is taken).
+   * A fresh path for an Untitled draft in the default stall, such as
+   * ".../horse/Notes/Untitled.horse" (or "Untitled 2" if that name is taken).
    * Makes the folder if it isn't there yet.
    */
   newDraftPath(): Promise<string>;
@@ -33,12 +33,12 @@ export interface FileBackend {
   /** The saved recent-documents list (recent.json in the app's data folder), or null if there isn't one yet. */
   loadRecent(): Promise<string | null>;
   saveRecent(text: string): Promise<void>;
-  /** Names of the notebooks: the folders in ~/Documents/noted/, sorted. Makes the folder if needed. */
-  listNotebooks(): Promise<string[]>;
-  /** Full paths of the .mnote files in one notebook folder (not in sub-folders). */
-  listNotes(notebook: string): Promise<string[]>;
-  /** Make a notebook folder. Throws if the name is invalid or already taken. */
-  createNotebook(name: string): Promise<void>;
+  /** Names of the stalls: the folders in ~/Documents/horse/, sorted. Makes the folder if needed. */
+  listStalls(): Promise<string[]>;
+  /** Full paths of the .horse files in one stall folder (not in sub-folders). */
+  listNotes(stall: string): Promise<string[]>;
+  /** Make a stall folder. Throws if the name is invalid or already taken. */
+  createStall(name: string): Promise<void>;
   /** Show the Open dialog. Returns the chosen path, or null if cancelled. */
   pickOpen(): Promise<string | null>;
   /** Show the Save dialog, suggesting `suggestedName`. Returns the path, or null if cancelled. */
@@ -55,9 +55,9 @@ export interface FileBackend {
   showError(message: string): Promise<void>;
 }
 
-export const MNOTE_EXTENSION = "mnote";
+export const NOTE_EXTENSION = "horse";
 
-/** "/Users/me/Notes/Orbits.mnote" → "Orbits". Works with / or \ paths. */
+/** "/Users/me/Notes/Orbits.horse" → "Orbits". Works with / or \ paths. */
 export function baseName(path: string): string {
   const file = path.split(/[\\/]/).pop() ?? path;
   const dot = file.lastIndexOf(".");

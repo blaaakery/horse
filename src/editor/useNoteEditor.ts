@@ -3,7 +3,7 @@ import { noteExtensions } from "./extensions";
 
 /**
  * Creates the document editor. Content starts empty and isn't saved yet:
- * .mnote save/open is Milestone 3.
+ * .horse save/open is Milestone 3.
  */
 export function useNoteEditor(): Editor | null {
   return useEditor({

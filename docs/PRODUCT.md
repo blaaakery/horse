@@ -1,7 +1,7 @@
 # Product
 
 ## One sentence
-noted is a Mac notes app where typing math feels like typing text: Desmos-style autocomplete turns words like `int`, `sum` and `sqrt` into real notation, inside a detailed LibreOffice Writer–style document editor.
+horse is a Mac notes app where typing math feels like typing text: Desmos-style autocomplete turns words like `int`, `sum` and `sqrt` into real notation, inside a detailed LibreOffice Writer–style document editor.
 
 ## Who it's for
 The first user is the developer: a high school senior taking STEM classes and competing in Science Olympiad (Astronomy, Dynamic Planet). The notes are full of formulas, such as Kepler's laws, magnitudes and orbital energy. Existing tools make math slow (Word's equation editor), ugly (plain text), or require LaTeX (Obsidian, Notion).
@@ -20,8 +20,8 @@ The first user is the developer: a high school senior taking STEM classes and co
 - Inline math (in a sentence) and display math (own line, optionally numbered)
 - Math Mode with autocomplete (see MATH_INPUT.md): commands, slots, Space (or Tab) to move between slots, Esc to keep letters
 - Text Mode ⇄ Math Mode with `$` and ⌘M
-- Save and open `.mnote` files; autosave
-- Notebooks (folders) and a Start Center listing recent notes with page thumbnails
+- Save and open `.horse` files; autosave
+- Stalls (folders) and a Start Center listing recent notes with page thumbnails
 - Dark (default) and light themes
 - Export to PDF
 
@@ -45,4 +45,4 @@ The first user is the developer: a high school senior taking STEM classes and co
 - Mobile apps
 
 ## Possible future
-noted might become part of a larger all-in-one productivity app: blocking, pomodoro, and Schoology or PowerSchool integration. Keep the editor self-contained so it could be embedded later, but don't build for that now.
+horse might become part of a larger all-in-one productivity app: blocking, pomodoro, and Schoology or PowerSchool integration. Keep the editor self-contained so it could be embedded later, but don't build for that now.

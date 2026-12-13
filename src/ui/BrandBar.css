@@ -4,9 +4,9 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  background: var(--noted-title);
-  border-bottom: 1px solid var(--noted-border);
-  color: var(--noted-ink);
+  background: var(--horse-title);
+  border-bottom: 1px solid var(--horse-border);
+  color: var(--horse-ink);
 }
 
 .brandbar__logo {

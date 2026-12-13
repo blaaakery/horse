@@ -11,12 +11,12 @@ MathfieldElement.soundsDirectory = null;
 export type { MathfieldElement };
 
 /**
- * A math field configured for noted:
- * - no on-screen keyboard, menu or pop-over: noted is keyboard-first and has
+ * A math field configured for horse:
+ * - no on-screen keyboard, menu or pop-over: horse is keyboard-first and has
  *   its own toolbar and menus;
  * - no MathLive inline shortcuts: its defaults turn `int` into ∫ instantly,
  *   which would break D-006 (Esc must be able to keep the letters `int`).
- *   noted's own autocomplete from spec/commands.json replaces them.
+ *   horse's own autocomplete from spec/commands.json replaces them.
  */
 export function createMathField(latex: string): MathfieldElement {
   const mf = new MathfieldElement();

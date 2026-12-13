@@ -38,7 +38,7 @@ describe("removeRecent", () => {
 
 describe("parseRecent", () => {
   it("brings back what serializeRecent wrote", () => {
-    const list = [at("/a.mnote", 3), at("/b.mnote", 2)];
+    const list = [at("/a.horse", 3), at("/b.horse", 2)];
     expect(parseRecent(serializeRecent(list))).toEqual(list);
   });
 
@@ -58,11 +58,11 @@ describe("parseRecent", () => {
 
 describe("recentLabels", () => {
   it("uses the file name", () => {
-    expect(recentLabels([at("/Users/me/Notes/Orbits.mnote")])).toEqual(["Orbits"]);
+    expect(recentLabels([at("/Users/me/Notes/Orbits.horse")])).toEqual(["Orbits"]);
   });
 
   it("adds the folder only when two notes share a name", () => {
-    expect(recentLabels([at("/x/Astronomy/Orbits.mnote"), at("/x/School/Orbits.mnote"), at("/x/Other.mnote")])).toEqual([
+    expect(recentLabels([at("/x/Astronomy/Orbits.horse"), at("/x/School/Orbits.horse"), at("/x/Other.horse")])).toEqual([
       "Orbits — Astronomy",
       "Orbits — School",
       "Other",
@@ -111,11 +111,11 @@ describe("RecentStore", () => {
     const store = new RecentStore(f.files, () => 42);
     const listener = vi.fn();
     store.subscribe(listener);
-    store.add("/new.mnote");
-    expect(store.getSnapshot()).toEqual([at("/new.mnote", 42)]);
+    store.add("/new.horse");
+    expect(store.getSnapshot()).toEqual([at("/new.horse", 42)]);
     expect(listener).toHaveBeenCalledTimes(1);
     await store.flush();
-    expect(parseRecent(f.saved[f.saved.length - 1] ?? null)).toEqual([at("/new.mnote", 42)]);
+    expect(parseRecent(f.saved[f.saved.length - 1] ?? null)).toEqual([at("/new.horse", 42)]);
   });
 
   it("remove and clear change the list and save it; removing something absent does nothing", async () => {

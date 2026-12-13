@@ -13,7 +13,7 @@ export const ICON_PATHS = {
   folder: "M1.5 4h5l1.5 1.5h6.5v8h-13z",
   recent: "M8 2a6 6 0 1 0 .01 0 M8 4.5V8l2.5 1.5",
   document: "M4 1.5h5l3 3v10H4z M9 1.5v3h3 M6 8.5h4 M6 11h4",
-  notebook: "M3.5 1.5h9v13h-9z M6 1.5v13",
+  stall: "M3.5 1.5h9v13h-9z M6 1.5v13",
   search: "M7 2.5a4.5 4.5 0 1 0 .01 0 M10.3 10.3L14 14",
   // Sidebar decks (from design/mockups/Main.dc.html)
   properties: "M3 4h10M3 8h10M3 12h10M6 2.5v3M10 6.5v3M5 10.5v3",

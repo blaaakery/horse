@@ -3,14 +3,14 @@
 // it needs no stored thumbnail yet (real page thumbnails come later).
 import type { JSONContent } from "@tiptap/core";
 import { baseName, type FileBackend } from "./files";
-import { readMnote } from "./mnote";
+import { readHorseNote } from "./horseNote";
 
 export interface NoteCard {
   path: string;
-  /** File name without ".mnote". */
+  /** File name without ".horse". */
   name: string;
-  /** The folder it lives in (its notebook), or "" if unknown. */
-  notebook: string;
+  /** The folder it lives in (its stall), or "" if unknown. */
+  stall: string;
   /** ISO date-time of the last save. */
   modified: string;
   /** Up to PREVIEW_LINES lines; each is text with formulas (inline ones) as separate pieces. */
@@ -112,11 +112,11 @@ export async function loadCards(
   await Promise.all(
     paths.map(async (path) => {
       try {
-        const note = readMnote(await files.read(path));
+        const note = readHorseNote(await files.read(path));
         cards.push({
           path,
           name: baseName(path),
-          notebook: folderOf(path),
+          stall: folderOf(path),
           modified: note.meta.modified,
           ...previewOf(note.content),
         });

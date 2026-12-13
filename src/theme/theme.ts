@@ -4,7 +4,7 @@
 // matching variables, so switching is one attribute change with no re-render.
 import { THEMES, tokens, type ThemeName } from "./tokens";
 
-const STORAGE_KEY = "noted.theme";
+const STORAGE_KEY = "horse.theme";
 
 /** Minimal slice of localStorage, so tests can pass a fake. */
 export interface ThemeStorage {

@@ -75,7 +75,7 @@ export async function installAppMenu(handlers: MenuHandlers, theme: ThemeName): 
       case "native":
         return PredefinedMenuItem.new({
           // "About" takes the app's name and version; the rest are plain names.
-          item: entry.item === "About" ? { About: { name: "noted", version: APP_VERSION } } : entry.item,
+          item: entry.item === "About" ? { About: { name: "horse", version: APP_VERSION } } : entry.item,
           text: entry.label,
         });
       case "separator":

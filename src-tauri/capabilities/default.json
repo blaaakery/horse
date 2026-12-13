@@ -27,10 +27,10 @@
       "identifier": "fs:scope",
       "allow": [
         {
-          "path": "$DOCUMENT/noted"
+          "path": "$DOCUMENT/horse"
         },
         {
-          "path": "$DOCUMENT/noted/**"
+          "path": "$DOCUMENT/horse/**"
         },
         {
           "path": "$APPDATA"

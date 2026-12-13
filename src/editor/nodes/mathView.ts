@@ -201,13 +201,13 @@ export function createMathNodeView(kind: MathKind, modes: ModeStore): NodeViewRe
           return;
         }
         // A backslash would drop into MathLive's raw-LaTeX mode, where commands
-        // are pasted in as text. noted has no LaTeX typing (PRODUCT.md), so ignore it.
+        // are pasted in as text. horse has no LaTeX typing (PRODUCT.md), so ignore it.
         if (e.key === "\\" && !e.metaKey && !e.ctrlKey && !e.altKey) {
           e.preventDefault();
           e.stopPropagation();
           return;
         }
-        // MathLive's default Esc switches to raw-LaTeX typing; noted's Esc leaves.
+        // MathLive's default Esc switches to raw-LaTeX typing; horse's Esc leaves.
         const isEsc = e.key === "Escape";
         const isCmdM = e.metaKey && !e.shiftKey && !e.altKey && e.key.toLowerCase() === "m";
         if (isEsc || isCmdM) {

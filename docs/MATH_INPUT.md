@@ -1,6 +1,6 @@
 # Math input spec
 
-This is the most important part of noted. Every rule here should have a test.
+This is the most important part of horse. Every rule here should have a test.
 
 ## Entering and leaving Math Mode
 | Action | Result |
@@ -53,7 +53,7 @@ This is the most important part of noted. Every rule here should have a test.
 
 **A command word right after other letters works without a space** (D-014): `2xint` gives 2x then ∫, and `xsum` gives x then ∑. Only for command words of 3+ letters that nothing longer starts with (so `int`, `sum`, `frac`, `sqrt`; not `in`, which still waits, and not two-letter words like `pm`). If the letters on the way spelled a Greek name (`x`, `i` is `xi`, which becomes ξ), the next letters take it back as soon as they complete a command: ξ, `n`, `t` becomes x, ∫.
 
-A **backslash is ignored** in Math Mode. noted has no LaTeX typing, and MathLive's raw-LaTeX mode pasted `\int_{...}` in as text.
+A **backslash is ignored** in Math Mode. horse has no LaTeX typing, and MathLive's raw-LaTeX mode pasted `\int_{...}` in as text.
 
 **Keys never outrun the typing.** If a key (Tab, Space…) arrives before the last letters have been turned into a symbol, the letters are handled first: a fast `int` Tab inserts ∫ and then moves to its first bound; it never jumps out of the formula.
 

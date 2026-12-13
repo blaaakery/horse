@@ -1,5 +1,5 @@
 {
-  "$comment": "Autocomplete commands for Math Mode. See docs/MATH_INPUT.md. 'latex' uses #0, #1... for slots in slotOrder; MathLive placeholders are \\placeholder{}. Commands whose latex is \\left.#0\\right. (unit, text) are upright text groups: noted keeps what's typed inside in upright type (D-015).",
+  "$comment": "Autocomplete commands for Math Mode. See docs/MATH_INPUT.md. 'latex' uses #0, #1... for slots in slotOrder; MathLive placeholders are \\placeholder{}. Commands whose latex is \\left.#0\\right. (unit, text) are upright text groups: horse keeps what's typed inside in upright type (D-015).",
   "commands": [
     {
       "trigger": "int",

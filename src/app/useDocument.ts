@@ -15,7 +15,7 @@ const noSubscribe = () => () => {};
 
 /** The window title: a dot marks unsaved changes, like Writer's modified indicator. */
 export function windowTitle(state: SessionState): string {
-  return `${state.dirty ? "● " : ""}${state.name} — noted`;
+  return `${state.dirty ? "● " : ""}${state.name} — horse`;
 }
 
 /** The recent-documents list, for File ▸ Recent Documents. */
@@ -66,7 +66,7 @@ export function useDocument(editor: Editor | null): DocumentApi {
               editor.chain().setMeta("addToHistory", false).setContent(content, { emitUpdate: false }).run(),
           },
           files,
-          `noted ${APP_VERSION}`,
+          `horse ${APP_VERSION}`,
           undefined,
           undefined,
           recent,

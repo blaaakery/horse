@@ -4,7 +4,7 @@
   gap: 2px;
   padding-bottom: 8px;
   margin-bottom: 4px;
-  border-bottom: 1px solid var(--noted-border);
+  border-bottom: 1px solid var(--horse-border);
 }
 
 .nav__find {
@@ -16,8 +16,8 @@
   height: 22px;
   box-sizing: border-box;
   padding: 0 5px;
-  border: 1px solid var(--noted-field-border);
-  background: var(--noted-field);
+  border: 1px solid var(--horse-field-border);
+  background: var(--horse-field);
 }
 .nav__find input {
   flex: 1;
@@ -25,7 +25,7 @@
   border: 0;
   outline: none;
   background: transparent;
-  color: var(--noted-text);
+  color: var(--horse-text);
   font: inherit;
   font-size: 12px;
   user-select: text;
@@ -66,16 +66,16 @@
 
 .nav__count {
   margin-left: auto;
-  color: var(--noted-muted);
+  color: var(--horse-muted);
 }
 
 .nav__item[aria-selected="true"] {
-  background: var(--noted-sel);
-  color: var(--noted-sel-text);
+  background: var(--horse-sel);
+  color: var(--horse-sel-text);
 }
 
 .nav__none {
   margin: 0;
   padding: 2px 6px 4px 20px;
-  color: var(--noted-dim);
+  color: var(--horse-dim);
 }

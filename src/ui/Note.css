@@ -2,9 +2,9 @@
 
 .note {
   /* Fill the whole text area, so clicking anywhere on the page puts the caret in. */
-  min-height: calc(var(--noted-page-height) - 2 * var(--noted-page-margin));
+  min-height: calc(var(--horse-page-height) - 2 * var(--horse-page-margin));
   outline: none;
-  caret-color: var(--noted-brand);
+  caret-color: var(--horse-brand);
   /* The app shell turns text selection off; the document needs it back. */
   user-select: text;
   -webkit-user-select: text;
@@ -15,7 +15,7 @@
 }
 
 .note ::selection {
-  background: var(--noted-sel);
+  background: var(--horse-sel);
   /* tokens.json: `sel` is always used with white text on it. */
   color: white;
 }
@@ -33,9 +33,9 @@
   font-weight: bold;
   line-height: 1.3;
 }
-.note h1 { font-size: var(--noted-h1-px); }
-.note h2 { font-size: var(--noted-h2-px); }
-.note h3 { font-size: var(--noted-body-px); }
+.note h1 { font-size: var(--horse-h1-px); }
+.note h2 { font-size: var(--horse-h2-px); }
+.note h3 { font-size: var(--horse-body-px); }
 .note > :first-child { margin-top: 0; }
 
 .note ul,
@@ -48,12 +48,12 @@
 .note blockquote {
   margin: 0;
   padding-left: 0.2in;
-  border-left: 1px solid var(--noted-marks);
+  border-left: 1px solid var(--horse-marks);
 }
 
 .note hr {
   border: 0;
-  border-top: 1px solid var(--noted-marks);
+  border-top: 1px solid var(--horse-marks);
   margin: 0.14in 0;
 }
 
@@ -97,14 +97,14 @@
   border-radius: 0;
   outline: none;
   background: transparent;
-  color: var(--noted-page-text);
+  color: var(--horse-page-text);
   font-size: 1em;
   /* MathLive's own variables: caret, selection and placeholder colors. */
-  --caret-color: var(--noted-brand);
-  --selection-background-color: var(--noted-sel);
+  --caret-color: var(--horse-brand);
+  --selection-background-color: var(--horse-sel);
   --selection-color: white;
   --contains-highlight-background-color: transparent;
-  --placeholder-color: var(--noted-marks);
+  --placeholder-color: var(--horse-marks);
   --placeholder-opacity: 1;
 }
 
@@ -125,10 +125,10 @@
 
 /* Writer's field shading on the field being edited (DESIGN.md "Math visuals"). */
 .note math-field:focus-within {
-  background: var(--noted-shade);
+  background: var(--horse-shade);
 }
 
-/* MathLive's built-in buttons: noted has its own menus and no on-screen keyboard. */
+/* MathLive's built-in buttons: horse has its own menus and no on-screen keyboard. */
 .note math-field::part(virtual-keyboard-toggle),
 .note math-field::part(menu-toggle) {
   display: none;
@@ -137,7 +137,7 @@
 /* A formula selected as a whole (e.g. after one Backspace from its right). */
 .math-inline.is-selected math-field,
 .math-display.is-selected math-field {
-  background: var(--noted-sel);
+  background: var(--horse-sel);
   --caret-color: transparent;
   color: white;
 }

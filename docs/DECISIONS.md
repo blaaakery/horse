@@ -5,11 +5,11 @@
 **D-001: Tauri + React + TipTap + MathLive, not native SwiftUI.**
 SwiftUI would feel the most native, but macOS has no rich-text editor with embedded editable math, and building one on TextKit 2 is a project in itself. MathLive already solves Desmos-style input. Tauri still gives a native menu bar and window, and keeps the app small. *Locked 2026-12-10 when Milestone 0 was finished.*
 
-**D-002: Math is stored as LaTeX strings.** Users never type LaTeX, but storing it keeps export and copy-as-LaTeX free and means the files aren't locked to noted.
+**D-002: Math is stored as LaTeX strings.** Users never type LaTeX, but storing it keeps export and copy-as-LaTeX free and means the files aren't locked to horse.
 
-**D-003: `.mnote` is JSON inside a zip, with a version number.** It's readable, debuggable and extensible, the same idea as .odt and .docx.
+**D-003: `.horse` is JSON inside a zip, with a version number.** It's readable, debuggable and extensible, the same idea as .odt and .docx.
 
-**D-004: Notebooks are folders on disk, with no database.** Files stay the user's own and work with Finder, Time Machine and iCloud Drive.
+**D-004: Stalls are folders on disk, with no database.** Files stay the user's own and work with Finder, Time Machine and iCloud Drive.
 
 **D-005: The visual style copies LibreOffice Writer, dark by default.** It's dense and detailed on purpose. See DESIGN.md.
 
@@ -24,7 +24,7 @@ SwiftUI would feel the most native, but macOS has no rich-text editor with embed
 **D-010: Space moves between slots.** Decided 2026-12-11. In Math Mode, Space (Shift-Space back) does what Tab does: next slot, or out of the structure from the last one. It's under your thumb, so typing a formula never leaves the home row. MathLive draws no spaces, so nothing is lost; Tab still works too. Outside any slot, Space still separates words (`r theta` → r·θ). Inside a slot it moves on instead, so a Greek name at the end of a word turns into its letter on its own: `rtheta` → rθ (it waits while the end could still grow, so `xepsi` waits for `epsilon`).
 
 ## Open
-- **App name:** "noted" is the working name. Check for conflicts before any public release.
+- **App name:** "horse" (was "noted" until 2026-12-13). Lowercase everywhere. Check for conflicts before any public release.
 - **Page model:** true pagination like Writer (page breaks, headers, footers), or one continuous page that looks paged? True pagination is much harder in ProseMirror. A suggestion: continuous at first, with "Page X of Y" estimated from height.
 - **Graph library:** custom SVG vs Function Plot vs a Desmos API embed (license?). Decide at Milestone 6.
 - **Sync:** iCloud Drive folder vs nothing. Probably nothing for v1.
@@ -43,10 +43,10 @@ In Math Mode, typing a digit straight after a variable (a Latin or Greek letter)
 Inside a slot, or at the end of a formula, Space can't separate words (it moves on or leaves), so `2xint` had no way to be read as 2x then ∫: the run "xint" matched nothing, and on the way `xi` had already turned into ξ. Now a command word of 3+ letters that nothing longer starts with (`int`, `sum`, `frac`, `sqrt`...) is recognised at the end of a run of letters, with the same wait-for-a-longer-word safety as Greek names. And when letters follow an auto-inserted Greek letter and now spell a command, the Greek letter is taken back (ξ, n, t becomes x, ∫). Cost: a variable name that ends in a command word, like `point`, becomes po∫; ⌘Z brings the letters back (D-006). A backslash is ignored in Math Mode so MathLive's raw-LaTeX mode can't be entered by accident.
 
 ## D-015: `unit` and `text` give upright text inside a formula (decided 2026-12-11)
-Units like m/s must be upright (not italic) but stay inside the formula, because they need fractions and exponents. Both `unit` and `text` insert an invisible-bracket group (`\left.#0\right.`) with one slot. Why that shape: MathLive's `\mathrm{}` and `\operatorname{}` aren't real groups (the first is flattened into the letters around it, so `/` swallowed `9.8`; the second isn't editable), while an invisible bracket is a true group like the absolute-value bars, so `/` stays inside it. MathLive types letters in italic, so after each edit noted sets every such group to upright, found by scanning the formula, so it also works for groups from earlier, after a reload, and when you move back into one with the arrow keys. Both words exist because the owner wasn't sure which one he'd reach for; either can be dropped from spec/commands.json later.
+Units like m/s must be upright (not italic) but stay inside the formula, because they need fractions and exponents. Both `unit` and `text` insert an invisible-bracket group (`\left.#0\right.`) with one slot. Why that shape: MathLive's `\mathrm{}` and `\operatorname{}` aren't real groups (the first is flattened into the letters around it, so `/` swallowed `9.8`; the second isn't editable), while an invisible bracket is a true group like the absolute-value bars, so `/` stays inside it. MathLive types letters in italic, so after each edit horse sets every such group to upright, found by scanning the formula, so it also works for groups from earlier, after a reload, and when you move back into one with the arrow keys. Both words exist because the owner wasn't sure which one he'd reach for; either can be dropped from spec/commands.json later.
 
 ## D-016: ↓ and ↑ leave a formula (decided 2026-12-11)
-MathLive fires a `move-out` event for ↓/↑ when there's no lower or upper part to move to. noted used to ignore it, so the keys did nothing in a plain formula. Now ↓ leaves to the end and ↑ to the start, the same as → and ← past the edge. Inside structures they still move between parts first (numerator to denominator, upper bound to lower bound), so nothing that worked is lost.
+MathLive fires a `move-out` event for ↓/↑ when there's no lower or upper part to move to. horse used to ignore it, so the keys did nothing in a plain formula. Now ↓ leaves to the end and ↑ to the start, the same as → and ← past the edge. Inside structures they still move between parts first (numerator to denominator, upper bound to lower bound), so nothing that worked is lost.
 
 ## D-017: Display math is its own block node, made by `$$` (decided 2026-12-11)
 `displayMath` is a block atom (`latex`, `numbered`), separate from `inlineMath`, as ARCHITECTURE.md describes. The field inside (autocomplete, slots, exponents, Space, arrows) is the *same code* for both kinds: it moved into `src/editor/nodes/mathView.ts`, so a fix to one is a fix to both. The only differences are where the caret goes on leaving, and the block layout. `$$` is detected inside the new empty inline field: a second `$`, with nothing typed yet and the field alone in its paragraph, swaps the paragraph for a display block. We don't time "quickly": needing no characters in between is the same rule and has no timer to get wrong.
@@ -56,7 +56,12 @@ Export as PDF… asks for a file name and writes the PDF directly, rather than s
 
 How it ended up (step 6): Rust asks the web view for a print job that saves to a file with no dialog (`src-tauri/src/pdf.rs`), and `src/ui/print.css` plus a print block in the theme CSS make the page look like paper. Two things were learned the hard way: (1) the print service writes the file itself and is not allowed into folders like Documents ("returned -61"), so the PDF is printed into the system temp folder and then copied to the place you chose; (2) the print settings must be a copy of the app's shared ones, not a blank new object. It uses the `objc2*` crates directly on macOS only; they were already in the build through Tauri's window library, so nothing new was downloaded.
 
-## D-019: Untitled notes autosave to the default notebook; the first ⌘S still asks (decided 2026-12-11)
-A new note is saved at once as "Untitled" in the default notebook and kept up to date by autosave, so a crash or quit never loses it. ⌘S on a note that hasn't been saved by you yet shows the Save dialog, as if it were the first save; after you choose a name and place, the note lives there and the "Untitled" draft is removed. Why: nothing is ever lost, and saving still feels like saving.
+## D-019: Untitled notes autosave to the default stall; the first ⌘S still asks (decided 2026-12-11)
+A new note is saved at once as "Untitled" in the default stall and kept up to date by autosave, so a crash or quit never loses it. ⌘S on a note that hasn't been saved by you yet shows the Save dialog, as if it were the first save; after you choose a name and place, the note lives there and the "Untitled" draft is removed. Why: nothing is ever lost, and saving still feels like saving.
 
-How it works: the first edit of an untitled note creates `~/Documents/noted/Notes/Untitled.mnote` (or `Untitled 2`, …); "Notes" is the default notebook. After that, any note with a file is saved about 2 seconds after your last keystroke. Closing the window, quitting, New and Open save first and don't ask, because there's nothing to lose; the "save changes?" question only appears if the background save isn't possible or failed. A draft with nothing in it is deleted when you leave it. The plain-browser stand-in has no autosave (a download every 2 seconds would be unusable), so it still asks.
+How it works: the first edit of an untitled note creates `~/Documents/horse/Notes/Untitled.horse` (or `Untitled 2`, …); "Notes" is the default stall. After that, any note with a file is saved about 2 seconds after your last keystroke. Closing the window, quitting, New and Open save first and don't ask, because there's nothing to lose; the "save changes?" question only appears if the background save isn't possible or failed. A draft with nothing in it is deleted when you leave it. The plain-browser stand-in has no autosave (a download every 2 seconds would be unusable), so it still asks.
+
+## D-020: Renamed to "horse"; notebooks are now "stalls"; notes are `.horse` (decided 2026-12-13)
+The app, packages, CSS variables (`--horse-*`), notes folder (`~/Documents/horse/`), and file extension (`.horse`) all follow the logo. A notebook is now a **stall**. Why: one name everywhere beats a half-renamed codebase.
+
+No backwards compatibility: old `.mnote` files are not read. The two existing notes were converted once by hand. Saved preferences (theme, sidebar) reset once.

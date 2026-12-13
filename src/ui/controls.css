@@ -1,16 +1,16 @@
 /* Toolbar button: 26 × 26, transparent, 1 px border on hover, darker fill when pressed. */
 .tb {
-  width: var(--noted-button);
-  height: var(--noted-button);
+  width: var(--horse-button);
+  height: var(--horse-button);
   flex: none;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   padding: 0;
   border: 1px solid transparent;
-  border-radius: var(--noted-radius-max);
+  border-radius: var(--horse-radius-max);
   background: transparent;
-  color: var(--noted-text);
+  color: var(--horse-text);
   font: inherit;
   cursor: default;
 }
@@ -21,16 +21,16 @@
 }
 
 .tb:hover {
-  border-color: var(--noted-border);
+  border-color: var(--horse-border);
 }
 .tb[aria-pressed="true"],
 .tb:active,
 .tb[aria-expanded="true"] {
-  background: var(--noted-pressed);
-  border-color: var(--noted-border);
+  background: var(--horse-pressed);
+  border-color: var(--horse-border);
 }
 .tb:focus-visible {
-  outline: 1px solid var(--noted-sel);
+  outline: 1px solid var(--horse-sel);
   outline-offset: -1px;
 }
 
@@ -39,7 +39,7 @@
   width: 1px;
   height: 18px;
   margin: 0 4px;
-  background: var(--noted-border);
+  background: var(--horse-border);
 }
 
 /* Combo box: 22 px tall field with a separate ▼ section. */
@@ -48,13 +48,13 @@
   flex: none;
   display: inline-flex;
   align-items: stretch;
-  height: var(--noted-combo-height);
+  height: var(--horse-combo-height);
   box-sizing: border-box;
-  border: 1px solid var(--noted-field-border);
-  border-radius: var(--noted-radius-max);
-  background: var(--noted-field);
-  color: var(--noted-text);
-  font-size: var(--noted-toolbar-text);
+  border: 1px solid var(--horse-field-border);
+  border-radius: var(--horse-radius-max);
+  background: var(--horse-field);
+  color: var(--horse-text);
+  font-size: var(--horse-toolbar-text);
 }
 .combo__value {
   flex: 1;
@@ -70,7 +70,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  border-left: 1px solid var(--noted-field-border);
+  border-left: 1px solid var(--horse-field-border);
   font-size: 9px;
 }
 /* The real control: invisible, on top, catches clicks and keys. */
@@ -82,7 +82,7 @@
   cursor: default;
 }
 .combo:focus-within {
-  border-color: var(--noted-sel);
+  border-color: var(--horse-sel);
 }
 
 /* Split color button: main part plus a narrow ▼ part. */
@@ -107,8 +107,8 @@
   left: 0;
   z-index: 10;
   padding: 6px;
-  border: 1px solid var(--noted-field-border);
-  background: var(--noted-field);
+  border: 1px solid var(--horse-field-border);
+  background: var(--horse-field);
   box-shadow: 0 3px 8px rgba(0, 0, 0, 0.3);
 }
 .palette__none {
@@ -116,15 +116,15 @@
   width: 100%;
   height: 22px;
   margin-bottom: 6px;
-  border: 1px solid var(--noted-field-border);
+  border: 1px solid var(--horse-field-border);
   border-radius: 0;
   background: transparent;
-  color: var(--noted-text);
+  color: var(--horse-text);
   font: inherit;
-  font-size: var(--noted-toolbar-text);
+  font-size: var(--horse-toolbar-text);
 }
 .palette__none:hover {
-  background: var(--noted-sel);
+  background: var(--horse-sel);
   color: white;
 }
 .palette__grid {
@@ -136,10 +136,10 @@
   width: 16px;
   height: 16px;
   padding: 0;
-  border: 1px solid var(--noted-border);
+  border: 1px solid var(--horse-border);
   border-radius: 0;
 }
 .palette__swatch:hover {
-  outline: 1px solid var(--noted-text);
+  outline: 1px solid var(--horse-text);
   outline-offset: 1px;
 }

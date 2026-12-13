@@ -35,7 +35,7 @@ describe("toProseMirrorKey", () => {
 describe("menu bar", () => {
   it("has Writer's menus in order, after the app menu", () => {
     expect(MENU.map((m) => m.label)).toEqual([
-      "noted",
+      "horse",
       "File",
       "Edit",
       "View",

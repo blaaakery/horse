@@ -62,8 +62,8 @@ export function tooltip(a: EditorAction): string {
  * defaults (higher priority). TipTap defaults that clash with standard Mac
  * keys are removed at the source, in extensions.ts.
  */
-export const NotedShortcuts = Extension.create({
-  name: "notedShortcuts",
+export const HorseShortcuts = Extension.create({
+  name: "horseShortcuts",
   priority: 1000,
 
   addKeyboardShortcuts() {

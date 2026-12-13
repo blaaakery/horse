@@ -3,15 +3,15 @@ import { invoke } from "@tauri-apps/api/core";
 import { appDataDir, documentDir, join } from "@tauri-apps/api/path";
 import { message, open, save } from "@tauri-apps/plugin-dialog";
 import { exists, mkdir, readDir, readFile, readTextFile, remove, writeFile, writeTextFile } from "@tauri-apps/plugin-fs";
-import { DEFAULT_NOTEBOOK, MNOTE_EXTENSION, type FileBackend, type UnsavedChoice } from "./files";
-import { validateNotebookName } from "./notebooks";
+import { DEFAULT_STALL, NOTE_EXTENSION, type FileBackend, type UnsavedChoice } from "./files";
+import { validateStallName } from "./stalls";
 
 const RECENT_FILE = "recent.json";
-const FILTERS = [{ name: "noted note", extensions: [MNOTE_EXTENSION] }];
+const FILTERS = [{ name: "horse note", extensions: [NOTE_EXTENSION] }];
 
-/** ~/Documents/noted: every notebook is a folder in here. Made if it isn't there. */
-async function notebooksRoot(): Promise<string> {
-  const root = await join(await documentDir(), "noted");
+/** ~/Documents/horse: every stall is a folder in here. Made if it isn't there. */
+async function stallsRoot(): Promise<string> {
+  const root = await join(await documentDir(), "horse");
   await mkdir(root, { recursive: true });
   return root;
 }
@@ -20,10 +20,10 @@ export const tauriFiles: FileBackend = {
   canAutosave: true,
 
   async newDraftPath() {
-    const folder = await join(await notebooksRoot(), DEFAULT_NOTEBOOK);
+    const folder = await join(await stallsRoot(), DEFAULT_STALL);
     await mkdir(folder, { recursive: true });
     for (let n = 1; ; n++) {
-      const path = await join(folder, `${n === 1 ? "Untitled" : `Untitled ${n}`}.${MNOTE_EXTENSION}`);
+      const path = await join(folder, `${n === 1 ? "Untitled" : `Untitled ${n}`}.${NOTE_EXTENSION}`);
       if (!(await exists(path))) return path;
     }
   },
@@ -43,53 +43,53 @@ export const tauriFiles: FileBackend = {
     await writeTextFile(await join(folder, RECENT_FILE), text);
   },
 
-  async listNotebooks() {
-    const entries = await readDir(await notebooksRoot());
+  async listStalls() {
+    const entries = await readDir(await stallsRoot());
     return entries
       .filter((e) => e.isDirectory && !e.name.startsWith("."))
       .map((e) => e.name)
       .sort((a, b) => a.localeCompare(b));
   },
 
-  async listNotes(notebook) {
-    const folder = await join(await notebooksRoot(), notebook);
+  async listNotes(stall) {
+    const folder = await join(await stallsRoot(), stall);
     const entries = await readDir(folder);
     const names = entries
-      .filter((e) => e.isFile && e.name.endsWith(`.${MNOTE_EXTENSION}`) && !e.name.startsWith("."))
+      .filter((e) => e.isFile && e.name.endsWith(`.${NOTE_EXTENSION}`) && !e.name.startsWith("."))
       .map((e) => e.name);
     return Promise.all(names.map((name) => join(folder, name)));
   },
 
-  async createNotebook(name) {
-    const checked = validateNotebookName(name);
+  async createStall(name) {
+    const checked = validateStallName(name);
     if (!checked.ok) throw new Error(checked.reason);
-    const folder = await join(await notebooksRoot(), checked.name);
-    if (await exists(folder)) throw new Error(`There's already a notebook called “${checked.name}”.`);
+    const folder = await join(await stallsRoot(), checked.name);
+    if (await exists(folder)) throw new Error(`There's already a stall called “${checked.name}”.`);
     await mkdir(folder);
   },
 
-  // The dialogs start in your notebooks, not wherever the last app left off.
+  // The dialogs start in your stalls, not wherever the last app left off.
   async pickOpen() {
     const chosen = await open({
       multiple: false,
       directory: false,
       filters: FILTERS,
-      defaultPath: await notebooksRoot(),
+      defaultPath: await stallsRoot(),
     });
     return typeof chosen === "string" ? chosen : null;
   },
 
   async pickSave(suggestedName) {
-    const folder = await join(await notebooksRoot(), DEFAULT_NOTEBOOK);
+    const folder = await join(await stallsRoot(), DEFAULT_STALL);
     await mkdir(folder, { recursive: true });
     return save({
-      defaultPath: await join(folder, `${suggestedName}.${MNOTE_EXTENSION}`),
+      defaultPath: await join(folder, `${suggestedName}.${NOTE_EXTENSION}`),
       filters: FILTERS,
     });
   },
 
   async pickSavePdf(suggestedName) {
-    const folder = await join(await notebooksRoot(), DEFAULT_NOTEBOOK);
+    const folder = await join(await stallsRoot(), DEFAULT_STALL);
     await mkdir(folder, { recursive: true });
     return save({
       defaultPath: await join(folder, `${suggestedName}.pdf`),
@@ -106,7 +106,7 @@ export const tauriFiles: FileBackend = {
 
   async askUnsaved(name): Promise<UnsavedChoice> {
     const answer = await message(`Do you want to save the changes you made to “${name}”?`, {
-      title: "noted",
+      title: "horse",
       kind: "warning",
       buttons: { yes: "Save", no: "Don’t Save", cancel: "Cancel" },
     });
@@ -116,6 +116,6 @@ export const tauriFiles: FileBackend = {
   },
 
   async showError(text) {
-    await message(text, { title: "noted", kind: "error" });
+    await message(text, { title: "horse", kind: "error" });
   },
 };

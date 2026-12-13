@@ -6,9 +6,9 @@
 // case can be tested without a window (documentSession.test.ts), and the React
 // side (useDocument.ts) is a thin layer on top.
 import type { JSONContent } from "@tiptap/core";
-import { DEFAULT_NOTEBOOK, baseName, type FileBackend } from "./files";
+import { DEFAULT_STALL, baseName, type FileBackend } from "./files";
 import type { RecentStore } from "./recent";
-import { MnoteError, newMeta, readMnote, writeMnote, type MnoteMeta } from "./mnote";
+import { HorseNoteError, newMeta, readHorseNote, writeHorseNote, type HorseNoteMeta } from "./horseNote";
 
 /** The two things the session needs from the editor. */
 export interface EditorLike {
@@ -23,13 +23,13 @@ export interface EditorLike {
 export interface SessionState {
   /** Where the note lives on disk, or null before anything has been written. */
   path: string | null;
-  /** The file name without ".mnote", or "Untitled". */
+  /** The file name without ".horse", or "Untitled". */
   name: string;
   /** Are there changes that aren't in the file yet? */
   dirty: boolean;
   /**
    * True while the note is only an Untitled draft that autosave made in the
-   * default notebook (D-019). You haven't saved it yourself: ⌘S still asks
+   * default stall (D-019). You haven't saved it yourself: ⌘S still asks
    * where to put it, and then the draft file is removed.
    */
   draft: boolean;
@@ -42,7 +42,7 @@ const UNTITLED = "Untitled";
 const EMPTY_DOC: JSONContent = { type: "doc", content: [{ type: "paragraph" }] };
 
 function describe(error: unknown): string {
-  if (error instanceof MnoteError) return error.message;
+  if (error instanceof HorseNoteError) return error.message;
   return error instanceof Error ? error.message : String(error);
 }
 
@@ -53,7 +53,7 @@ function isBlank(doc: JSONContent): boolean {
 
 export class DocumentSession {
   private state: SessionState = { path: null, name: UNTITLED, dirty: false, draft: false };
-  private meta: MnoteMeta;
+  private meta: HorseNoteMeta;
   private extras: Record<string, Uint8Array> = {};
   private changes = 0; // counts edits, so a save knows if more came in while it was writing
   private timer: ReturnType<typeof setTimeout> | null = null;
@@ -126,7 +126,7 @@ export class DocumentSession {
     if (!path) return false;
     let note;
     try {
-      note = readMnote(await this.files.read(path));
+      note = readHorseNote(await this.files.read(path));
     } catch (error) {
       // Nothing has changed yet: the note you had is still open.
       await this.files.showError(`Couldn’t open “${baseName(path)}”.\n${describe(error)}`);
@@ -159,7 +159,7 @@ export class DocumentSession {
     }
   }
 
-  private reset(meta: MnoteMeta, extras: Record<string, Uint8Array>): void {
+  private reset(meta: HorseNoteMeta, extras: Record<string, Uint8Array>): void {
     this.cancelTimer();
     this.meta = meta;
     this.extras = extras;
@@ -213,14 +213,14 @@ export class DocumentSession {
   private async autosave(): Promise<boolean> {
     let { path, draft } = this.state;
     if (!path) {
-      // First edit of an untitled note: it gets a draft in the default notebook.
+      // First edit of an untitled note: it gets a draft in the default stall.
       try {
         path = await this.files.newDraftPath();
       } catch (error) {
         return this.autosaveFailed(`Couldn’t start saving this note.\n${describe(error)}`);
       }
       draft = true;
-      this.meta = { ...this.meta, notebook: DEFAULT_NOTEBOOK };
+      this.meta = { ...this.meta, stall: DEFAULT_STALL };
     }
     return this.writeTo(path, { draft, quiet: true });
   }
@@ -244,9 +244,9 @@ export class DocumentSession {
   private async writeTo(path: string, options: { draft: boolean; quiet?: boolean }): Promise<boolean> {
     const atStart = this.changes;
     const name = baseName(path);
-    const meta: MnoteMeta = { ...this.meta, title: name, modified: this.now().toISOString() };
+    const meta: HorseNoteMeta = { ...this.meta, title: name, modified: this.now().toISOString() };
     try {
-      const bytes = writeMnote({ content: this.editor.getJSON(), meta, extras: this.extras }, this.app);
+      const bytes = writeHorseNote({ content: this.editor.getJSON(), meta, extras: this.extras }, this.app);
       await this.files.write(path, bytes);
     } catch (error) {
       const message = `Couldn’t save “${name}”.\n${describe(error)}`;

@@ -29,7 +29,7 @@ test("Notes Document starts a blank note and closes the Start Center", async ({ 
   await page.goto("/?start");
   await page.getByRole("button", { name: "Notes Document" }).click();
   await expect(page.getByRole("dialog", { name: "Start Center" })).toHaveCount(0);
-  await expect(page).toHaveTitle("Untitled — noted");
+  await expect(page).toHaveTitle("Untitled — horse");
 });
 
 test("the search box filters, and says so when nothing matches", async ({ page }) => {
@@ -38,15 +38,15 @@ test("the search box filters, and says so when nothing matches", async ({ page }
   await expect(page.getByText("No notes match your search.")).toBeVisible();
 });
 
-test("a notebook name is checked before anything is made", async ({ page }) => {
+test("a stall name is checked before anything is made", async ({ page }) => {
   await page.goto("/?start");
-  await page.getByRole("button", { name: "Notebook" }).click();
-  await page.getByLabel("Notebook name").fill("a/b");
+  await page.getByRole("button", { name: "Stall" }).click();
+  await page.getByLabel("Stall name").fill("a/b");
   await page.keyboard.press("Enter");
   await expect(page.getByText("can't contain")).toBeVisible();
   // Esc closes just the name box, not the whole Start Center.
   await page.keyboard.press("Escape");
-  await expect(page.getByLabel("Notebook name")).toHaveCount(0);
+  await expect(page.getByLabel("Stall name")).toHaveCount(0);
   await expect(page.getByRole("dialog", { name: "Start Center" })).toBeVisible();
 });
 
@@ -57,7 +57,7 @@ test("keys typed while it's open don't reach the note underneath", async ({ page
   await page.keyboard.press("Enter");
   await page.keyboard.press("Escape");
   await expect(page.locator(".note")).toHaveText("");
-  await expect(page).toHaveTitle("Untitled — noted"); // no unsaved dot
+  await expect(page).toHaveTitle("Untitled — horse"); // no unsaved dot
 });
 
 test("closing it puts the cursor in the page, so you can type straight away", async ({ page }) => {

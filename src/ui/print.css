@@ -11,7 +11,7 @@
   body,
   #root {
     height: auto;
-    background: var(--noted-page);
+    background: var(--horse-page);
   }
 
   .app {
@@ -33,7 +33,7 @@
     display: block;
     overflow: visible;
     padding: 0;
-    background: var(--noted-page);
+    background: var(--horse-page);
   }
 
   .page {

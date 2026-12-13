@@ -1,15 +1,15 @@
 import { describe, expect, it } from "vitest";
-import { MAX_NOTEBOOK_NAME, validateNotebookName } from "./notebooks";
+import { MAX_STALL_NAME, validateStallName } from "./stalls";
 
 const reason = (raw: string) => {
-  const r = validateNotebookName(raw);
+  const r = validateStallName(raw);
   return r.ok ? null : r.reason;
 };
 
-describe("validateNotebookName", () => {
+describe("validateStallName", () => {
   it("accepts an ordinary name, with spaces and symbols, and trims it", () => {
-    expect(validateNotebookName("  Astronomy 2026  ")).toEqual({ ok: true, name: "Astronomy 2026" });
-    expect(validateNotebookName("Dynamic Planet (Sci-Oly)")).toEqual({ ok: true, name: "Dynamic Planet (Sci-Oly)" });
+    expect(validateStallName("  Astronomy 2026  ")).toEqual({ ok: true, name: "Astronomy 2026" });
+    expect(validateStallName("Dynamic Planet (Sci-Oly)")).toEqual({ ok: true, name: "Dynamic Planet (Sci-Oly)" });
   });
 
   it("refuses an empty name", () => {
@@ -17,7 +17,7 @@ describe("validateNotebookName", () => {
     expect(reason("   ")).toContain("needs a name");
   });
 
-  it("refuses names that would escape the notebooks folder or confuse Finder", () => {
+  it("refuses names that would escape the stalls folder or confuse Finder", () => {
     expect(reason("a/b")).toContain("can't contain");
     expect(reason("a\\b")).toContain("can't contain");
     expect(reason("a:b")).toContain("can't contain");
@@ -28,7 +28,7 @@ describe("validateNotebookName", () => {
   });
 
   it("refuses a very long name", () => {
-    expect(reason("x".repeat(MAX_NOTEBOOK_NAME + 1))).toContain("under");
-    expect(validateNotebookName("x".repeat(MAX_NOTEBOOK_NAME)).ok).toBe(true);
+    expect(reason("x".repeat(MAX_STALL_NAME + 1))).toContain("under");
+    expect(validateStallName("x".repeat(MAX_STALL_NAME)).ok).toBe(true);
   });
 });

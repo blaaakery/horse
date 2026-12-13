@@ -3,7 +3,7 @@
 import { browserStorage, type ThemeStorage } from "../theme/theme";
 import { DECKS, type DeckId } from "../ui/Sidebar";
 
-const STORAGE_KEY = "noted.sidebar";
+const STORAGE_KEY = "horse.sidebar";
 
 export interface SidebarPrefs {
   open: boolean;

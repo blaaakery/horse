@@ -1,4 +1,4 @@
-# noted
+# horse
 
 A macOS note-taking app where math is as fast to type as text.
 
@@ -22,9 +22,9 @@ Needs Node.js and Rust (`brew install node rustup && rustup default stable`).
 ```
 CLAUDE.md              Instructions for Claude Code (start here)
 docs/
-  PRODUCT.md           What noted is, who it's for, feature priorities
+  PRODUCT.md           What horse is, who it's for, feature priorities
   ROADMAP.md           Milestones in build order
-  ARCHITECTURE.md      Stack, document model, .mnote file format
+  ARCHITECTURE.md      Stack, document model, .horse file format
   MATH_INPUT.md        Math Mode and autocomplete behavior (the spec)
   DESIGN.md            Visual design: LibreOffice Writer style, screens, sizes
   DECISIONS.md         Decisions made and still open

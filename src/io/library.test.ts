@@ -1,7 +1,7 @@
 import type { JSONContent } from "@tiptap/core";
 import { describe, expect, it } from "vitest";
 import { filterCards, loadCards, previewOf, sortCards, type NoteCard } from "./library";
-import { newMeta, writeMnote } from "./mnote";
+import { newMeta, writeHorseNote } from "./horseNote";
 
 const p = (...content: JSONContent[]): JSONContent => ({ type: "paragraph", content });
 const t = (text: string): JSONContent => ({ type: "text", text });
@@ -57,9 +57,9 @@ describe("previewOf", () => {
 });
 
 const card = (name: string, modified: string, searchText = ""): NoteCard => ({
-  path: `/n/${name}.mnote`,
+  path: `/n/${name}.horse`,
   name,
-  notebook: "n",
+  stall: "n",
   modified,
   lines: [],
   math: "",
@@ -104,30 +104,30 @@ describe("filterCards", () => {
 
 describe("loadCards", () => {
   const bytes = (text: string, modified: string) =>
-    writeMnote(
+    writeHorseNote(
       { content: doc(p(t(text))), meta: { ...newMeta("x", "Notes", new Date(modified)), modified }, extras: {} },
-      "noted 0.1.0",
+      "horse 0.1.0",
     );
 
   it("reads each note into a card with its folder and name", async () => {
-    const disk = new Map([["/home/noted/Astronomy/Orbits.mnote", bytes("Kepler", "2026-12-11T10:00:00.000Z")]]);
+    const disk = new Map([["/home/horse/Astronomy/Orbits.horse", bytes("Kepler", "2026-12-11T10:00:00.000Z")]]);
     const { cards, failed } = await loadCards(
       { read: (path) => Promise.resolve(disk.get(path)!) },
-      ["/home/noted/Astronomy/Orbits.mnote"],
+      ["/home/horse/Astronomy/Orbits.horse"],
     );
     expect(failed).toEqual([]);
     expect(cards).toEqual([
-      expect.objectContaining({ name: "Orbits", notebook: "Astronomy", lines: [["Kepler"]], modified: "2026-12-11T10:00:00.000Z" }),
+      expect.objectContaining({ name: "Orbits", stall: "Astronomy", lines: [["Kepler"]], modified: "2026-12-11T10:00:00.000Z" }),
     ]);
   });
 
   it("skips a note it can't read and reports it, without losing the others", async () => {
-    const disk = new Map([["/a/Good.mnote", bytes("ok", "2026-01-01T00:00:00.000Z")], ["/a/Bad.mnote", new Uint8Array([1, 2])]]);
+    const disk = new Map([["/a/Good.horse", bytes("ok", "2026-01-01T00:00:00.000Z")], ["/a/Bad.horse", new Uint8Array([1, 2])]]);
     const { cards, failed } = await loadCards(
       { read: (path) => (disk.has(path) ? Promise.resolve(disk.get(path)!) : Promise.reject(new Error("gone"))) },
-      ["/a/Good.mnote", "/a/Bad.mnote", "/a/Missing.mnote"],
+      ["/a/Good.horse", "/a/Bad.horse", "/a/Missing.horse"],
     );
     expect(cards.map((c) => c.name)).toEqual(["Good"]);
-    expect(failed.sort()).toEqual(["/a/Bad.mnote", "/a/Missing.mnote"]);
+    expect(failed.sort()).toEqual(["/a/Bad.horse", "/a/Missing.horse"]);
   });
 });

@@ -2,7 +2,7 @@
 // and Playwright). There's no disk, so: Open picks a file with an upload
 // dialog, Save downloads it. It exists so the rest of the app, and its
 // browser tests, can run the same code as the real app.
-import { MNOTE_EXTENSION, type FileBackend, type UnsavedChoice } from "./files";
+import { NOTE_EXTENSION, type FileBackend, type UnsavedChoice } from "./files";
 
 // Files the user picked, kept so read() can hand them back by "path" (their name).
 const picked = new Map<string, File>();
@@ -11,7 +11,7 @@ function pickFile(): Promise<File | null> {
   return new Promise((resolve) => {
     const input = document.createElement("input");
     input.type = "file";
-    input.accept = `.${MNOTE_EXTENSION}`;
+    input.accept = `.${NOTE_EXTENSION}`;
     input.addEventListener("change", () => resolve(input.files?.[0] ?? null));
     input.addEventListener("cancel", () => resolve(null));
     input.click();
@@ -27,9 +27,9 @@ export const browserFiles: FileBackend = {
   exists: () => Promise.resolve(false),
   loadRecent: () => Promise.resolve(null),
   saveRecent: () => Promise.resolve(),
-  listNotebooks: () => Promise.resolve([]),
+  listStalls: () => Promise.resolve([]),
   listNotes: () => Promise.resolve([]),
-  createNotebook: () => Promise.reject(new Error("Notebooks are folders, so they need the app.")),
+  createStall: () => Promise.reject(new Error("Stalls are folders, so they need the app.")),
 
   // No dialog to show, and no way to write a file silently: the browser's own
   // print window has "Save as PDF", so that's the stand-in.
@@ -47,7 +47,7 @@ export const browserFiles: FileBackend = {
   },
 
   // No dialog to show: the browser's download takes the suggested name.
-  pickSave: (suggestedName) => Promise.resolve(`${suggestedName}.${MNOTE_EXTENSION}`),
+  pickSave: (suggestedName) => Promise.resolve(`${suggestedName}.${NOTE_EXTENSION}`),
 
   async read(path) {
     const file = picked.get(path);

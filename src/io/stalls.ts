@@ -1,17 +1,17 @@
-// Notebooks are plain folders under ~/Documents/noted/ (ARCHITECTURE.md, D-003):
-// no database. This is the rule for what a notebook may be called. Listing and
+// Stalls are plain folders under ~/Documents/horse/ (ARCHITECTURE.md, D-003):
+// no database. This is the rule for what a stall may be called. Listing and
 // creating them is in the file backend; the Start Center (step 5) is where you
 // first see them.
-export const MAX_NOTEBOOK_NAME = 80;
+export const MAX_STALL_NAME = 80;
 
-export type NotebookName = { ok: true; name: string } | { ok: false; reason: string };
+export type StallName = { ok: true; name: string } | { ok: false; reason: string };
 
 /** Is `raw` fine as a folder name? Returns the cleaned name, or a plain reason why not. */
-export function validateNotebookName(raw: string): NotebookName {
+export function validateStallName(raw: string): StallName {
   const name = raw.trim();
-  if (name === "") return { ok: false, reason: "A notebook needs a name." };
-  if (name.length > MAX_NOTEBOOK_NAME) {
-    return { ok: false, reason: `Keep the name under ${MAX_NOTEBOOK_NAME} characters.` };
+  if (name === "") return { ok: false, reason: "A stall needs a name." };
+  if (name.length > MAX_STALL_NAME) {
+    return { ok: false, reason: `Keep the name under ${MAX_STALL_NAME} characters.` };
   }
   // Slashes would make a folder inside a folder; a colon shows as a slash in Finder.
   if (/[/\\:]/.test(name)) return { ok: false, reason: "A name can't contain / \\ or :." };

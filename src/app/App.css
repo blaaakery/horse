@@ -6,10 +6,10 @@ body,
 }
 
 body {
-  background: var(--noted-appbg);
-  color: var(--noted-text);
-  font-family: var(--noted-ui);
-  font-size: var(--noted-ui-text);
+  background: var(--horse-appbg);
+  color: var(--horse-text);
+  font-family: var(--horse-ui);
+  font-size: var(--horse-ui-text);
   /* Feel like a native app: no rubber-band page scroll, no selecting UI text. */
   overscroll-behavior: none;
   user-select: none;
@@ -37,5 +37,5 @@ body {
   display: flex;
   flex-direction: column;
   padding: 24px 16px;
-  background: var(--noted-appbg);
+  background: var(--horse-appbg);
 }

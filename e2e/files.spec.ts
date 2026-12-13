@@ -11,15 +11,15 @@ test.beforeEach(async ({ page }) => {
 });
 
 test("a new note is Untitled with no unsaved dot", async ({ page }) => {
-  await expect(page).toHaveTitle("Untitled — noted");
+  await expect(page).toHaveTitle("Untitled — horse");
 });
 
 test("typing marks the note as changed with a dot in the title", async ({ page }) => {
   await keys(page, "hello");
-  await expect(page).toHaveTitle("● Untitled — noted");
+  await expect(page).toHaveTitle("● Untitled — horse");
 });
 
-test("Save writes a .mnote file with the note in it, and clears the dot", async ({ page }) => {
+test("Save writes a .horse file with the note in it, and clears the dot", async ({ page }) => {
   await keys(page, "Kepler");
   await press(page, "Enter");
   await openMath(page);
@@ -27,8 +27,8 @@ test("Save writes a .mnote file with the note in it, and clears the dot", async 
   const download = page.waitForEvent("download");
   await press(page, "Meta+s");
   const file = await download;
-  expect(file.suggestedFilename()).toBe("Untitled.mnote");
-  await expect(page).toHaveTitle("Untitled — noted");
+  expect(file.suggestedFilename()).toBe("Untitled.horse");
+  await expect(page).toHaveTitle("Untitled — horse");
 
   const files = unzipSync(new Uint8Array(readFileSync(await file.path())));
   expect(Object.keys(files).sort()).toEqual(["content.json", "manifest.json", "meta.json"]);
@@ -59,7 +59,7 @@ test("Open brings a saved note back, formulas included, with no dot and nothing 
   await page.waitForTimeout(600);
 
   expect(await doc(page)).toEqual(["Orbits", "[display]{E=-\\frac{GMm}{2a}}", ""]); // the editor keeps an empty line below a formula
-  await expect(page).toHaveTitle(/^[^●].* — noted$/); // takes the file's name (a random one here), and no dot
+  await expect(page).toHaveTitle(/^[^●].* — horse$/); // takes the file's name (a random one here), and no dot
   await page.locator(".note").click();
   await press(page, "Meta+z"); // Undo must not empty the note you just opened
   expect((await doc(page))[0]).toBe("Orbits");
@@ -74,7 +74,7 @@ test("a file that isn't a note shows a plain message and keeps what you had", as
   await press(page, "Meta+o");
   await download; // the "save first" step
   const alert = page.waitForEvent("dialog");
-  await (await chooser).setFiles({ name: "junk.mnote", mimeType: "application/zip", buffer: Buffer.from("not a zip") });
+  await (await chooser).setFiles({ name: "junk.horse", mimeType: "application/zip", buffer: Buffer.from("not a zip") });
   const message = (await alert).message();
   expect(message).toContain("Couldn’t open “junk”");
   await (await alert).accept();

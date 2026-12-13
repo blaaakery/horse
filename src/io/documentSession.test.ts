@@ -3,7 +3,7 @@ import { strToU8, zipSync } from "fflate";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { DocumentSession, type EditorLike } from "./documentSession";
 import type { FileBackend, UnsavedChoice } from "./files";
-import { MNOTE_VERSION, readMnote, writeMnote, newMeta } from "./mnote";
+import { NOTE_VERSION, readHorseNote, writeHorseNote, newMeta } from "./horseNote";
 
 const doc = (text: string): JSONContent => ({
   type: "doc",
@@ -33,7 +33,7 @@ function setup(options: { unsaved?: UnsavedChoice; autosave?: boolean } = {}) {
     canAutosave: options.autosave ?? false,
     newDraftPath: () => {
       let n = 1;
-      const pathFor = (k: number) => `/Notes/${k === 1 ? "Untitled" : `Untitled ${k}`}.mnote`;
+      const pathFor = (k: number) => `/Notes/${k === 1 ? "Untitled" : `Untitled ${k}`}.horse`;
       while (disk.has(pathFor(n))) n++;
       return Promise.resolve(pathFor(n));
     },
@@ -41,9 +41,9 @@ function setup(options: { unsaved?: UnsavedChoice; autosave?: boolean } = {}) {
     exists: (p) => Promise.resolve(disk.has(p)),
     loadRecent: () => Promise.resolve(null),
     saveRecent: () => Promise.resolve(),
-    listNotebooks: () => Promise.resolve([]),
+    listStalls: () => Promise.resolve([]),
     listNotes: () => Promise.resolve([]),
-    createNotebook: () => Promise.resolve(),
+    createStall: () => Promise.resolve(),
     pickSavePdf: (suggested) => (log.dialogs.push(`pdf:${suggested}`), Promise.resolve(nextPdf)),
     exportPdf: (p) => (pdfFails ? Promise.reject(new Error("no room")) : (log.pdfs.push(p), Promise.resolve())),
     pickOpen: () => (log.dialogs.push("open"), Promise.resolve(nextOpen)),
@@ -61,7 +61,7 @@ function setup(options: { unsaved?: UnsavedChoice; autosave?: boolean } = {}) {
   };
   const clock = new Date("2026-12-11T12:00:00Z");
   const recent = { added: [] as string[], removed: [] as string[] };
-  const session = new DocumentSession(editorLike, files, "noted 0.1.0", () => clock, 2000, {
+  const session = new DocumentSession(editorLike, files, "horse 0.1.0", () => clock, 2000, {
     add: (p) => void recent.added.push(p),
     remove: (p) => void recent.removed.push(p),
   });
@@ -111,11 +111,11 @@ describe("Save and Save As", () => {
   it("an untitled note shows the Save dialog, writes the file, and takes its name", async () => {
     const t = setup();
     t.type("Kepler");
-    t.chooseSave("/notes/Orbits.mnote");
+    t.chooseSave("/notes/Orbits.horse");
     expect(await t.session.save()).toBe(true);
     expect(t.log.dialogs).toEqual(["save:Untitled"]);
-    expect(t.session.getSnapshot()).toEqual({ path: "/notes/Orbits.mnote", name: "Orbits", dirty: false, draft: false });
-    const saved = readMnote(t.disk.get("/notes/Orbits.mnote")!);
+    expect(t.session.getSnapshot()).toEqual({ path: "/notes/Orbits.horse", name: "Orbits", dirty: false, draft: false });
+    const saved = readHorseNote(t.disk.get("/notes/Orbits.horse")!);
     expect(saved.content).toEqual(doc("Kepler"));
     expect(saved.meta.title).toBe("Orbits");
     expect(saved.meta.modified).toBe("2026-12-11T12:00:00.000Z");
@@ -124,12 +124,12 @@ describe("Save and Save As", () => {
   it("a second Save goes to the same file with no dialog", async () => {
     const t = setup();
     t.type("one");
-    t.chooseSave("/notes/a.mnote");
+    t.chooseSave("/notes/a.horse");
     await t.session.save();
     t.type("two");
     await t.session.save();
     expect(t.log.dialogs).toEqual(["save:Untitled"]);
-    expect(readMnote(t.disk.get("/notes/a.mnote")!).content).toEqual(doc("two"));
+    expect(readHorseNote(t.disk.get("/notes/a.horse")!).content).toEqual(doc("two"));
   });
 
   it("cancelling the Save dialog saves nothing and leaves the changes", async () => {
@@ -144,19 +144,19 @@ describe("Save and Save As", () => {
   it("Save As always asks, suggests the current name, and then moves to the new file", async () => {
     const t = setup();
     t.type("x");
-    t.chooseSave("/notes/a.mnote");
+    t.chooseSave("/notes/a.horse");
     await t.session.save();
-    t.chooseSave("/notes/b.mnote");
+    t.chooseSave("/notes/b.horse");
     await t.session.saveAs();
     expect(t.log.dialogs).toEqual(["save:Untitled", "save:a"]);
-    expect(t.session.getSnapshot().path).toBe("/notes/b.mnote");
-    expect([...t.disk.keys()].sort()).toEqual(["/notes/a.mnote", "/notes/b.mnote"]);
+    expect(t.session.getSnapshot().path).toBe("/notes/b.horse");
+    expect([...t.disk.keys()].sort()).toEqual(["/notes/a.horse", "/notes/b.horse"]);
   });
 
   it("a failed write is reported, and the note stays changed", async () => {
     const t = setup();
     t.type("x");
-    t.chooseSave("/notes/a.mnote");
+    t.chooseSave("/notes/a.horse");
     t.failWrites();
     expect(await t.session.save()).toBe(false);
     expect(t.log.errors[0]).toContain("Couldn’t save “a”");
@@ -167,7 +167,7 @@ describe("Save and Save As", () => {
   it("typing while the file is being written keeps the note marked changed", async () => {
     const t = setup();
     t.type("x");
-    t.chooseSave("/notes/a.mnote");
+    t.chooseSave("/notes/a.horse");
     t.holdWrites();
     const saving = t.session.save();
     await new Promise((r) => setTimeout(r)); // the write has started and is waiting
@@ -179,24 +179,24 @@ describe("Save and Save As", () => {
 });
 
 describe("Open", () => {
-  const stored = (text: string) => writeMnote({ content: doc(text), meta: newMeta("Old"), extras: { "assets/a.png": new Uint8Array([1]) } }, "noted 0.1.0");
+  const stored = (text: string) => writeHorseNote({ content: doc(text), meta: newMeta("Old"), extras: { "assets/a.png": new Uint8Array([1]) } }, "horse 0.1.0");
 
   it("loads the file's content, takes its name, and starts with no changes", async () => {
     const t = setup();
-    t.disk.set("/notes/old.mnote", stored("from disk"));
-    t.chooseOpen("/notes/old.mnote");
+    t.disk.set("/notes/old.horse", stored("from disk"));
+    t.chooseOpen("/notes/old.horse");
     expect(await t.session.open()).toBe(true);
     expect(t.editor.content).toEqual(doc("from disk"));
-    expect(t.session.getSnapshot()).toEqual({ path: "/notes/old.mnote", name: "old", dirty: false, draft: false });
+    expect(t.session.getSnapshot()).toEqual({ path: "/notes/old.horse", name: "old", dirty: false, draft: false });
   });
 
   it("keeps files it doesn't look at when the note is saved again", async () => {
     const t = setup();
-    t.disk.set("/notes/old.mnote", stored("a"));
-    t.chooseOpen("/notes/old.mnote");
+    t.disk.set("/notes/old.horse", stored("a"));
+    t.chooseOpen("/notes/old.horse");
     await t.session.open();
     await t.session.save();
-    expect(readMnote(t.disk.get("/notes/old.mnote")!).extras["assets/a.png"]).toEqual(new Uint8Array([1]));
+    expect(readHorseNote(t.disk.get("/notes/old.horse")!).extras["assets/a.png"]).toEqual(new Uint8Array([1]));
   });
 
   it("cancelling the dialog changes nothing", async () => {
@@ -209,27 +209,27 @@ describe("Open", () => {
 
   it("a file that isn't a note shows a plain error and keeps the open note", async () => {
     const t = setup();
-    t.disk.set("/notes/junk.mnote", new Uint8Array([1, 2, 3]));
-    t.chooseOpen("/notes/junk.mnote");
+    t.disk.set("/notes/junk.horse", new Uint8Array([1, 2, 3]));
+    t.chooseOpen("/notes/junk.horse");
     expect(await t.session.open()).toBe(false);
     expect(t.log.errors[0]).toContain("Couldn’t open “junk”");
     expect(t.editor.loads).toBe(0);
     expect(t.session.getSnapshot().path).toBeNull();
   });
 
-  it("a note from a newer noted says so, and nothing is replaced", async () => {
+  it("a note from a newer horse says so, and nothing is replaced", async () => {
     const t = setup();
     t.disk.set(
-      "/notes/future.mnote",
+      "/notes/future.horse",
       zipSync({
-        "manifest.json": strToU8(`{"format":"mnote","version":${MNOTE_VERSION + 1}}`),
+        "manifest.json": strToU8(`{"format":"horse","version":${NOTE_VERSION + 1}}`),
         "content.json": strToU8('{"type":"doc"}'),
         "meta.json": strToU8("{}"),
       }),
     );
-    t.chooseOpen("/notes/future.mnote");
+    t.chooseOpen("/notes/future.horse");
     expect(await t.session.open()).toBe(false);
-    expect(t.log.errors[0]).toContain("newer version of noted");
+    expect(t.log.errors[0]).toContain("newer version of horse");
     expect(t.editor.loads).toBe(0);
   });
 });
@@ -261,9 +261,9 @@ describe("unsaved changes", () => {
   it("Save writes the note first, then goes on", async () => {
     const t = setup({ unsaved: "save" });
     t.type("keep");
-    t.chooseSave("/notes/keep.mnote");
+    t.chooseSave("/notes/keep.horse");
     expect(await t.session.newNote()).toBe(true);
-    expect(readMnote(t.disk.get("/notes/keep.mnote")!).content).toEqual(doc("keep"));
+    expect(readHorseNote(t.disk.get("/notes/keep.horse")!).content).toEqual(doc("keep"));
   });
 
   it("Save, then cancelling the Save dialog, stays on the note", async () => {
@@ -296,17 +296,17 @@ describe("autosave", () => {
     expect(t.session.getSnapshot().dirty).toBe(true);
   });
 
-  it("an untitled note becomes a draft in the default notebook, 2 seconds after the last edit", async () => {
+  it("an untitled note becomes a draft in the default stall, 2 seconds after the last edit", async () => {
     const t = setup({ autosave: true });
     t.type("hello");
     await wait(1999);
     expect(t.disk.size).toBe(0); // not yet
     await wait(1);
-    expect([...t.disk.keys()]).toEqual(["/Notes/Untitled.mnote"]);
-    expect(t.session.getSnapshot()).toEqual({ path: "/Notes/Untitled.mnote", name: "Untitled", dirty: false, draft: true });
-    const saved = readMnote(t.disk.get("/Notes/Untitled.mnote")!);
+    expect([...t.disk.keys()]).toEqual(["/Notes/Untitled.horse"]);
+    expect(t.session.getSnapshot()).toEqual({ path: "/Notes/Untitled.horse", name: "Untitled", dirty: false, draft: true });
+    const saved = readHorseNote(t.disk.get("/Notes/Untitled.horse")!);
     expect(saved.content).toEqual(doc("hello"));
-    expect(saved.meta.notebook).toBe("Notes");
+    expect(saved.meta.stall).toBe("Notes");
     expect(t.log.dialogs).toEqual([]); // no dialog, ever
   });
 
@@ -314,11 +314,11 @@ describe("autosave", () => {
     const t = setup({ autosave: true });
     t.type("hello");
     await wait(2000); // draft written
-    t.chooseSave("/notes/Real.mnote");
+    t.chooseSave("/notes/Real.horse");
     await t.session.save(); // you saved it yourself: this one counts
     t.type("hello again");
-    await wait(2000); // quiet save of Real.mnote
-    expect(t.recent.added).toEqual(["/notes/Real.mnote"]);
+    await wait(2000); // quiet save of Real.horse
+    expect(t.recent.added).toEqual(["/notes/Real.horse"]);
   });
 
   it("keeps waiting while you keep typing", async () => {
@@ -329,18 +329,18 @@ describe("autosave", () => {
     }
     expect(t.disk.size).toBe(0); // 5 seconds of typing, never a 2-second pause
     await wait(1000);
-    expect(readMnote(t.disk.get("/Notes/Untitled.mnote")!).content).toEqual(doc("xxxxx"));
+    expect(readHorseNote(t.disk.get("/Notes/Untitled.horse")!).content).toEqual(doc("xxxxx"));
   });
 
   it("a note with a file is saved to that same file, quietly", async () => {
     const t = setup({ autosave: true });
-    t.disk.set("/mine/old.mnote", writeMnote({ content: doc("before"), meta: newMeta("old"), extras: {} }, "noted"));
-    t.chooseOpen("/mine/old.mnote");
+    t.disk.set("/mine/old.horse", writeHorseNote({ content: doc("before"), meta: newMeta("old"), extras: {} }, "horse"));
+    t.chooseOpen("/mine/old.horse");
     await t.session.open();
     t.type("after");
     await wait(2000);
-    expect(readMnote(t.disk.get("/mine/old.mnote")!).content).toEqual(doc("after"));
-    expect(t.session.getSnapshot()).toEqual({ path: "/mine/old.mnote", name: "old", dirty: false, draft: false });
+    expect(readHorseNote(t.disk.get("/mine/old.horse")!).content).toEqual(doc("after"));
+    expect(t.session.getSnapshot()).toEqual({ path: "/mine/old.horse", name: "old", dirty: false, draft: false });
     expect(t.log.dialogs).toEqual(["open"]);
   });
 
@@ -351,19 +351,19 @@ describe("autosave", () => {
     await t.session.newNote();
     t.type("two");
     await wait(2000);
-    expect([...t.disk.keys()].sort()).toEqual(["/Notes/Untitled 2.mnote", "/Notes/Untitled.mnote"]);
+    expect([...t.disk.keys()].sort()).toEqual(["/Notes/Untitled 2.horse", "/Notes/Untitled.horse"]);
   });
 
   it("Cmd+S on a draft still shows the Save dialog, then the draft file is removed", async () => {
     const t = setup({ autosave: true });
     t.type("notes");
     await wait(2000);
-    t.chooseSave("/mine/Orbits.mnote");
+    t.chooseSave("/mine/Orbits.horse");
     expect(await t.session.save()).toBe(true);
     expect(t.log.dialogs).toEqual(["save:Untitled"]);
-    expect([...t.disk.keys()]).toEqual(["/mine/Orbits.mnote"]);
-    expect(t.log.removed).toEqual(["/Notes/Untitled.mnote"]);
-    expect(t.session.getSnapshot()).toEqual({ path: "/mine/Orbits.mnote", name: "Orbits", dirty: false, draft: false });
+    expect([...t.disk.keys()]).toEqual(["/mine/Orbits.horse"]);
+    expect(t.log.removed).toEqual(["/Notes/Untitled.horse"]);
+    expect(t.session.getSnapshot()).toEqual({ path: "/mine/Orbits.horse", name: "Orbits", dirty: false, draft: false });
   });
 
   it("cancelling that Save dialog keeps the draft", async () => {
@@ -372,7 +372,7 @@ describe("autosave", () => {
     await wait(2000);
     t.chooseSave(null);
     expect(await t.session.save()).toBe(false);
-    expect(t.disk.has("/Notes/Untitled.mnote")).toBe(true);
+    expect(t.disk.has("/Notes/Untitled.horse")).toBe(true);
     expect(t.session.getSnapshot().draft).toBe(true);
   });
 
@@ -381,7 +381,7 @@ describe("autosave", () => {
     t.type("typed a moment ago"); // the 2-second timer hasn't fired
     expect(await t.session.newNote()).toBe(true);
     expect(t.log.asked).toBe(0);
-    expect(readMnote(t.disk.get("/Notes/Untitled.mnote")!).content).toEqual(doc("typed a moment ago"));
+    expect(readHorseNote(t.disk.get("/Notes/Untitled.horse")!).content).toEqual(doc("typed a moment ago"));
   });
 
   it("an empty draft is removed when you leave it", async () => {
@@ -391,7 +391,7 @@ describe("autosave", () => {
     t.clear(); // typed it all away again
     await wait(2000);
     await t.session.newNote();
-    expect(t.log.removed).toEqual(["/Notes/Untitled.mnote"]);
+    expect(t.log.removed).toEqual(["/Notes/Untitled.horse"]);
     expect(t.disk.size).toBe(0);
   });
 
@@ -401,7 +401,7 @@ describe("autosave", () => {
     await wait(2000);
     await t.session.newNote();
     expect(t.log.removed).toEqual([]);
-    expect(t.disk.has("/Notes/Untitled.mnote")).toBe(true);
+    expect(t.disk.has("/Notes/Untitled.horse")).toBe(true);
   });
 
   it("if the background save fails, it says so once, and leaving asks the old question", async () => {
@@ -419,45 +419,45 @@ describe("autosave", () => {
 });
 
 describe("recent documents", () => {
-  const noteBytes = (text: string) => writeMnote({ content: doc(text), meta: newMeta("n", "", new Date()), extras: {} }, "noted 0.1.0");
+  const noteBytes = (text: string) => writeHorseNote({ content: doc(text), meta: newMeta("n", "", new Date()), extras: {} }, "horse 0.1.0");
 
   it("a note you open is added", async () => {
     const t = setup();
-    t.disk.set("/notes/a.mnote", noteBytes("a"));
-    t.chooseOpen("/notes/a.mnote");
+    t.disk.set("/notes/a.horse", noteBytes("a"));
+    t.chooseOpen("/notes/a.horse");
     await t.session.open();
-    expect(t.recent.added).toEqual(["/notes/a.mnote"]);
+    expect(t.recent.added).toEqual(["/notes/a.horse"]);
   });
 
   it("a note you save is added, under the name you chose", async () => {
     const t = setup();
     t.type("x");
-    t.chooseSave("/notes/Orbits.mnote");
+    t.chooseSave("/notes/Orbits.horse");
     await t.session.save();
-    expect(t.recent.added).toEqual(["/notes/Orbits.mnote"]);
+    expect(t.recent.added).toEqual(["/notes/Orbits.horse"]);
   });
 
   it("opening by path (from the Recent menu) skips the dialog", async () => {
     const t = setup();
-    t.disk.set("/notes/b.mnote", noteBytes("b"));
-    expect(await t.session.open("/notes/b.mnote")).toBe(true);
+    t.disk.set("/notes/b.horse", noteBytes("b"));
+    expect(await t.session.open("/notes/b.horse")).toBe(true);
     expect(t.log.dialogs).toEqual([]);
     expect(t.editor.content).toEqual(doc("b"));
-    expect(t.recent.added).toEqual(["/notes/b.mnote"]);
+    expect(t.recent.added).toEqual(["/notes/b.horse"]);
   });
 
   it("a recent note that's gone shows an error, and is taken off the list", async () => {
     const t = setup();
-    expect(await t.session.open("/notes/missing.mnote")).toBe(false);
+    expect(await t.session.open("/notes/missing.horse")).toBe(false);
     expect(t.log.errors[0]).toContain("missing");
-    expect(t.recent.removed).toEqual(["/notes/missing.mnote"]);
+    expect(t.recent.removed).toEqual(["/notes/missing.horse"]);
     expect(t.editor.loads).toBe(0); // the open note is untouched
   });
 
   it("a file that fails to open from the Open dialog isn't removed from anything", async () => {
     const t = setup();
-    t.disk.set("/notes/junk.mnote", new Uint8Array([1, 2, 3]));
-    t.chooseOpen("/notes/junk.mnote");
+    t.disk.set("/notes/junk.horse", new Uint8Array([1, 2, 3]));
+    t.chooseOpen("/notes/junk.horse");
     await t.session.open();
     expect(t.recent.removed).toEqual([]);
     expect(t.recent.added).toEqual([]);
@@ -468,7 +468,7 @@ describe("Export as PDF", () => {
   it("asks where, suggesting the note's name, and exports to that path", async () => {
     const t = setup();
     t.type("Kepler");
-    t.chooseSave("/notes/Orbits.mnote");
+    t.chooseSave("/notes/Orbits.horse");
     await t.session.save();
     t.choosePdf("/out/Orbits.pdf");
     expect(await t.session.exportPdf()).toBe(true);
@@ -487,7 +487,7 @@ describe("Export as PDF", () => {
   it("doesn't change the note: no unsaved mark, same file, same name", async () => {
     const t = setup();
     t.type("x");
-    t.chooseSave("/notes/a.mnote");
+    t.chooseSave("/notes/a.horse");
     await t.session.save();
     const before = t.session.getSnapshot();
     t.choosePdf("/out/a.pdf");

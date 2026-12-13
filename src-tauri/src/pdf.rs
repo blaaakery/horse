@@ -1,6 +1,6 @@
 // Export as PDF (docs/DECISIONS.md, D-018): the web view prints itself straight
 // to a file, with no print dialog. This is the one piece of macOS-specific code
-// in noted. Why print instead of "render to an image": printing paginates, so a
+// in horse. Why print instead of "render to an image": printing paginates, so a
 // long note becomes several proper Letter pages, and it follows the page rules
 // in src/ui/print.css.
 use std::path::{Path, PathBuf};
@@ -38,7 +38,7 @@ fn partial_path() -> PathBuf {
         .duration_since(std::time::UNIX_EPOCH)
         .map(|d| d.as_nanos())
         .unwrap_or(0);
-    std::env::temp_dir().join(format!("noted-export-{}-{nanos}.pdf", std::process::id()))
+    std::env::temp_dir().join(format!("horse-export-{}-{nanos}.pdf", std::process::id()))
 }
 
 /// The print job runs on its own after we start it, so we wait for the file:

@@ -19,10 +19,10 @@ export interface Tokens {
 
 export const tokens = tokensJson as Tokens;
 
-/** `fieldBorder` -> `--noted-field-border` */
+/** `fieldBorder` -> `--horse-field-border` */
 export function cssVarName(token: string): string {
   const kebab = token.replace(/([a-z0-9])([A-Z])/g, "$1-$2").toLowerCase();
-  return `--noted-${kebab}`;
+  return `--horse-${kebab}`;
 }
 
 function declarations(entries: [string, string][]): string {
@@ -59,7 +59,7 @@ export function themeToCss(t: Tokens): string {
 
 /** Adds the token stylesheet to <head> once. Call before React renders. */
 export function installTokens(doc: Document = document): void {
-  const id = "noted-tokens";
+  const id = "horse-tokens";
   if (doc.getElementById(id)) return;
   const style = doc.createElement("style");
   style.id = id;

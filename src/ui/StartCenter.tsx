@@ -1,15 +1,15 @@
 // The Start Center (design/mockups/Library.dc.html): where you pick a note.
-// Left: Open File, the source you're looking at, and Create. Top: notebook,
+// Left: Open File, the source you're looking at, and Create. Top: stall,
 // sort and search. Right: a grid of page-shaped cards, one per note.
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { FileBackend } from "../io/files";
 import { filterCards, loadCards, sortCards, type NoteCard, type SortOrder } from "../io/library";
-import { validateNotebookName } from "../io/notebooks";
+import { validateStallName } from "../io/stalls";
 import { Formula } from "./Formula";
 import { Icon, type IconName } from "./icons";
 import "./StartCenter.css";
 
-/** What the grid shows: the recent list, every notebook, or one notebook. */
+/** What the grid shows: the recent list, every stall, or one stall. */
 const RECENT = "\u0000recent";
 const ALL = "\u0000all";
 
@@ -38,32 +38,32 @@ function SideButton(props: { icon: IconName; label: string; active?: boolean; on
 }
 
 export function StartCenter({ files, recentPaths, onOpen, onNew, onClose }: Props) {
-  const [notebooks, setNotebooks] = useState<string[]>([]);
+  const [stalls, setStalls] = useState<string[]>([]);
   const [source, setSource] = useState(RECENT);
   const [sort, setSort] = useState<SortOrder>("modified");
   const [query, setQuery] = useState("");
   // The notes last read, and which request they answer (so we know when they're stale).
   const [loaded, setLoaded] = useState<{ key: string; cards: NoteCard[]; failed: number } | null>(null);
   const [selected, setSelected] = useState<string | null>(null);
-  const [naming, setNaming] = useState<string | null>(null); // text in the "new notebook" box, or null when closed
+  const [naming, setNaming] = useState<string | null>(null); // text in the "new stall" box, or null when closed
   const [problem, setProblem] = useState<string | null>(null);
 
-  const refreshNotebooks = () =>
+  const refreshStalls = () =>
     files
-      .listNotebooks()
-      .then(setNotebooks)
-      .catch((err: unknown) => console.warn("Could not list notebooks", err));
-  useEffect(() => void refreshNotebooks(), []); // eslint-disable-line react-hooks/exhaustive-deps
+      .listStalls()
+      .then(setStalls)
+      .catch((err: unknown) => console.warn("Could not list stalls", err));
+  useEffect(() => void refreshStalls(), []); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Read the notes for whatever the grid is showing.
   const recentKey = recentPaths.join("\n");
-  const requestKey = `${source}\n${notebooks.join("\n")}\n${recentKey}`;
+  const requestKey = `${source}\n${stalls.join("\n")}\n${recentKey}`;
   useEffect(() => {
     let cancelled = false;
     (async () => {
       let paths: string[];
       if (source === RECENT) paths = recentPaths;
-      else if (source === ALL) paths = (await Promise.all(notebooks.map((n) => files.listNotes(n)))).flat();
+      else if (source === ALL) paths = (await Promise.all(stalls.map((n) => files.listNotes(n)))).flat();
       else paths = await files.listNotes(source);
       const result = await loadCards(files, paths);
       if (!cancelled) setLoaded({ key: requestKey, cards: result.cards, failed: result.failed.length });
@@ -75,7 +75,7 @@ export function StartCenter({ files, recentPaths, onOpen, onNew, onClose }: Prop
       cancelled = true;
     };
     // recentKey stands for recentPaths (a new array each render, same contents).
-  }, [files, source, notebooks, recentKey, requestKey]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [files, source, stalls, recentKey, requestKey]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const loading = loaded?.key !== requestKey;
   const cards = loaded?.cards;
@@ -105,17 +105,17 @@ export function StartCenter({ files, recentPaths, onOpen, onNew, onClose }: Prop
   const root = useRef<HTMLDivElement>(null);
   useEffect(() => root.current?.focus(), []);
 
-  const makeNotebook = async () => {
-    const checked = validateNotebookName(naming ?? "");
+  const makeStall = async () => {
+    const checked = validateStallName(naming ?? "");
     if (!checked.ok) return setProblem(checked.reason);
     try {
-      await files.createNotebook(checked.name);
+      await files.createStall(checked.name);
     } catch (err) {
       return setProblem(err instanceof Error ? err.message : String(err));
     }
     setNaming(null);
     setProblem(null);
-    await refreshNotebooks();
+    await refreshStalls();
     setSource(checked.name);
   };
 
@@ -125,7 +125,7 @@ export function StartCenter({ files, recentPaths, onOpen, onNew, onClose }: Prop
   return (
     <div className="start" role="dialog" aria-label="Start Center" ref={root} tabIndex={-1}>
       <aside className="start__side">
-        <div className="start__brand">noted</div>
+        <div className="start__brand">horse</div>
         <SideButton icon="folder" label="Open File" onClick={() => void open(null)} />
         <SideButton icon="recent" label="Recent Documents" active={source === RECENT} onClick={() => setSource(RECENT)} />
         <div className="start__rule" />
@@ -139,20 +139,20 @@ export function StartCenter({ files, recentPaths, onOpen, onNew, onClose }: Prop
             })
           }
         />
-        <SideButton icon="notebook" label="Notebook" onClick={() => setNaming(naming === null ? "" : null)} />
+        <SideButton icon="stall" label="Stall" onClick={() => setNaming(naming === null ? "" : null)} />
         {naming !== null && (
           <div className="start__naming">
             <input
               autoFocus
-              aria-label="Notebook name"
-              placeholder="Notebook name"
+              aria-label="Stall name"
+              placeholder="Stall name"
               value={naming}
               onChange={(e) => {
                 setNaming(e.target.value);
                 setProblem(null);
               }}
               onKeyDown={(e) => {
-                if (e.key === "Enter") void makeNotebook();
+                if (e.key === "Enter") void makeStall();
                 if (e.key === "Escape") {
                   e.stopPropagation(); // close the box, not the whole Start Center
                   setNaming(null);
@@ -168,11 +168,11 @@ export function StartCenter({ files, recentPaths, onOpen, onNew, onClose }: Prop
       <main className="start__main">
         <div className="start__bar">
           <label>
-            Notebook:{" "}
-            <select value={source} onChange={(e) => setSource(e.target.value)} aria-label="Notebook">
+            Stall:{" "}
+            <select value={source} onChange={(e) => setSource(e.target.value)} aria-label="Stall">
               <option value={RECENT}>Recent</option>
-              <option value={ALL}>All notebooks</option>
-              {notebooks.map((n) => (
+              <option value={ALL}>All stalls</option>
+              {stalls.map((n) => (
                 <option key={n} value={n}>
                   {n}
                 </option>

@@ -6,10 +6,10 @@
   min-height: 32px;
   box-sizing: border-box;
   padding: 3px 6px;
-  background: var(--noted-tool);
-  border-bottom: 1px solid var(--noted-border);
-  color: var(--noted-text);
-  font-size: var(--noted-toolbar-text);
+  background: var(--horse-tool);
+  border-bottom: 1px solid var(--horse-border);
+  color: var(--horse-text);
+  font-size: var(--horse-toolbar-text);
   flex-wrap: wrap;
 }
 
@@ -23,7 +23,7 @@
   line-height: 1;
 }
 .fmtbar__glyph--serif {
-  font-family: var(--noted-document);
+  font-family: var(--horse-document);
   font-size: 15px;
 }
 
@@ -49,6 +49,6 @@
 
 /* The Σ on the Math Mode button, in the document font like the mockup. */
 .fmtbar__sigma {
-  font-family: var(--noted-document);
+  font-family: var(--horse-document);
   font-size: 14px;
 }

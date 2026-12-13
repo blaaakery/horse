@@ -2,8 +2,8 @@ import { defineConfig } from "@playwright/test";
 
 // End-to-end tests drive the real editor in a browser (CLAUDE.md: Playwright).
 // They use Playwright's own Chromium (install once: npx playwright install chromium).
-// Set NOTED_BROWSER to the path of another Chromium-based browser to use that instead.
-const BROWSER = process.env.NOTED_BROWSER;
+// Set HORSE_BROWSER to the path of another Chromium-based browser to use that instead.
+const BROWSER = process.env.HORSE_BROWSER;
 
 export default defineConfig({
   testDir: "e2e",

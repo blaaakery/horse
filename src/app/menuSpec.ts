@@ -72,20 +72,20 @@ const stub = (label: string, milestone: number, shortcut?: string): MenuEntry =>
 
 export const MENU: TopMenu[] = [
   {
-    label: "noted",
+    label: "horse",
     items: [
-      { type: "native", item: "About", label: "About noted" },
+      { type: "native", item: "About", label: "About horse" },
       sep,
       stub("Settings…", 3, "CmdOrCtrl+Comma"),
       sep,
       { type: "native", item: "Services" },
       sep,
-      { type: "native", item: "Hide", label: "Hide noted" },
+      { type: "native", item: "Hide", label: "Hide horse" },
       { type: "native", item: "HideOthers" },
       { type: "native", item: "ShowAll" },
       sep,
       // Not the native Quit: ours asks about unsaved changes first.
-      command("app.quit", "Quit noted", "CmdOrCtrl+Q"),
+      command("app.quit", "Quit horse", "CmdOrCtrl+Q"),
     ],
   },
   {
@@ -235,7 +235,7 @@ export const MENU: TopMenu[] = [
   {
     label: "Help",
     role: "help",
-    items: [stub("noted Help", 3), stub("Math Input Guide", 2), stub("Keyboard Shortcuts", 4)],
+    items: [stub("horse Help", 3), stub("Math Input Guide", 2), stub("Keyboard Shortcuts", 4)],
   },
 ];
 

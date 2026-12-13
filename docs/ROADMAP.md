@@ -4,7 +4,7 @@ Build in this order. Each milestone ends with something that runs and can be sho
 
 ## Milestone 0: Skeleton (1–2 sessions) ✅ Done 2026-12-10
 - Scaffold Tauri 2 + React + TypeScript + Vite
-- One window, titled "noted", with a page-on-gray layout (no toolbars yet)
+- One window, titled "horse", with a page-on-gray layout (no toolbars yet)
 - Theme tokens from `design/tokens.json` turned into CSS variables, with a dark/light toggle
 - Vitest and lint set up
 
@@ -28,18 +28,18 @@ Build in this order. Each milestone ends with something that runs and can be sho
 **Done when:** you can type the Kepler and orbital-energy notes from the mockups without touching the mouse or typing any LaTeX.
 
 ## Milestone 3: Files ✅ Done 2026-12-12
-- `.mnote` save/open (see ARCHITECTURE.md), autosave, recent files
-- Start Center: notebooks, recent documents grid with thumbnails
+- `.horse` save/open (see ARCHITECTURE.md), autosave, recent files
+- Start Center: stalls, recent documents grid with thumbnails
 - Export to PDF
 
 **Done when:** notes survive quitting the app and can be opened from the Start Center.
 
 Steps (each one runs on its own; see D-018 and D-019 in DECISIONS.md):
-1. **File format** (`src/io/mnote.ts`): write and read the `.mnote` zip, with `version` and migrations. Unit tests, including math round trips.
+1. **File format** (`src/io/horseNote.ts`): write and read the `.horse` zip, with `version` and migrations. Unit tests, including math round trips.
 2. **Open and Save**: Tauri dialog and fs plugins; File ▸ New, Open, Save, Save As; the window title shows the name and an unsaved dot; a prompt before losing changes.
-3. **Autosave**: a pause of 2 seconds after typing saves the note. A note with no file yet goes to the default notebook (`~/Documents/noted/Notes/`) as "Untitled"; the first ⌘S shows the Save dialog and then removes the draft.
-4. **Notebooks and recent files**: notebooks are folders under `~/Documents/noted/`; the recent list lives in the app's data folder. (Done: File ▸ Recent Documents, `recent.json` in `~/Library/Application Support/app.noted.desktop/`, up to 20 entries; the Open and Save dialogs start in your notebooks; notebook list/create code and name rules exist and get their screen in step 5.)
-5. **Start Center** (Library mockup): recent notes grid. Text previews first, real page thumbnails after. (Done: it opens with the app and from File ▸ Start Center, ⌘⇧O. Cards show the title, a few text lines and the first formula. Notebook dropdown: Recent, All notebooks, or one; sort; search; create a notebook. Click selects, double-click or Return opens, Esc goes back to the note. Formulas on the cards are typeset like on the page. Still to do: real page thumbnails, Templates and Remote Files from the mockup.)
+3. **Autosave**: a pause of 2 seconds after typing saves the note. A note with no file yet goes to the default stall (`~/Documents/horse/Notes/`) as "Untitled"; the first ⌘S shows the Save dialog and then removes the draft.
+4. **Stalls and recent files**: stalls are folders under `~/Documents/horse/`; the recent list lives in the app's data folder. (Done: File ▸ Recent Documents, `recent.json` in `~/Library/Application Support/app.horse.desktop/`, up to 20 entries; the Open and Save dialogs start in your stalls; stall list/create code and name rules exist and get their screen in step 5.)
+5. **Start Center** (Library mockup): recent notes grid. Text previews first, real page thumbnails after. (Done: it opens with the app and from File ▸ Start Center, ⌘⇧O. Cards show the title, a few text lines and the first formula. Stall dropdown: Recent, All stalls, or one; sort; search; create a stall. Click selects, double-click or Return opens, Esc goes back to the note. Formulas on the cards are typeset like on the page. Still to do: real page thumbnails, Templates and Remote Files from the mockup.)
 6. **Export as PDF**: one click, written straight to a file. (Done: File ▸ Export as PDF… asks for a name, then writes a US Letter PDF with 1-inch margins, paginated, in light "paper" colors even in the dark theme; the toolbar, status bar and Start Center are left out. Not done yet: page numbers, headers, a page-size choice, and a plain-browser version that goes through the browser's print.)
 
 All file access goes through `src/io/files.ts`, with a stand-in for the plain browser, so Playwright can still test saving and opening.

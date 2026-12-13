@@ -15,9 +15,9 @@ function fakeStorage(initial: Record<string, string> = {}): ThemeStorage & { dat
 
 describe("cssVarName", () => {
   it("prefixes and kebab-cases token names", () => {
-    expect(cssVarName("appbg")).toBe("--noted-appbg");
-    expect(cssVarName("fieldBorder")).toBe("--noted-field-border");
-    expect(cssVarName("h1Px")).toBe("--noted-h1-px");
+    expect(cssVarName("appbg")).toBe("--horse-appbg");
+    expect(cssVarName("fieldBorder")).toBe("--horse-field-border");
+    expect(cssVarName("h1Px")).toBe("--horse-h1-px");
   });
 });
 
@@ -49,9 +49,9 @@ describe("themeToCss", () => {
   });
 
   it("adds units to sizes", () => {
-    expect(css).toContain("--noted-page-width: 816px;");
-    expect(css).toContain("--noted-line-height: 1.5;");
-    expect(css).toContain("--noted-body-pt: 12pt;");
+    expect(css).toContain("--horse-page-width: 816px;");
+    expect(css).toContain("--horse-line-height: 1.5;");
+    expect(css).toContain("--horse-body-pt: 12pt;");
   });
 
   it("gives both themes the same set of tokens", () => {
@@ -67,7 +67,7 @@ describe("theme persistence", () => {
   });
 
   it("ignores invalid saved values", () => {
-    expect(loadTheme(fakeStorage({ "noted.theme": "purple" }))).toBe("dark");
+    expect(loadTheme(fakeStorage({ "horse.theme": "purple" }))).toBe("dark");
   });
 
   it("round-trips a saved theme", () => {
