@@ -11,7 +11,7 @@ const doc = (...content: JSONContent[]): JSONContent => ({ type: "doc", content 
 describe("previewOf", () => {
   it("takes the text lines, skipping empty paragraphs", () => {
     const r = previewOf(doc(p(t("Kepler")), { type: "paragraph" }, p(t("Orbits"))));
-    expect(r.lines).toEqual(["Kepler", "Orbits"]);
+    expect(r.lines).toEqual([["Kepler"], ["Orbits"]]);
   });
 
   it("keeps only the first few lines", () => {
@@ -19,12 +19,22 @@ describe("previewOf", () => {
     expect(previewOf(doc(...many)).lines).toHaveLength(5);
   });
 
-  it("finds the first formula, inline or display, and shows it inside the line", () => {
-    const r = previewOf(
+  it("keeps an inline formula as its own piece, so it can be typeset in place", () => {
+    const r = previewOf(doc(p(t("Energy "), m("E=mc^2"), t(" is conserved"))));
+    expect(r.lines).toEqual([["Energy ", { latex: "E=mc^2" }, " is conserved"]]);
+  });
+
+  it("shows a formula below the lines only when no line already shows it", () => {
+    const withBoth = previewOf(
       doc(p(t("Energy "), m("E=mc^2")), { type: "displayMath", attrs: { latex: "\\int x" } }),
     );
-    expect(r.math).toBe("E=mc^2");
-    expect(r.lines).toEqual(["Energy E=mc^2"]);
+    expect(withBoth.math).toBe("\\int x"); // the inline one is already in its line
+    expect(previewOf(doc(p(t("Energy "), m("E=mc^2")))).math).toBe("");
+  });
+
+  it("shows a formula that is hidden past the preview lines", () => {
+    const many = Array.from({ length: 7 }, (_, i) => p(t(`line ${i}`)));
+    expect(previewOf(doc(...many, p(m("a^2")))).math).toBe("a^2");
   });
 
   it("has no formula when there is none", () => {
@@ -35,7 +45,7 @@ describe("previewOf", () => {
     const r = previewOf(
       doc({ type: "bulletList", content: [{ type: "listItem", content: [p(t("item one"))] }] }),
     );
-    expect(r.lines).toEqual(["item one"]);
+    expect(r.lines).toEqual([["item one"]]);
   });
 
   it("searchText holds all the text and formulas in lower case, even past the preview", () => {
@@ -107,7 +117,7 @@ describe("loadCards", () => {
     );
     expect(failed).toEqual([]);
     expect(cards).toEqual([
-      expect.objectContaining({ name: "Orbits", notebook: "Astronomy", lines: ["Kepler"], modified: "2026-12-11T10:00:00.000Z" }),
+      expect.objectContaining({ name: "Orbits", notebook: "Astronomy", lines: [["Kepler"]], modified: "2026-12-11T10:00:00.000Z" }),
     ]);
   });
 

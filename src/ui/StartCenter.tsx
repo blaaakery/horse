@@ -1,6 +1,7 @@
 // The Start Center (design/mockups/Library.dc.html): where you pick a note.
 // Left: Open File, the source you're looking at, and Create. Top: notebook,
 // sort and search. Right: a grid of page-shaped cards, one per note.
+import { convertLatexToMarkup } from "mathlive";
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { FileBackend } from "../io/files";
 import { filterCards, loadCards, sortCards, type NoteCard, type SortOrder } from "../io/library";
@@ -21,6 +22,13 @@ interface Props {
   /** Start a new blank note. Resolves false if cancelled. */
   onNew: () => Promise<boolean>;
   onClose: () => void;
+}
+
+/** A formula typeset the way the page shows it. */
+function Formula({ latex }: { latex: string }) {
+  // The markup comes from MathLive's own renderer, the same one the page uses for this LaTeX.
+  const html = useMemo(() => convertLatexToMarkup(latex), [latex]);
+  return <span className="card__formula" dangerouslySetInnerHTML={{ __html: html }} />;
 }
 
 function SideButton(props: { icon: IconName; label: string; active?: boolean; onClick: () => void }) {
@@ -217,10 +225,14 @@ export function StartCenter({ files, recentPaths, onOpen, onNew, onClose }: Prop
                 <span className="card__rule" />
                 {c.lines.map((line, i) => (
                   <span key={i} className="card__line">
-                    {line}
+                    {line.map((piece, j) => (typeof piece === "string" ? piece : <Formula key={j} latex={piece.latex} />))}
                   </span>
                 ))}
-                {c.math && <span className="card__math">{c.math}</span>}
+                {c.math && (
+                  <span className="card__math">
+                    <Formula latex={c.math} />
+                  </span>
+                )}
               </span>
               <span className="card__name">{c.name}</span>
             </button>
