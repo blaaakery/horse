@@ -94,3 +94,8 @@ New dependency: `@tiptap/extension-table` (TipTap's own table support, same vers
 Known gap: the status bar's page count still assumes US Letter with 1-inch margins, so it's approximate on A4 or other margins.
 
 Browser tests can't use the native menu, so outside the app `window.__horseRun(id)` and `window.__horseAction(id)` run menu commands (`e2e/menus.spec.ts`). They aren't set inside the app.
+
+## D-026: Vector arrows are drawn by horse; a box shows the structure you're in (decided 2026-12-13)
+MathLive's `\vec` arrow is a combining character placed for one letter: it sat right of `v` and over one end of `34` or `AB`. It can't be measured reliably, so horse hides it and draws its own (→ from the same math font) over the measured middle of the base (`src/math/vectorArrow.ts`). The LaTeX stays `\vec{…}`.
+
+While the caret is inside a structure, a soft orange box surrounds it, and it goes away when you leave (`src/math/caretGroup.ts`, `src/editor/nodes/caretGroupMarker.ts`). The owner asked for a way to see "I'm inside the vector" and that Space got them out. MathLive's own highlight only covers some structures (roots, not accents) and was invisible in our theme.

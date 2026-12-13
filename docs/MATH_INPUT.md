@@ -36,6 +36,7 @@ This is the most important part of horse. Every rule here should have a test.
 - The cursor goes to the first slot (`slotOrder` in the JSON).
 - **Space** goes to the next slot and **Shift-Space** to the previous one (D-010). Tab and Shift-Tab do the same.
 - **Space from the last slot** leaves the structure, with the cursor right after it.
+- **Which structure you're in shows on screen** (D-026): while the caret is inside a structure (a vector's slot, a root, a fraction, an exponent…), a soft orange box surrounds it. Leaving it (Space from the last slot, →, Tab, Esc…) takes the box away, so you can see that Space got you out. Nested structures show the innermost one.
 - Space inside something nested in a slot (an exponent, a `/` fraction) leaves that first, one level at a time. In `GMm/r^2` inside an integral: Space leaves the exponent, then the fraction, then goes to the next slot. So `x^2` Space `+1` gives x²+1.
 - Outside any slot, Space in the *middle* of a formula only separates words (at the very end it leaves the formula, see below). Greek names and commands need no Space: `rtheta` is rθ.
 - **Space at the very end of the formula** (outside any slot) leaves it: back to Text Mode with the cursor right after the formula, and no space is typed (D-011). So `$` `pir^2` Space Space `,` gives "πr²," and one more Space starts the next word. Space in the middle of a formula still only separates words.

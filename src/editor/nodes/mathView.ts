@@ -17,6 +17,7 @@ import { MathSlots } from "../../math/mathSlots";
 import { createMathField, focusMathField, type MathfieldElement } from "../../math/mathlive";
 import { suggestionList } from "../../ui/SuggestionList";
 import type { ActiveMathField, LeaveDirection, ModeStore } from "../mathMode";
+import { attachCaretGroupMarker } from "./caretGroupMarker";
 
 export type MathKind = "inline" | "display";
 
@@ -281,6 +282,9 @@ export function createMathNodeView(kind: MathKind, modes: ModeStore): NodeViewRe
       { capture: true },
     );
 
+    // A soft box around the structure you're typing in (caretGroupMarker.ts).
+    const removeMarker = attachCaretGroupMarker(mf, dom);
+
     mf.addEventListener("focus", () => {
       // Being edited isn't "selected as a whole" (the solid blue look): that
       // would otherwise stay on after a `$$` conversion or Enter-to-edit.
@@ -320,6 +324,7 @@ export function createMathNodeView(kind: MathKind, modes: ModeStore): NodeViewRe
       ignoreMutation: () => true,
       destroy() {
         autocomplete.close();
+        removeMarker();
         modes.exit(field);
       },
     };

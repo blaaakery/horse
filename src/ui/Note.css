@@ -235,3 +235,27 @@
     zoom: 1 !important;
   }
 }
+
+/* The structure you're typing in (a vector's slot, a root, a fraction, an
+   exponent…): a soft brand-colored box that goes away when you leave it. */
+.math-inline,
+.math-display {
+  position: relative;
+}
+.math-caret-group {
+  position: absolute;
+  z-index: 1;
+  box-sizing: border-box;
+  border: 1px solid color-mix(in srgb, var(--horse-brand) 70%, transparent);
+  border-radius: 3px;
+  background: color-mix(in srgb, var(--horse-brand) 12%, transparent);
+  pointer-events: none;
+}
+.math-caret-group[hidden] {
+  display: none;
+}
+@media print {
+  .math-caret-group {
+    display: none;
+  }
+}
