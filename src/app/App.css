@@ -5,6 +5,34 @@ body,
   margin: 0;
 }
 
+/*
+ * horse is all lowercase (D-024). One rule here covers every label, button and
+ * message. What you wrote keeps its real case: the page, math (MathLive's
+ * shadow DOM inherits this, so it must be switched off there or X becomes x),
+ * typed text boxes, names you chose, and symbols like Σ (marked .user-text).
+ */
+body {
+  text-transform: lowercase;
+}
+/* Browsers reset text-transform on form controls; make them follow the rule too. */
+button,
+select,
+option {
+  text-transform: inherit;
+}
+.note,
+math-field,
+.formula,
+input,
+textarea,
+.fmtbar__glyph, /* the B I U S buttons stay capitals, like icons */
+.user-text {
+  text-transform: none;
+}
+input::placeholder {
+  text-transform: lowercase;
+}
+
 body {
   background: var(--horse-appbg);
   color: var(--horse-text);

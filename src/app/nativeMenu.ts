@@ -10,8 +10,25 @@ import {
 } from "@tauri-apps/api/menu";
 import { ACTIONS, type ActionId } from "../editor/actions";
 import type { ThemeName } from "../theme/tokens";
-import { MENU, type AppCommandId, type MenuEntry } from "./menuSpec";
+import { MENU, type AppCommandId, type MenuEntry, type NativeItem } from "./menuSpec";
 import { version as APP_VERSION } from "../../package.json";
+
+/** Our own text for macOS's built-in items, so they're lowercase like the rest of horse (D-024). */
+const NATIVE_LABELS: Record<NativeItem, string> = {
+  About: "about horse",
+  Services: "services",
+  Hide: "hide horse",
+  HideOthers: "hide others",
+  ShowAll: "show all",
+  Quit: "quit horse",
+  Cut: "cut",
+  Copy: "copy",
+  Paste: "paste",
+  SelectAll: "select all",
+  CloseWindow: "close window",
+  Zoom: "zoom",
+  BringAllToFront: "bring all to front",
+};
 
 export interface MenuHandlers {
   runAction: (id: ActionId) => void;
@@ -37,12 +54,15 @@ export async function installAppMenu(handlers: MenuHandlers, theme: ThemeName): 
   let recentMenu: Submenu | null = null;
   let recentQueue: Promise<void> = Promise.resolve(); // rebuilds run one at a time
 
+  // horse is all lowercase (D-024), menus included. Recent file names keep their real case.
+  const lc = (text: string): string => text.toLowerCase();
+
   const build = async (entry: MenuEntry): Promise<Item> => {
     switch (entry.type) {
       case "action": {
         const a = ACTIONS[entry.action];
         const opts: MenuItemOptions = {
-          text: a.label,
+          text: lc(a.label),
           accelerator: "shortcut" in a ? a.shortcut : undefined,
           action: () => handlers.runAction(entry.action),
         };
@@ -50,13 +70,13 @@ export async function installAppMenu(handlers: MenuHandlers, theme: ThemeName): 
       }
       case "command":
         return MenuItem.new({
-          text: entry.label,
+          text: lc(entry.label),
           accelerator: entry.shortcut,
           action: () => handlers.runCommand(entry.id),
         });
       case "theme": {
         const item = await CheckMenuItem.new({
-          text: entry.label,
+          text: lc(entry.label),
           checked: entry.theme === theme,
           action: () => handlers.setTheme(entry.theme),
         });
@@ -65,29 +85,29 @@ export async function installAppMenu(handlers: MenuHandlers, theme: ThemeName): 
       }
       case "recent": {
         recentMenu = await Submenu.new({
-          text: entry.label,
-          items: [await MenuItem.new({ text: "No Recent Documents", enabled: false })],
+          text: lc(entry.label),
+          items: [await MenuItem.new({ text: "no recent documents", enabled: false })],
         });
         return recentMenu;
       }
       case "stub":
-        return MenuItem.new({ text: entry.label, accelerator: entry.shortcut, enabled: false });
+        return MenuItem.new({ text: lc(entry.label), accelerator: entry.shortcut, enabled: false });
       case "native":
         return PredefinedMenuItem.new({
           // "About" takes the app's name and version; the rest are plain names.
           item: entry.item === "About" ? { About: { name: "horse", version: APP_VERSION } } : entry.item,
-          text: entry.label,
+          text: lc(entry.label ?? NATIVE_LABELS[entry.item]),
         });
       case "separator":
         return PredefinedMenuItem.new({ item: "Separator" });
       case "submenu":
-        return Submenu.new({ text: entry.label, items: await Promise.all(entry.items.map(build)) });
+        return Submenu.new({ text: lc(entry.label), items: await Promise.all(entry.items.map(build)) });
     }
   };
 
   const submenus: Submenu[] = [];
   for (const top of MENU) {
-    const sub = await Submenu.new({ text: top.label, items: await Promise.all(top.items.map(build)) });
+    const sub = await Submenu.new({ text: lc(top.label), items: await Promise.all(top.items.map(build)) });
     if (top.role === "window") await sub.setAsWindowsMenuForNSApp();
     if (top.role === "help") await sub.setAsHelpMenuForNSApp();
     submenus.push(sub);
@@ -107,14 +127,14 @@ export async function installAppMenu(handlers: MenuHandlers, theme: ThemeName): 
         // Menus can't be replaced item by item, so empty it and fill it again.
         while ((await menu.items()).length > 0) await menu.removeAt(0);
         if (list.length === 0) {
-          await menu.append(await MenuItem.new({ text: "No Recent Documents", enabled: false }));
+          await menu.append(await MenuItem.new({ text: "no recent documents", enabled: false }));
           return;
         }
         const items: Item[] = await Promise.all(
           list.map(({ label, path }) => MenuItem.new({ text: label, action: () => handlers.openRecent(path) })),
         );
         items.push(await PredefinedMenuItem.new({ item: "Separator" }));
-        items.push(await MenuItem.new({ text: "Clear Menu", action: () => handlers.clearRecent() }));
+        items.push(await MenuItem.new({ text: "clear menu", action: () => handlers.clearRecent() }));
         await menu.append(items);
       };
       recentQueue = recentQueue.then(rebuild, rebuild);

@@ -100,7 +100,7 @@ export function Navigator(props: { live: LiveOutline; onJump: (target: JumpTarge
                 type="button"
                 role="treeitem"
                 aria-selected={i === current}
-                className="nav__row nav__item"
+                className="nav__row nav__item user-text"
                 style={{ paddingLeft: 20 + (h.level - 1) * 14 }}
                 onMouseDown={keepEditorFocus}
                 onClick={() => props.onJump({ kind: "heading", pos: h.pos })}

@@ -76,7 +76,7 @@ test("a file that isn't a note shows a plain message and keeps what you had", as
   const alert = page.waitForEvent("dialog");
   await (await chooser).setFiles({ name: "junk.horse", mimeType: "application/zip", buffer: Buffer.from("not a zip") });
   const message = (await alert).message();
-  expect(message).toContain("Couldn’t open “junk”");
+  expect(message).toContain("couldn’t open “junk”"); // lowercase, but the name keeps its case (D-024)
   await (await alert).accept();
   expect((await doc(page))[0]).toBe("keep me");
 });

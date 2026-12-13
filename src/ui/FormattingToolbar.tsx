@@ -149,7 +149,7 @@ export function FormattingToolbar({ editor, mode }: { editor: Editor; mode: Mode
       <Separator />
       {/* Pressed while Math Mode is on: one of the three places the mode always shows (DESIGN.md). */}
       <ActionButton editor={editor} action="mathMode" pressed={mode === "math"} wide>
-        <span className="fmtbar__sigma" aria-hidden="true">
+        <span className="fmtbar__sigma user-text" aria-hidden="true">
           Σ
         </span>
         Math Mode
