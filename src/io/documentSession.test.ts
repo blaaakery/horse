@@ -31,9 +31,9 @@ function setup(options: { unsaved?: UnsavedChoice; autosave?: boolean } = {}) {
   let holdWrites = false;
   const files: FileBackend = {
     canAutosave: options.autosave ?? false,
-    newDraftPath: () => {
+    newDraftPath: (stall = "") => {
       let n = 1;
-      const pathFor = (k: number) => `/Notes/${k === 1 ? "Untitled" : `Untitled ${k}`}.horse`;
+      const pathFor = (k: number) => `/${stall === "" ? "Notes" : stall}/${k === 1 ? "Untitled" : `Untitled ${k}`}.horse`;
       while (disk.has(pathFor(n))) n++;
       return Promise.resolve(pathFor(n));
     },
@@ -44,6 +44,12 @@ function setup(options: { unsaved?: UnsavedChoice; autosave?: boolean } = {}) {
     listStalls: () => Promise.resolve([]),
     listNotes: () => Promise.resolve([]),
     createStall: () => Promise.resolve(),
+    listLooseNotes: () => Promise.resolve([]),
+    moveNote: (p: string) => Promise.resolve(p),
+    renameStall: () => Promise.resolve(),
+    removeStall: () => Promise.resolve(),
+    renameNote: (p: string) => Promise.resolve(p),
+    confirm: () => Promise.resolve(true),
     pickSavePdf: (suggested) => (log.dialogs.push(`pdf:${suggested}`), Promise.resolve(nextPdf)),
     exportPdf: (p) => (pdfFails ? Promise.reject(new Error("no room")) : (log.pdfs.push(p), Promise.resolve())),
     pickOpen: () => (log.dialogs.push("open"), Promise.resolve(nextOpen)),
@@ -288,6 +294,15 @@ describe("autosave", () => {
 
   const wait = (ms: number) => vi.advanceTimersByTimeAsync(ms);
 
+  it("New in a stall makes the draft in that stall, and the stall is in its metadata", async () => {
+    const t = setup({ autosave: true });
+    await t.session.newNote("Astronomy");
+    t.type("hello");
+    await wait(2000);
+    expect([...t.disk.keys()]).toEqual(["/Astronomy/Untitled.horse"]);
+    expect(readHorseNote(t.disk.get("/Astronomy/Untitled.horse")!).meta.stall).toBe("Astronomy");
+  });
+
   it("does nothing where quiet saving isn't possible (the plain browser)", async () => {
     const t = setup({ autosave: false });
     t.type("hello");
@@ -296,7 +311,7 @@ describe("autosave", () => {
     expect(t.session.getSnapshot().dirty).toBe(true);
   });
 
-  it("an untitled note becomes a draft in the default stall, 2 seconds after the last edit", async () => {
+  it("an untitled note becomes a loose draft, 2 seconds after the last edit", async () => {
     const t = setup({ autosave: true });
     t.type("hello");
     await wait(1999);
@@ -306,7 +321,7 @@ describe("autosave", () => {
     expect(t.session.getSnapshot()).toEqual({ path: "/Notes/Untitled.horse", name: "Untitled", dirty: false, draft: true });
     const saved = readHorseNote(t.disk.get("/Notes/Untitled.horse")!);
     expect(saved.content).toEqual(doc("hello"));
-    expect(saved.meta.stall).toBe("Notes");
+    expect(saved.meta.stall).toBe("");
     expect(t.log.dialogs).toEqual([]); // no dialog, ever
   });
 

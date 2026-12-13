@@ -7,9 +7,9 @@ export const MAX_STALL_NAME = 80;
 export type StallName = { ok: true; name: string } | { ok: false; reason: string };
 
 /** Is `raw` fine as a folder name? Returns the cleaned name, or a plain reason why not. */
-export function validateStallName(raw: string): StallName {
+export function validateStallName(raw: string, what = "stall"): StallName {
   const name = raw.trim();
-  if (name === "") return { ok: false, reason: "A stall needs a name." };
+  if (name === "") return { ok: false, reason: `A ${what} needs a name.` };
   if (name.length > MAX_STALL_NAME) {
     return { ok: false, reason: `Keep the name under ${MAX_STALL_NAME} characters.` };
   }

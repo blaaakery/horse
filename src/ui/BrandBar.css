@@ -9,6 +9,30 @@
   color: var(--horse-ink);
 }
 
+/* Pinned to the left; the wordmark stays centered. */
+.brandbar {
+  position: relative;
+}
+.brandbar__barn {
+  position: absolute;
+  left: 8px;
+  top: 3px;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  height: 22px;
+  padding: 0 8px 0 4px;
+  border: 1px solid transparent;
+  border-radius: var(--horse-radius-max);
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: 12px;
+  cursor: default;
+}
+.brandbar__barn:hover {
+  border-color: var(--horse-border);
+}
 .brandbar__logo {
   display: flex;
 }

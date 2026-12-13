@@ -20,6 +20,8 @@ export const ICON_PATHS = {
   styles: "M3 13l2-7 3 3-5 4z M8 9l5-6",
   navigator: "M8 1.5a6.5 6.5 0 1 0 .01 0 M10.5 5.5L9 9l-3.5 1.5L7 7z",
   math: "M12 3H4l5 5-5 5h8",
+  back: "M10 3L5 8l5 5",
+  forward: "M6 3l5 5-5 5",
   up: "M4 10l4-4 4 4",
   down: "M4 6l4 4 4-4",
 } as const;

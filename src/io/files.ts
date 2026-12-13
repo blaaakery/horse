@@ -10,9 +10,6 @@
 /** What the user chose to do about unsaved changes. */
 export type UnsavedChoice = "save" | "discard" | "cancel";
 
-/** Where notes go until you save them somewhere yourself: ~/Documents/horse/<this>/ (D-019). */
-export const DEFAULT_STALL = "Notes";
-
 export interface FileBackend {
   /**
    * Can notes be saved quietly in the background? True in the app. False in the
@@ -21,11 +18,12 @@ export interface FileBackend {
    */
   readonly canAutosave: boolean;
   /**
-   * A fresh path for an Untitled draft in the default stall, such as
-   * ".../horse/Notes/Untitled.horse" (or "Untitled 2" if that name is taken).
-   * Makes the folder if it isn't there yet.
+   * A fresh path for an Untitled draft, such as ".../horse/Untitled.horse"
+   * (or "Untitled 2" if that name is taken). Drafts sit loose in
+   * ~/Documents/horse/, in no stall, until you move them into one (D-022),
+   * unless `stall` names the stall you were looking at when you made it.
    */
-  newDraftPath(): Promise<string>;
+  newDraftPath(stall?: string): Promise<string>;
   /** Delete a file (used to clear an Untitled draft once you save it elsewhere). */
   remove(path: string): Promise<void>;
   /** Does a file or folder exist at `path`? */
@@ -33,12 +31,27 @@ export interface FileBackend {
   /** The saved recent-documents list (recent.json in the app's data folder), or null if there isn't one yet. */
   loadRecent(): Promise<string | null>;
   saveRecent(text: string): Promise<void>;
-  /** Names of the stalls: the folders in ~/Documents/horse/, sorted. Makes the folder if needed. */
-  listStalls(): Promise<string[]>;
+  /**
+   * Names of the stalls directly inside `parent` (a stall path like "Astronomy",
+   * or "" for the top level, ~/Documents/horse/), sorted. Makes the root folder if needed.
+   */
+  listStalls(parent?: string): Promise<string[]>;
+  /** Full paths of the loose .horse files: the ones in ~/Documents/horse/ itself, in no stall. */
+  listLooseNotes(): Promise<string[]>;
+  /** Move a horse into a stall (or out to the loose pile with ""). Returns its new path. Throws if that name is taken there. */
+  moveNote(path: string, toStall: string): Promise<string>;
   /** Full paths of the .horse files in one stall folder (not in sub-folders). */
   listNotes(stall: string): Promise<string[]>;
-  /** Make a stall folder. Throws if the name is invalid or already taken. */
-  createStall(name: string): Promise<void>;
+  /** Make a stall folder inside `parent` ("" = top level). Throws if the name is invalid or already taken. */
+  createStall(name: string, parent?: string): Promise<void>;
+  /** Rename a stall folder (`from` is its path; it stays in the same place). Throws if the new name is invalid or taken. */
+  renameStall(from: string, to: string): Promise<void>;
+  /** Delete a stall folder, but only if it has no horses in it. Throws otherwise. */
+  removeStall(name: string): Promise<void>;
+  /** Give a horse a new name (same folder). Returns its new path. Throws if the name is invalid or taken. */
+  renameNote(path: string, to: string): Promise<string>;
+  /** Ask a yes/no question in a native dialog. True if they chose the confirm button. */
+  confirm(question: string, confirmLabel: string): Promise<boolean>;
   /** Show the Open dialog. Returns the chosen path, or null if cancelled. */
   pickOpen(): Promise<string | null>;
   /** Show the Save dialog, suggesting `suggestedName`. Returns the path, or null if cancelled. */

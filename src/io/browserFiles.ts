@@ -2,6 +2,7 @@
 // and Playwright). There's no disk, so: Open picks a file with an upload
 // dialog, Save downloads it. It exists so the rest of the app, and its
 // browser tests, can run the same code as the real app.
+import { lowercaseOutsideQuotes } from "./lowercase";
 import { NOTE_EXTENSION, type FileBackend, type UnsavedChoice } from "./files";
 
 // Files the user picked, kept so read() can hand them back by "path" (their name).
@@ -29,6 +30,12 @@ export const browserFiles: FileBackend = {
   saveRecent: () => Promise.resolve(),
   listStalls: () => Promise.resolve([]),
   listNotes: () => Promise.resolve([]),
+  listLooseNotes: () => Promise.resolve([]),
+  moveNote: () => Promise.reject(new Error("Moving a file needs the app.")),
+  renameStall: () => Promise.reject(new Error("Stalls are folders, so they need the app.")),
+  removeStall: () => Promise.reject(new Error("Stalls are folders, so they need the app.")),
+  renameNote: () => Promise.reject(new Error("Renaming a file needs the app.")),
+  confirm: (question) => Promise.resolve(window.confirm(lowercaseOutsideQuotes(question))),
   createStall: () => Promise.reject(new Error("Stalls are folders, so they need the app.")),
 
   // No dialog to show, and no way to write a file silently: the browser's own
@@ -69,11 +76,11 @@ export const browserFiles: FileBackend = {
 
   askUnsaved(name): Promise<UnsavedChoice> {
     // confirm() only has two buttons: OK saves, Cancel keeps editing.
-    return Promise.resolve(window.confirm(`Save changes to “${name}”?`) ? "save" : "cancel");
+    return Promise.resolve(window.confirm(`save changes to “${name}”?`) ? "save" : "cancel");
   },
 
   showError(message) {
-    window.alert(message);
+    window.alert(lowercaseOutsideQuotes(message));
     return Promise.resolve();
   },
 };

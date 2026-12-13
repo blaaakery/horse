@@ -1,0 +1,48 @@
+.scold__backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 120;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: color-mix(in srgb, var(--horse-appbg) 60%, transparent);
+}
+.scold {
+  width: 380px;
+  max-width: calc(100vw - 32px);
+  box-sizing: border-box;
+  padding: 18px 20px 14px;
+  background: var(--horse-tool);
+  border: 1px solid var(--horse-border);
+  border-top: 4px solid var(--horse-brand);
+  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.45);
+  color: var(--horse-text);
+  font-size: var(--horse-ui-text);
+}
+.scold__title {
+  margin: 0 0 10px;
+  font-size: 16px;
+}
+.scold__text {
+  margin: 0 0 12px;
+  line-height: 1.45;
+}
+.scold__link {
+  color: var(--horse-brand);
+  cursor: pointer;
+}
+.scold__actions {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 14px;
+}
+.scold__button {
+  height: 24px;
+  padding: 0 14px;
+  border: 1px solid var(--horse-border);
+  border-radius: var(--horse-radius-max);
+  background: var(--horse-pressed);
+  color: inherit;
+  font: inherit;
+  cursor: default;
+}

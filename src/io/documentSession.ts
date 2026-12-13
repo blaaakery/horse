@@ -6,7 +6,7 @@
 // case can be tested without a window (documentSession.test.ts), and the React
 // side (useDocument.ts) is a thin layer on top.
 import type { JSONContent } from "@tiptap/core";
-import { DEFAULT_STALL, baseName, type FileBackend } from "./files";
+import { baseName, type FileBackend } from "./files";
 import type { RecentStore } from "./recent";
 import { HorseNoteError, newMeta, readHorseNote, writeHorseNote, type HorseNoteMeta } from "./horseNote";
 
@@ -54,6 +54,8 @@ function isBlank(doc: JSONContent): boolean {
 export class DocumentSession {
   private state: SessionState = { path: null, name: UNTITLED, dirty: false, draft: false };
   private meta: HorseNoteMeta;
+  /** The stall a still-unsaved new horse will be created in ("" = loose). */
+  private draftStall = "";
   private extras: Record<string, Uint8Array> = {};
   private changes = 0; // counts edits, so a save knows if more came in while it was writing
   private timer: ReturnType<typeof setTimeout> | null = null;
@@ -106,12 +108,13 @@ export class DocumentSession {
     this.timer = null;
   }
 
-  /** File ▸ New. Returns false if the user cancelled. */
-  async newNote(): Promise<boolean> {
+  /** File ▸ New, or New horse in the barn (pass the stall you're looking at). Returns false if the user cancelled. */
+  async newNote(stall = ""): Promise<boolean> {
     if (!(await this.confirmDiscard())) return false;
     await this.dropEmptyDraft();
     this.editor.loadContent(EMPTY_DOC);
     this.reset(newMeta(UNTITLED, "", this.now()), {});
+    this.draftStall = stall;
     this.set({ path: null, name: UNTITLED, dirty: false, draft: false });
     return true;
   }
@@ -161,6 +164,7 @@ export class DocumentSession {
 
   private reset(meta: HorseNoteMeta, extras: Record<string, Uint8Array>): void {
     this.cancelTimer();
+    this.draftStall = "";
     this.meta = meta;
     this.extras = extras;
     this.changes = 0;
@@ -213,14 +217,14 @@ export class DocumentSession {
   private async autosave(): Promise<boolean> {
     let { path, draft } = this.state;
     if (!path) {
-      // First edit of an untitled note: it gets a draft in the default stall.
+      // First edit of an untitled note: it gets a draft, loose (in no stall yet).
       try {
-        path = await this.files.newDraftPath();
+        path = await this.files.newDraftPath(this.draftStall);
       } catch (error) {
         return this.autosaveFailed(`Couldn’t start saving this note.\n${describe(error)}`);
       }
       draft = true;
-      this.meta = { ...this.meta, stall: DEFAULT_STALL };
+      this.meta = { ...this.meta, stall: this.draftStall };
     }
     return this.writeTo(path, { draft, quiet: true });
   }

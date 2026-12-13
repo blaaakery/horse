@@ -22,9 +22,14 @@
   border-right: 1px solid var(--horse-border);
 }
 .start__brand {
-  padding: 0 8px 14px;
-  font-size: 18px;
-  font-weight: 700;
+  display: flex;
+  padding: 2px 8px 16px;
+  color: var(--horse-ink);
+}
+/* The wordmark's viewBox is 4342x1492: 22px tall is about 64px wide. */
+.start__brand svg {
+  height: 22px;
+  width: auto;
 }
 .start__side-btn {
   display: flex;
@@ -44,10 +49,6 @@
 .start__side-btn:hover {
   border-color: var(--horse-border);
 }
-.start__side-btn--active {
-  background: var(--horse-pressed);
-  border-color: var(--horse-border);
-}
 .start__rule {
   height: 1px;
   margin: 10px 0;
@@ -62,7 +63,6 @@
   padding: 4px 0 0;
 }
 .start__naming input,
-.start__bar select,
 .start__search {
   height: 22px;
   box-sizing: border-box;
@@ -102,9 +102,83 @@
   border-bottom: 1px solid var(--horse-border);
   font-size: 12px;
 }
-.start__bar select {
-  min-width: 130px;
-  padding: 0 4px;
+.start__nav {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 22px;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: var(--horse-radius-max);
+  background: transparent;
+  color: inherit;
+  cursor: default;
+}
+.start__nav:hover:not(:disabled) {
+  border-color: var(--horse-border);
+}
+.start__nav:disabled {
+  opacity: 0.35;
+}
+/* "All stalls › Notes": the trail shows which level you are on. */
+.start__crumbs {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 13px;
+}
+.start__crumb {
+  padding: 1px 6px;
+  border: 1px solid transparent;
+  border-radius: var(--horse-radius-max);
+  background: transparent;
+  color: var(--horse-muted);
+  font: inherit;
+  cursor: default;
+}
+.start__crumb:hover:not(:disabled) {
+  border-color: var(--horse-border);
+}
+.start__crumb:disabled,
+.start__crumb--here {
+  color: var(--horse-text);
+  font-weight: 700;
+}
+.start__sep {
+  color: var(--horse-muted);
+}
+.start__none {
+  padding: 2px 8px;
+  font-size: 12px;
+  color: var(--horse-muted);
+}
+.start__recent {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  height: 24px;
+  padding: 0 8px;
+  border: 1px solid transparent;
+  border-radius: var(--horse-radius-max);
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: default;
+}
+.start__recent:hover {
+  border-color: var(--horse-border);
+}
+.start__recent svg {
+  flex: none;
+}
+.start__recent span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 .start__search {
   display: flex;
@@ -217,4 +291,113 @@
 .card--selected .card__name {
   background: var(--horse-sel);
   color: var(--horse-sel-text);
+}
+
+/* A stall tile: a door with the brand-orange lintel, so it can't be mistaken for a horse (a page). */
+.stall {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 10px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: default;
+}
+.stall:hover {
+  border-color: var(--horse-border);
+  background: var(--horse-tool);
+}
+.stall__door {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 120px;
+  height: 130px;
+  box-sizing: border-box;
+  border: 2px solid var(--horse-border);
+  border-radius: 6px 6px 0 0;
+  background: var(--horse-tool);
+  color: var(--horse-muted);
+}
+.stall__door svg {
+  width: 44px;
+  height: 44px;
+}
+.stall__top {
+  position: absolute;
+  top: -2px;
+  left: -2px;
+  right: -2px;
+  height: 8px;
+  border-radius: 6px 6px 0 0;
+  background: var(--horse-brand);
+}
+.stall__name {
+  max-width: 150px;
+  font-size: 13px;
+  font-weight: 700;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+.stall__count {
+  min-height: 1em;
+  font-size: 11px;
+  color: var(--horse-muted);
+}
+
+/* The name box that replaces a label while you rename. */
+.rename {
+  width: 140px;
+  height: 20px;
+  box-sizing: border-box;
+  padding: 0 4px;
+  border: 1px solid var(--horse-sel);
+  background: var(--horse-field);
+  color: var(--horse-text);
+  font: inherit;
+  font-size: 12px;
+  text-align: center;
+  user-select: text;
+  -webkit-user-select: text;
+}
+
+/* Dragging a horse onto a stall (or onto "All stalls" to take it out). */
+.start--dragging {
+  cursor: grabbing;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.start--dragging * {
+  cursor: grabbing;
+}
+.stall--drop {
+  border-color: var(--horse-sel);
+  background: color-mix(in srgb, var(--horse-sel) 25%, transparent);
+}
+.start__crumb--drop {
+  border-color: var(--horse-sel);
+  background: color-mix(in srgb, var(--horse-sel) 25%, transparent);
+}
+.drag-ghost {
+  position: fixed;
+  z-index: 110;
+  max-width: 200px;
+  padding: 3px 10px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  pointer-events: none;
+  background: var(--horse-sel);
+  color: var(--horse-sel-text);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.4);
+  font-size: 12px;
+}
+.start__step {
+  display: flex;
+  align-items: center;
+  gap: 4px;
 }

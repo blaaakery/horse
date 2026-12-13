@@ -27,6 +27,8 @@ export interface RecentApi {
   /** Open one of them (asks about unsaved changes first, like File ▸ Open). */
   open: (path: string) => void;
   clear: () => void;
+  /** Drop entries whose path matches (a horse or stall was renamed or deleted). */
+  forget: (match: (path: string) => boolean) => void;
 }
 
 export interface DocumentApi {
@@ -37,7 +39,7 @@ export interface DocumentApi {
   /** Open a note by path, or show the Open dialog for null. False if cancelled or it failed. */
   openNote: (path: string | null) => Promise<boolean>;
   /** Start a blank note. False if cancelled. */
-  newNote: () => Promise<boolean>;
+  newNote: (stall?: string) => Promise<boolean>;
   /** Run a File-menu command. Does nothing until the session is ready. */
   run: (id: AppCommandId) => void;
 }
@@ -100,6 +102,7 @@ export function useDocument(editor: Editor | null): DocumentApi {
         session?.open(path).catch((err: unknown) => console.error("Opening a recent note failed", err));
       },
       clear: () => recentStore?.clear(),
+      forget: (match) => recentEntries.filter((e) => match(e.path)).forEach((e) => recentStore?.remove(e.path)),
     }),
     [recentEntries, recentStore, session],
   );
@@ -167,10 +170,8 @@ export function useDocument(editor: Editor | null): DocumentApi {
       case "app.quit":
         // Closing the window asks about unsaved changes; the app ends with its last window.
         return void done(import("@tauri-apps/api/window").then(({ getCurrentWindow }) => getCurrentWindow().close()));
-      case "window.minimize":
-      case "view.sidebar": // handled by App, which owns the sidebar
-      case "view.navigator":
-        return;
+      default:
+        return; // the rest (sidebar, dialogs, view toggles…) are App's
     }
   };
 
@@ -197,6 +198,6 @@ export function useDocument(editor: Editor | null): DocumentApi {
     recent,
     files: backend,
     openNote: (path) => (session ? session.open(path ?? undefined) : Promise.resolve(false)),
-    newNote: () => (session ? session.newNote() : Promise.resolve(false)),
+    newNote: (stall) => (session ? session.newNote(stall) : Promise.resolve(false)),
   };
 }

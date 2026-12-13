@@ -1,0 +1,26 @@
+.ctxmenu {
+  position: fixed;
+  z-index: 100;
+  min-width: 150px;
+  padding: 3px;
+  background: var(--horse-tool);
+  border: 1px solid var(--horse-border);
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.35);
+  color: var(--horse-text);
+  font-size: var(--horse-ui-text);
+}
+.ctxmenu__item {
+  display: block;
+  width: 100%;
+  padding: 4px 18px 4px 10px;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: default;
+}
+.ctxmenu__item:hover {
+  background: var(--horse-sel);
+  color: var(--horse-sel-text);
+}
