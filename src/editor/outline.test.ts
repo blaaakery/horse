@@ -6,6 +6,8 @@ interface Fake {
   attrs?: Record<string, unknown>;
   text?: string;
   kids?: Fake[];
+  /** For a text node: its comment, if it has one. */
+  comment?: string;
 }
 
 /** A tiny stand-in for a ProseMirror document: positions count up in visit order. */
@@ -14,9 +16,17 @@ function fakeDoc(top: Fake[]): OutlineSource {
     descendants(visit) {
       let pos = 0;
       const go = (f: Fake): void => {
-        const node: OutlineNode = { type: { name: f.name }, attrs: f.attrs ?? {}, textContent: f.text ?? "" };
+        const isText = f.name === "text";
+        const node: OutlineNode = {
+          type: { name: f.name },
+          attrs: f.attrs ?? {},
+          textContent: f.text ?? "",
+          isText,
+          text: f.text,
+          marks: f.comment ? [{ type: { name: "comment" }, attrs: { text: f.comment } }] : [],
+        };
         const here = pos;
-        pos += 1;
+        pos += isText ? (f.text ?? "").length : 1;
         if (visit(node, here) !== false) (f.kids ?? []).forEach(go);
       };
       top.forEach(go);
@@ -92,5 +102,24 @@ describe("adjacentEquation", () => {
     expect(adjacentEquation(eqs, 20, 1)).toBeNull();
     expect(adjacentEquation(eqs, 5, -1)).toBeNull();
     expect(adjacentEquation([], 0, 1)).toBeNull();
+  });
+});
+
+describe("graphs and comments", () => {
+  const text = (t: string, comment?: string): Fake => ({ name: "text", text: t, comment });
+
+  it("lists graphs with their first formula", () => {
+    const o = outlineOf(fakeDoc([para(), { name: "graphBlock", attrs: { expressions: [{ latex: "y=x^2" }] } }]));
+    expect(o.graphs).toEqual([{ latex: "y=x^2", pos: 1 }]);
+  });
+
+  it("lists comments with the text they're on, joining pieces of one comment", () => {
+    const o = outlineOf(fakeDoc([para(text("see "), text("this", "check it"), text(" part", "check it"), text(" not this"))]));
+    expect(o.comments).toEqual([{ text: "check it", quote: "this part", from: 5, to: 14 }]);
+  });
+
+  it("keeps two different comments apart", () => {
+    const o = outlineOf(fakeDoc([para(text("a", "one"), text("b", "two"))]));
+    expect(o.comments.map((c) => c.text)).toEqual(["one", "two"]);
   });
 });

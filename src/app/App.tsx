@@ -100,10 +100,13 @@ export function App() {
     void setWindowFullScreen(false).catch((err: unknown) => console.error("Leaving full screen failed", err));
     editor?.commands.focus();
   }, [editor]);
-  const closeDialog = useCallback(() => {
-    setDialog(null);
-    editor?.commands.focus();
-  }, [editor]);
+  const closeDialog = useCallback(() => setDialog(null), []);
+  // When a dialog closes, the cursor goes back to the page so you can type at
+  // once. (An effect, because the dialog has to be gone first: focusing while
+  // it's still there loses the focus when it's removed.)
+  useEffect(() => {
+    if (dialog === null && editor && !editor.isDestroyed && !startOpen) editor.commands.focus();
+  }, [dialog, editor]); // eslint-disable-line react-hooks/exhaustive-deps
   const tell = (text: string) => {
     setNotice(text);
     setDialog("notice");
@@ -133,6 +136,7 @@ export function App() {
     if (!editor) return;
     const chain = editor.chain().focus();
     if (target.kind === "heading") chain.setTextSelection(target.pos + 1);
+    else if (target.kind === "comment") chain.setTextSelection({ from: target.from, to: target.to });
     else chain.setNodeSelection(target.pos);
     chain.scrollIntoView().run();
   };

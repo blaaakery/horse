@@ -67,3 +67,26 @@ test("the find box narrows the list, and the arrows step through equations", asy
   await expect(selected).toContainText("GM");
   await expect(next).toBeDisabled();
 });
+
+test("graphs and comments are listed too, and a click selects them", async ({ page }) => {
+  await openNote(page);
+  await keys(page, "check me");
+  await press(page, "Meta+a");
+  await page.evaluate(() => window.__horseRun?.("insert.comment" as never));
+  await page.getByRole("textbox", { name: "Comment" }).fill("is this right?");
+  await page.getByRole("button", { name: "Add" }).click();
+  await expect(page.locator(".note")).toBeFocused();
+  await press(page, "ArrowRight"); // to the end of the text (on a Mac, End only scrolls)
+  await press(page, "Enter");
+  await openMath(page);
+  await keys(page, "y=x2");
+  await press(page, "Enter");
+  await page.evaluate(() => window.__horseAction?.("graph" as never));
+
+  await page.getByRole("navigation", { name: "Sidebar decks" }).getByRole("button", { name: "Navigator" }).click();
+  const tree = page.getByRole("tree", { name: "Document contents" });
+  await expect(tree.getByRole("treeitem", { name: /Graphs/ })).toContainText("1");
+  await expect(tree.getByRole("treeitem", { name: "is this right?" })).toBeVisible();
+  await tree.getByRole("treeitem", { name: "is this right?" }).click();
+  expect(await page.evaluate(() => window.getSelection()?.toString())).toBe("check me");
+});

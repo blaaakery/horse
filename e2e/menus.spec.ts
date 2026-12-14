@@ -124,3 +124,13 @@ test("Copy as LaTeX outside a formula says what to do", async ({ page }) => {
   await menu(page, "math.copyLatex");
   await expect(page.getByText("Put the cursor in a formula")).toBeVisible();
 });
+
+test("after a dialog closes, typing goes straight into the page", async ({ page }) => {
+  await openNote(page);
+  await keys(page, "word");
+  await menu(page, "tools.wordCount");
+  await page.getByRole("button", { name: "Close" }).click();
+  await expect(page.locator(".note")).toBeFocused();
+  await keys(page, "s");
+  await expect(page.locator(".note")).toHaveText("words");
+});

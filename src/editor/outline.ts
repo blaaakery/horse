@@ -1,5 +1,5 @@
-// The Navigator's view of a note: its headings and its equations, in page
-// order, each with its position so a click can jump there.
+// The Navigator's view of a note: its headings, equations, graphs and
+// comments, in page order, each with its position so a click can jump there.
 //
 // It reads only what it needs from the document (`descendants`), so it can be
 // tested without an editor.
@@ -17,32 +17,71 @@ export interface OutlineEquation {
   pos: number;
 }
 
+export interface OutlineGraph {
+  /** The first expression's LaTeX, for the preview. */
+  latex: string;
+  pos: number;
+}
+
+export interface OutlineComment {
+  /** What the comment says. */
+  text: string;
+  /** The text it's attached to. */
+  quote: string;
+  from: number;
+  to: number;
+}
+
 export interface Outline {
   headings: OutlineHeading[];
   equations: OutlineEquation[];
+  graphs: OutlineGraph[];
+  comments: OutlineComment[];
 }
 
-export const EMPTY_OUTLINE: Outline = { headings: [], equations: [] };
+export const EMPTY_OUTLINE: Outline = { headings: [], equations: [], graphs: [], comments: [] };
 
 /** The part of a ProseMirror node this file uses. */
 export interface OutlineNode {
   type: { name: string };
   attrs: Record<string, unknown>;
   textContent: string;
+  isText?: boolean;
+  text?: string;
+  marks?: readonly { type: { name: string }; attrs: Record<string, unknown> }[];
 }
 export interface OutlineSource {
   descendants(visit: (node: OutlineNode, pos: number) => boolean | void): void;
 }
 
 export function outlineOf(doc: OutlineSource): Outline {
-  const out: Outline = { headings: [], equations: [] };
+  const out: Outline = { headings: [], equations: [], graphs: [], comments: [] };
   doc.descendants((node, pos) => {
     const name = node.type.name;
+    if (node.isText) {
+      const comment = node.marks?.find((m) => m.type.name === "comment");
+      const text = String(comment?.attrs.text ?? "");
+      if (comment && text) {
+        const end = pos + (node.text?.length ?? 0);
+        const last = out.comments[out.comments.length - 1];
+        // One comment can span several text pieces (bold in the middle…): join them.
+        if (last && last.text === text && last.to === pos) {
+          last.to = end;
+          last.quote += node.text ?? "";
+        } else out.comments.push({ text, quote: node.text ?? "", from: pos, to: end });
+      }
+      return false;
+    }
+    if (name === "graphBlock") {
+      const exprs = Array.isArray(node.attrs.expressions) ? (node.attrs.expressions as { latex?: unknown }[]) : [];
+      out.graphs.push({ latex: String(exprs[0]?.latex ?? ""), pos });
+      return false;
+    }
     if (name === "heading") {
       const text = node.textContent.trim();
       // An empty heading has nothing to show or to jump to.
       if (text) out.headings.push({ level: Number(node.attrs.level) || 1, text, pos });
-      return false; // nothing inside a heading is a heading
+      return true; // look inside for comments (nothing inside a heading is a heading)
     }
     if (name === "inlineMath" || name === "displayMath") {
       const latex = String(node.attrs.latex ?? "");
@@ -59,6 +98,10 @@ export function sameOutline(a: Outline, b: Outline): boolean {
   return (
     a.headings.length === b.headings.length &&
     a.equations.length === b.equations.length &&
+    a.graphs.length === b.graphs.length &&
+    a.comments.length === b.comments.length &&
+    a.graphs.every((g, i) => g.latex === b.graphs[i].latex && g.pos === b.graphs[i].pos) &&
+    a.comments.every((c, i) => c.text === b.comments[i].text && c.from === b.comments[i].from && c.to === b.comments[i].to) &&
     a.headings.every((h, i) => h.text === b.headings[i].text && h.level === b.headings[i].level && h.pos === b.headings[i].pos) &&
     a.equations.every((q, i) => q.latex === b.equations[i].latex && q.pos === b.equations[i].pos)
   );

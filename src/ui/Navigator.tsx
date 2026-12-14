@@ -1,5 +1,5 @@
 // The Navigator deck (mockup Navigator.dc.html): the note's headings and
-// equations as a tree. Click an item to jump to it. Graphs, diagrams, tables,
+// equations, graphs and comments as a tree. Click an item to jump to it. Diagrams, tables,
 // images, the search box and the promote/demote buttons come in later steps.
 import { useState, type MouseEvent } from "react";
 import { adjacentEquation } from "../editor/outline";
@@ -10,9 +10,13 @@ import { Formula } from "./Formula";
 import { Icon } from "./icons";
 import "./Navigator.css";
 
-export type JumpTarget = { kind: "heading"; pos: number } | { kind: "equation"; pos: number };
+export type JumpTarget =
+  | { kind: "heading"; pos: number }
+  | { kind: "equation"; pos: number }
+  | { kind: "graph"; pos: number }
+  | { kind: "comment"; from: number; to: number };
 
-type Category = "headings" | "equations";
+type Category = "headings" | "equations" | "graphs" | "comments";
 
 // Clicking a row must not take the cursor out of the page.
 const keepEditorFocus = (e: MouseEvent) => e.preventDefault();
@@ -25,6 +29,10 @@ export function Navigator(props: { live: LiveOutline; onJump: (target: JumpTarge
   const outline = {
     headings: props.live.outline.headings.filter((h) => h.text.toLowerCase().includes(words)),
     equations: props.live.outline.equations.filter((q) => equationMatches(q.latex, query)),
+    graphs: props.live.outline.graphs.filter((g) => !query || equationMatches(g.latex, query)),
+    comments: props.live.outline.comments.filter(
+      (c) => c.text.toLowerCase().includes(words) || c.quote.toLowerCase().includes(words),
+    ),
   };
   const from = selectedEquation >= 0 ? selectedEquation : caret;
   const previous = adjacentEquation(outline.equations, from, -1);
@@ -125,6 +133,43 @@ export function Navigator(props: { live: LiveOutline; onJump: (target: JumpTarge
                 onClick={() => props.onJump({ kind: "equation", pos: q.pos })}
               >
                 <Formula latex={q.latex} />
+              </button>
+            ))
+          ))}
+        {header("graphs", "Graphs", outline.graphs.length)}
+        {!closed.has("graphs") &&
+          (outline.graphs.length === 0 ? (
+            <p className="nav__none">{query ? "No graphs match." : "No graphs yet. Insert ▸ Graph plots a formula."}</p>
+          ) : (
+            outline.graphs.map((g) => (
+              <button
+                key={g.pos}
+                type="button"
+                role="treeitem"
+                className="nav__row nav__item"
+                onMouseDown={keepEditorFocus}
+                onClick={() => props.onJump({ kind: "graph", pos: g.pos })}
+              >
+                {g.latex ? <Formula latex={g.latex} /> : "Graph"}
+              </button>
+            ))
+          ))}
+        {header("comments", "Comments", outline.comments.length)}
+        {!closed.has("comments") &&
+          (outline.comments.length === 0 ? (
+            <p className="nav__none">{query ? "No comments match." : "No comments yet. Insert ▸ Comment adds one."}</p>
+          ) : (
+            outline.comments.map((c) => (
+              <button
+                key={c.from}
+                type="button"
+                role="treeitem"
+                className="nav__row nav__item nav__comment user-text"
+                title={`On “${c.quote}”`}
+                onMouseDown={keepEditorFocus}
+                onClick={() => props.onJump({ kind: "comment", from: c.from, to: c.to })}
+              >
+                {c.text}
               </button>
             ))
           ))}
