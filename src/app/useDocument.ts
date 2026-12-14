@@ -167,6 +167,8 @@ export function useDocument(editor: Editor | null): DocumentApi {
         return void done(session.saveAs());
       case "file.exportPdf":
         return void done(session.exportPdf());
+      case "file.exportLatex":
+        return void done(session.exportLatex());
       case "app.quit":
         // Closing the window asks about unsaved changes; the app ends with its last window.
         return void done(import("@tauri-apps/api/window").then(({ getCurrentWindow }) => getCurrentWindow().close()));

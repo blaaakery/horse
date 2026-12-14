@@ -50,6 +50,8 @@ function setup(options: { unsaved?: UnsavedChoice; autosave?: boolean } = {}) {
     removeStall: () => Promise.resolve(),
     renameNote: (p: string) => Promise.resolve(p),
     confirm: () => Promise.resolve(true),
+    pickSaveFile: (suggested: string, ext: string) => (log.dialogs.push(`${ext}:${suggested}`), Promise.resolve(`/out/${suggested}.${ext}`)),
+    writeText: (p: string, text: string) => (disk.set(p, new TextEncoder().encode(text)), Promise.resolve()),
     pickSavePdf: (suggested) => (log.dialogs.push(`pdf:${suggested}`), Promise.resolve(nextPdf)),
     exportPdf: (p) => (pdfFails ? Promise.reject(new Error("no room")) : (log.pdfs.push(p), Promise.resolve())),
     pickOpen: () => (log.dialogs.push("open"), Promise.resolve(nextOpen)),
@@ -110,6 +112,18 @@ describe("a new session", () => {
     expect(calls).toBe(1);
     t.type("hello!"); // already changed: nothing new to announce
     expect(calls).toBe(1);
+  });
+});
+
+describe("Export as LaTeX", () => {
+  it("asks where, suggesting the note's name, and writes a .tex document with the text", async () => {
+    const t = setup();
+    t.type("Kepler's laws");
+    expect(await t.session.exportLatex()).toBe(true);
+    expect(t.log.dialogs).toEqual(["tex:Untitled"]);
+    const tex = new TextDecoder().decode(t.disk.get("/out/Untitled.tex"));
+    expect(tex).toContain("\\begin{document}");
+    expect(tex).toContain("Kepler's laws");
   });
 });
 

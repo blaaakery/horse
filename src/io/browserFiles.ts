@@ -56,6 +56,18 @@ export const browserFiles: FileBackend = {
   // No dialog to show: the browser's download takes the suggested name.
   pickSave: (suggestedName) => Promise.resolve(`${suggestedName}.${NOTE_EXTENSION}`),
 
+  pickSaveFile: (suggestedName, extension) => Promise.resolve(`${suggestedName}.${extension}`),
+
+  writeText(path, text) {
+    const url = URL.createObjectURL(new Blob([text], { type: "text/plain" }));
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = path;
+    link.click();
+    URL.revokeObjectURL(url);
+    return Promise.resolve();
+  },
+
   async read(path) {
     const file = picked.get(path);
     if (!file) throw new Error(`${path} was not picked in this session.`);

@@ -58,6 +58,10 @@ export interface FileBackend {
   pickSave(suggestedName: string): Promise<string | null>;
   /** Show the Save dialog for a PDF, suggesting `suggestedName`. Returns the path, or null if cancelled. */
   pickSavePdf(suggestedName: string): Promise<string | null>;
+  /** Show the Save dialog for another kind of file (".tex"…), suggesting `suggestedName`. Null if cancelled. */
+  pickSaveFile(suggestedName: string, extension: string, description: string): Promise<string | null>;
+  /** Write a text file (an export such as .tex). */
+  writeText(path: string, text: string): Promise<void>;
   /** Write the note on screen to `path` as a PDF (D-018). Rejects with a plain message if it can't. */
   exportPdf(path: string): Promise<void>;
   read(path: string): Promise<Uint8Array>;

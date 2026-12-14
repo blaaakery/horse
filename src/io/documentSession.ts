@@ -9,6 +9,7 @@ import type { JSONContent } from "@tiptap/core";
 import { baseName, type FileBackend } from "./files";
 import type { RecentStore } from "./recent";
 import { HorseNoteError, newMeta, readHorseNote, writeHorseNote, type HorseNoteMeta } from "./horseNote";
+import { toLatexDocument } from "./latexExport";
 
 /** The two things the session needs from the editor. */
 export interface EditorLike {
@@ -158,6 +159,19 @@ export class DocumentSession {
       return true;
     } catch (error) {
       await this.files.showError(`Couldn’t export “${this.state.name}” as a PDF.\n${describe(error)}`);
+      return false;
+    }
+  }
+
+  /** File ▸ Export as LaTeX…: asks where, then writes the note as a .tex file. False if cancelled or it failed. */
+  async exportLatex(): Promise<boolean> {
+    const path = await this.files.pickSaveFile(this.state.name, "tex", "LaTeX document");
+    if (!path) return false;
+    try {
+      await this.files.writeText(path, toLatexDocument(this.editor.getJSON(), this.state.name));
+      return true;
+    } catch (error) {
+      await this.files.showError(`Couldn’t export “${this.state.name}” as LaTeX.\n${describe(error)}`);
       return false;
     }
   }

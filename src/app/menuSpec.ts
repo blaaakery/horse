@@ -31,6 +31,7 @@ export type AppCommandId =
   | "file.save"
   | "file.saveAs"
   | "file.exportPdf"
+  | "file.exportLatex"
   | "view.sidebar"
   | "view.navigator"
   | "app.quit"
@@ -123,6 +124,7 @@ export const MENU: TopMenu[] = [
       command("file.saveAs", "Save As…", "CmdOrCtrl+Shift+S"),
       sep,
       command("file.exportPdf", "Export as PDF…"),
+      command("file.exportLatex", "Export as LaTeX…"),
       command("file.print", "Print…", "CmdOrCtrl+P"),
       sep,
       { type: "native", item: "CloseWindow" },

@@ -165,6 +165,15 @@ export const tauriFiles: FileBackend = {
     });
   },
 
+  async pickSaveFile(suggestedName, extension, description) {
+    return save({
+      defaultPath: await join(await stallsRoot(), `${suggestedName}.${extension}`),
+      filters: [{ name: description, extensions: [extension] }],
+    });
+  },
+
+  writeText: (path, text) => writeTextFile(path, text),
+
   // The Rust side (src-tauri/src/pdf.rs) prints the window's page into the file.
   exportPdf: (path) => invoke("export_pdf", { path, page: pageSetup(loadPrefs()) }),
 
