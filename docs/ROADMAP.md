@@ -44,12 +44,14 @@ Steps (each one runs on its own; see D-018 and D-019 in DECISIONS.md):
 
 All file access goes through `src/io/files.ts`, with a stand-in for the plain browser, so Playwright can still test saving and opening.
 
-## Milestone 4: Sidebar and Navigator
-- Right sidebar with deck tabs (Properties, Styles, Navigator, Math) (Started: the empty sidebar shell is in: a 250 px deck and a 30 px tab strip, open the first time, then remembered; View ▸ Sidebar (⌥⌘S) hides it and View ▸ Navigator (F5) opens the Navigator deck. Navigator deck: Headings (indented by level) and Equations (typeset) with counts; click to jump; the heading you are under is highlighted; categories fold. Previous/next equation buttons step through the equations; the find box narrows headings and equations by what is written or by a command word ("integral" finds ∫). Graphs/diagrams/tables/images and promote/demote come later. The other decks have no panels yet. Gallery from DESIGN.md is left out until it has a use.)
-- Properties deck: Character, Paragraph, Math, Page panels
-- Navigator: headings and equations tree, previous/next equation, search inside equations
+## Milestone 4: Sidebar and Navigator (done)
+- Right sidebar with deck tabs (Properties, Styles, Navigator, Math). (Done: a 250 px deck and a 30 px tab strip, open the first time, then remembered; View ▸ Sidebar (⌥⌘S) hides it and View ▸ Navigator (F5) opens the Navigator deck. Gallery from DESIGN.md is left out until it has a use.)
+- Properties deck: Character, Paragraph, Math, Page panels. (Done: panels fold with ▼/▶. Character: font, size, B I U, following the caret. Paragraph: space above and below in inches with ▲▼, line spacing. Math: a Text | Math switch, autocomplete / italic variables / upright function names switches (src/math/mathSettings.ts), and the 8 most recently used commands (click to insert). Page: Letter or A4 and margins, shared with Format ▸ Page Style….)
+- Styles deck. (Done: the paragraph styles, each previewed in its own look; the current one is highlighted; click to apply.)
+- Navigator: headings and equations tree, previous/next equation, search inside equations. (Done: Headings (indented by level) and Equations (typeset) with counts; click to jump; the heading you are under is highlighted; categories fold; previous/next equation buttons; the find box narrows by what is written or by a command word ("integral" finds ∫). Graphs/diagrams/tables/images and promote/demote come later.)
+- Math deck (added): a searchable dictionary of every code you can type, click to insert.
 
-(Menus, done early at the owner's request, D-025: every menu item works except Graph and Diagram, which are their own milestones. That includes Find & Replace, Print, tables, links, comments, images, Page Style and a Math Dictionary in the Math deck.)
+(Menus, done early at the owner's request, D-025: every menu item works except Graph and Diagram, which are their own milestones. That includes Find & Replace, Print, tables, links, comments, images, Page Style and the Math Dictionary.)
 
 ## Milestone 5: Focus and polish
 - Full Screen mode with a floating toolbar: Math Mode, session timer, session word count, Exit

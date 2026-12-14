@@ -18,6 +18,10 @@ export interface Prefs {
   /** Paper and margins (Format ▸ Page Style…), used on screen, for Print and for PDF. */
   paper: PaperSize;
   marginInches: number;
+  /** Properties deck ▸ Math: see src/math/mathSettings.ts. */
+  mathAutocomplete: boolean;
+  mathItalicVariables: boolean;
+  mathUprightFunctions: boolean;
 }
 
 export const DEFAULT_PREFS: Prefs = {
@@ -27,6 +31,9 @@ export const DEFAULT_PREFS: Prefs = {
   zoom: 100,
   paper: "letter",
   marginInches: 1,
+  mathAutocomplete: true,
+  mathItalicVariables: true,
+  mathUprightFunctions: true,
 };
 
 /** The zoom steps, like Writer's. */
@@ -67,6 +74,9 @@ export function loadPrefs(storage: ThemeStorage | undefined = browserStorage()):
       marginInches: MARGIN_CHOICES.includes(s.marginInches as (typeof MARGIN_CHOICES)[number])
         ? (s.marginInches as number)
         : DEFAULT_PREFS.marginInches,
+      mathAutocomplete: bool(s.mathAutocomplete, DEFAULT_PREFS.mathAutocomplete),
+      mathItalicVariables: bool(s.mathItalicVariables, DEFAULT_PREFS.mathItalicVariables),
+      mathUprightFunctions: bool(s.mathUprightFunctions, DEFAULT_PREFS.mathUprightFunctions),
     };
   } catch {
     // Storage can throw, or hold something that isn't JSON. Use the defaults.

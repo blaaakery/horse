@@ -3,6 +3,7 @@ import { MathfieldElement } from "mathlive";
 // Bundled by Vite, so the math fonts work offline and inside the app package.
 import "mathlive/fonts.css";
 import { watchArrows } from "./vectorArrow";
+import { mathSettings, onMathSettings } from "./mathSettings";
 
 // Fonts come from the CSS import above, so MathLive shouldn't try to load
 // its own copy. Keypress sounds are off: clicks while typing are a distraction.
@@ -29,6 +30,7 @@ export function createMathField(latex: string): MathfieldElement {
   // case 5 wants the caret to stay in it (r^2 then Tab or → to leave).
   mf.smartSuperscript = false;
   mf.value = latex;
+
   // These throw "Mathfield not mounted" if set earlier, so wait for MathLive's
   // `mount` event (fired when the field is attached to the page).
   mf.addEventListener(
@@ -36,6 +38,11 @@ export function createMathField(latex: string): MathfieldElement {
     () => {
       mf.menuItems = [];
       mf.inlineShortcuts = {};
+      // Math panel ▸ Italic variables (the field follows the switch while it's on the page).
+      const letters = () => (mf.letterShapeStyle = mathSettings().italicVariables ? "tex" : "upright");
+      letters();
+      const stopListening = onMathSettings(letters);
+      mf.addEventListener("unmount", stopListening, { once: true });
       if (mf.shadowRoot) watchArrows(mf.shadowRoot); // centers \vec's arrow over what's under it
     },
     { once: true },

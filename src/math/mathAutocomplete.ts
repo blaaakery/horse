@@ -2,6 +2,8 @@
 // reads the letters before the caret, shows the list, inserts structures.
 import type { MathfieldElement } from "mathlive";
 import { decide, functionAtEnd, replacementAt } from "./autocomplete";
+import { mathSettings } from "./mathSettings";
+import { noteRecentMath } from "./recentMath";
 import { REPLACEMENTS, TRIGGERS, type Trigger } from "./commands";
 import type { MathSlots } from "./mathSlots";
 
@@ -65,7 +67,7 @@ export class MathAutocomplete {
     private readonly onChange: () => void,
     /** Tracks the slots of what we insert, for Tab. */
     private readonly slots: MathSlots,
-    private readonly triggers: readonly Trigger[] = TRIGGERS,
+    private readonly allTriggers: readonly Trigger[] = TRIGGERS,
     private readonly replacements: Readonly<Record<string, string>> = REPLACEMENTS,
   ) {
     this.seen = mf.value;
@@ -73,6 +75,11 @@ export class MathAutocomplete {
 
   /** The field's value the last time we looked at it (see flush). */
   private seen: string;
+
+  /** The words that count right now: function names drop out when the Math panel turns them off. */
+  private get triggers(): readonly Trigger[] {
+    return mathSettings().uprightFunctions ? this.allTriggers : this.allTriggers.filter((t) => t.kind !== "function");
+  }
 
   get isOpen(): boolean {
     return this.open;
@@ -127,6 +134,12 @@ export class MathAutocomplete {
     // edit, after which ⌘Z means ordinary undo again.
     if (this.restore && this.mf.value !== this.restore.after) this.restore = null;
 
+    // Math panel ▸ Autocomplete commands off: letters stay letters (replacements like * -> · still work).
+    if (!mathSettings().autocomplete) {
+      this.close();
+      this.applyReplacement();
+      return;
+    }
     if (this.retro()) return;
     if (this.applyReplacement()) return;
 
@@ -301,6 +314,7 @@ export class MathAutocomplete {
     this.barrier = 0;
     this.dismissedAt = null;
     this.restore = { before, after: this.mf.value, start: from, end: to };
+    if (t.kind !== "function") noteRecentMath(t.trigger);
     this.auto =
       t.kind === "greek" && !after && !lead ? { letters, trigger: t, start: from, end: this.mf.position } : null;
     this.onChange();

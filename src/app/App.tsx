@@ -7,6 +7,7 @@ import { useOutline } from "../editor/useOutline";
 import { ACTIONS, type ActionId } from "../editor/actions";
 import { insertMath } from "../editor/insertMath";
 import { pickImage } from "../editor/image";
+import { setMathSettings } from "../math/mathSettings";
 import { useTheme } from "../theme/useTheme";
 import { BrandBar } from "../ui/BrandBar";
 import { FindBar } from "../ui/FindBar";
@@ -95,6 +96,17 @@ export function App() {
     setNotice(text);
     setDialog("notice");
   };
+
+  // The Math panel's switches, for the math fields (which live outside React).
+  useEffect(
+    () =>
+      setMathSettings({
+        autocomplete: prefs.mathAutocomplete,
+        italicVariables: prefs.mathItalicVariables,
+        uprightFunctions: prefs.mathUprightFunctions,
+      }),
+    [prefs.mathAutocomplete, prefs.mathItalicVariables, prefs.mathUprightFunctions],
+  );
 
   // Spelling (Tools ▸ Check Spelling While Typing) is an attribute on the page.
   useEffect(() => {
@@ -244,6 +256,10 @@ export function App() {
               outline={outline}
               onJump={jump}
               onInsertMath={(entry) => editor && insertMath(editor, entry.trigger)}
+              editor={editor}
+              mode={mode}
+              prefs={prefs}
+              onPrefs={setPrefs}
             />
           )}
         </div>
