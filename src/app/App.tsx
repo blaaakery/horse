@@ -11,6 +11,7 @@ import { setMathSettings } from "../math/mathSettings";
 import { useTheme } from "../theme/useTheme";
 import { BrandBar } from "../ui/BrandBar";
 import { FindBar } from "../ui/FindBar";
+import { FocusBar } from "../ui/FocusBar";
 import { FormattingToolbar } from "../ui/FormattingToolbar";
 import { Page } from "../ui/Page";
 import type { JumpTarget } from "../ui/Navigator";
@@ -29,7 +30,7 @@ import { ShortcutsDialog } from "../ui/dialogs/ShortcutsDialog";
 import { SpecialCharacterDialog } from "../ui/dialogs/SpecialCharacterDialog";
 import { TableDialog } from "../ui/dialogs/TableDialog";
 import { WordCountDialog } from "../ui/dialogs/WordCountDialog";
-import { currentLatex, printNote, toggleFullScreen } from "./commands";
+import { currentLatex, printNote, setWindowFullScreen } from "./commands";
 import { inTauri } from "./inTauri";
 import { PAPER, loadPrefs, savePrefs, stepZoom, type Prefs } from "./prefs";
 import { loadSidebarPrefs, saveSidebarPrefs } from "./sidebarPrefs";
@@ -88,6 +89,17 @@ export function App() {
   const [dialog, setDialog] = useState<DialogId | null>(null);
   const [notice, setNotice] = useState("");
   const [findOpen, setFindOpen] = useState(false);
+  // Focus mode (View ▸ Full Screen): the page alone. Words are counted from when it started.
+  const [focus, setFocus] = useState<{ wordsAtStart: number } | null>(null);
+  const enterFocus = () => {
+    setFocus({ wordsAtStart: stats.words });
+    void setWindowFullScreen(true).catch(failed("Full screen"));
+  };
+  const exitFocus = useCallback(() => {
+    setFocus(null);
+    void setWindowFullScreen(false).catch((err: unknown) => console.error("Leaving full screen failed", err));
+    editor?.commands.focus();
+  }, [editor]);
   const closeDialog = useCallback(() => {
     setDialog(null);
     editor?.commands.focus();
@@ -169,7 +181,7 @@ export function App() {
       case "view.zoomReset":
         return setPrefs({ ...prefs, zoom: 100 });
       case "view.fullScreen":
-        return void toggleFullScreen().catch(failed("Full screen"));
+        return focus ? exitFocus() : enterFocus();
       case "tools.spelling":
         return setPrefs({ ...prefs, spellcheck: !prefs.spellcheck });
       case "edit.find":
@@ -237,7 +249,28 @@ export function App() {
   return (
     <>
       {/* inert: while the Start Center is open, the page underneath can't take focus or keys. */}
-      <div className={prefs.formattingMarks ? "app app--marks" : "app"} inert={startOpen}>
+      <div
+        className={[
+          "app",
+          prefs.formattingMarks && "app--marks",
+          focus && "app--focus",
+          focus && prefs.focusDim && "app--dim",
+        ]
+          .filter(Boolean)
+          .join(" ")}
+        inert={startOpen}
+      >
+        {editor && focus && (
+          <FocusBar
+            editor={editor}
+            mode={mode}
+            words={stats.words}
+            wordsAtStart={focus.wordsAtStart}
+            dim={prefs.focusDim}
+            onDim={(dim) => setPrefs({ ...prefs, focusDim: dim })}
+            onExit={exitFocus}
+          />
+        )}
         <BrandBar onBarn={() => setStartOpen(true)} />
         {editor && <FormattingToolbar editor={editor} mode={mode} />}
         {editor && findOpen && <FindBar editor={editor} onClose={() => setFindOpen(false)} />}

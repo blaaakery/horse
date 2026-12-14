@@ -11,6 +11,7 @@ import Subscript from "@tiptap/extension-subscript";
 import { TableKit } from "@tiptap/extension-table";
 import { Comment } from "./comment";
 import { Find } from "./find";
+import { FocusDim } from "./focusDim";
 import { Image } from "./image";
 import { LineSpacing } from "./lineSpacing";
 import { LinkClick } from "./linkClick";
@@ -64,5 +65,6 @@ export function noteExtensions(): Extensions {
     LineSpacing,
     LinkClick,
     Find,
+    FocusDim,
   ];
 }

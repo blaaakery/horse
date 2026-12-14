@@ -1,0 +1,101 @@
+/* Focus mode: the page alone, plus a small floating toolbar at the top left. */
+.focusbar {
+  position: fixed;
+  left: 16px;
+  top: 16px;
+  z-index: 60;
+  display: flex;
+  align-items: center;
+  gap: 1px;
+  padding: 3px;
+  background: var(--horse-tool);
+  border: 1px solid var(--horse-border);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
+  color: var(--horse-text);
+  font-size: 12px;
+}
+.focusbar__title {
+  padding: 0 6px;
+  color: var(--horse-dim);
+}
+.focusbar__btn,
+.focusbar__menu button {
+  height: 22px;
+  padding: 0 7px;
+  border: 1px solid transparent;
+  border-radius: var(--horse-radius-max);
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: default;
+}
+.focusbar__btn:hover,
+.focusbar__menu button:hover {
+  border-color: var(--horse-border);
+}
+.focusbar__btn[aria-pressed="true"] {
+  background: var(--horse-pressed);
+  border-color: var(--horse-border);
+}
+.focusbar__btn--done {
+  color: var(--horse-brand);
+  font-weight: 600;
+}
+.focusbar__sep {
+  width: 1px;
+  height: 16px;
+  margin: 0 3px;
+  background: var(--horse-border);
+}
+.focusbar__timer {
+  position: relative;
+}
+.focusbar__menu {
+  position: absolute;
+  left: 0;
+  top: 26px;
+  display: flex;
+  flex-direction: column;
+  padding: 3px;
+  background: var(--horse-tool);
+  border: 1px solid var(--horse-border);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
+}
+.focusbar__menu button {
+  text-align: left;
+  white-space: nowrap;
+}
+.focusbar__words {
+  padding: 0 6px;
+  font-variant-numeric: tabular-nums;
+}
+.focusbar__dim {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 0 6px;
+}
+
+/* What focus mode hides: everything but the page. */
+.app--focus .brandbar,
+.app--focus .fmtbar,
+.app--focus .findbar,
+.app--focus .sidebar,
+.app--focus .statusbar {
+  display: none;
+}
+.app--focus .app__document {
+  padding-top: 56px; /* room for the floating toolbar */
+}
+
+/* Dim earlier paragraphs (focusDim.ts marks them), only in focus mode with dimming on. */
+.app--focus.app--dim .note > .is-earlier {
+  opacity: 0.45;
+  transition: opacity 0.2s;
+}
+
+@media print {
+  .focusbar {
+    display: none;
+  }
+}

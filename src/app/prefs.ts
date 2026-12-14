@@ -22,6 +22,8 @@ export interface Prefs {
   mathAutocomplete: boolean;
   mathItalicVariables: boolean;
   mathUprightFunctions: boolean;
+  /** Focus mode fades the paragraphs before the one you're writing. */
+  focusDim: boolean;
 }
 
 export const DEFAULT_PREFS: Prefs = {
@@ -34,6 +36,7 @@ export const DEFAULT_PREFS: Prefs = {
   mathAutocomplete: true,
   mathItalicVariables: true,
   mathUprightFunctions: true,
+  focusDim: true,
 };
 
 /** The zoom steps, like Writer's. */
@@ -77,6 +80,7 @@ export function loadPrefs(storage: ThemeStorage | undefined = browserStorage()):
       mathAutocomplete: bool(s.mathAutocomplete, DEFAULT_PREFS.mathAutocomplete),
       mathItalicVariables: bool(s.mathItalicVariables, DEFAULT_PREFS.mathItalicVariables),
       mathUprightFunctions: bool(s.mathUprightFunctions, DEFAULT_PREFS.mathUprightFunctions),
+      focusDim: bool(s.focusDim, DEFAULT_PREFS.focusDim),
     };
   } catch {
     // Storage can throw, or hold something that isn't JSON. Use the defaults.

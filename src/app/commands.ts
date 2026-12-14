@@ -12,16 +12,17 @@ export async function printNote(prefs: Prefs): Promise<void> {
   await invoke("print_page", { page: pageSetup(prefs) });
 }
 
-/** View ▸ Full Screen. */
-export async function toggleFullScreen(): Promise<void> {
+/** The window's own full screen, on or off (focus mode turns it on with itself). */
+export async function setWindowFullScreen(on: boolean): Promise<void> {
   if (inTauri()) {
     const { getCurrentWindow } = await import("@tauri-apps/api/window");
     const w = getCurrentWindow();
-    await w.setFullscreen(!(await w.isFullscreen()));
-  } else if (document.fullscreenElement) {
+    if ((await w.isFullscreen()) !== on) await w.setFullscreen(on);
+  } else if (on && !document.fullscreenElement) {
+    // Browsers only allow this right after a click or key; if refused, focus mode still works in the window.
+    await document.documentElement.requestFullscreen().catch(() => undefined);
+  } else if (!on && document.fullscreenElement) {
     await document.exitFullscreen();
-  } else {
-    await document.documentElement.requestFullscreen();
   }
 }
 

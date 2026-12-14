@@ -53,10 +53,10 @@ All file access goes through `src/io/files.ts`, with a stand-in for the plain br
 
 (Menus, done early at the owner's request, D-025: every menu item works except Graph and Diagram, which are their own milestones. That includes Find & Replace, Print, tables, links, comments, images, Page Style and the Math Dictionary.)
 
-## Milestone 5: Focus and polish
-- Full Screen mode with a floating toolbar: Math Mode, session timer, session word count, Exit
-- Optional dimming of earlier paragraphs
-- Copy equation as LaTeX; export `.tex`
+## Milestone 5: Focus and polish (done)
+- Full Screen mode with a floating toolbar: Math Mode, session timer, session word count, Exit. (Done: View ▸ Full Screen (⌃⌘F) hides everything but the page and turns on the window's full screen; the floating toolbar has × (or Esc in Text Mode), Σ Math Mode, an opt-in timer of 10/15/25/45/60 minutes that shows time left and says "time's up" at zero, and words written this session.)
+- Optional dimming of earlier paragraphs. (Done: on by default in focus mode, switch on the toolbar, remembered.)
+- Copy equation as LaTeX; export `.tex`. (Done: Math ▸ Copy as LaTeX (⇧⌘C); File ▸ Export as LaTeX… writes a .tex document that compiles with pdflatex: sections, bold/italic/underline/strike, lists, quotes, links, tables, inline `$…$` and display `\[…\]` math. Images and comments aren't exported.)
 
 ## Milestone 6: Graphs
 - Graph block that plots an equation from the note (function and polar first)
