@@ -98,6 +98,10 @@ function block(n: JSONContent): string {
       return "\\noindent\\rule{\\linewidth}{0.4pt}";
     case "table":
       return table(n);
+    case "graphBlock": {
+      const exprs = Array.isArray(n.attrs?.expressions) ? (n.attrs.expressions as { latex?: string }[]) : [];
+      return exprs.map((e) => `% graph of: ${String(e.latex ?? "").replace(/\n/g, " ")}`).join("\n") || "% graph";
+    }
     case "image":
       return `% image: ${escapeLatex(String(n.attrs?.alt || "picture"))} (not exported)`;
     default:

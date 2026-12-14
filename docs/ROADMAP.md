@@ -58,10 +58,10 @@ All file access goes through `src/io/files.ts`, with a stand-in for the plain br
 - Optional dimming of earlier paragraphs. (Done: on by default in focus mode, switch on the toolbar, remembered.)
 - Copy equation as LaTeX; export `.tex`. (Done: Math ▸ Copy as LaTeX (⇧⌘C); File ▸ Export as LaTeX… writes a .tex document that compiles with pdflatex: sections, bold/italic/underline/strike, lists, quotes, links, tables, inline `$…$` and display `\[…\]` math. Images and comments aren't exported.)
 
-## Milestone 6: Graphs
-- Graph block that plots an equation from the note (function and polar first)
-- Graph deck: expressions, sliders for free variables, axes and grid options
-- Two-way link: editing the note's equation updates the graph
+## Milestone 6: Graphs (done)
+- Graph block that plots an equation from the note (function and polar first). (Done: Insert ▸ Graph plots the selected formula, or the nearest one above the caret, on its own line below it. y = f(x), f(x) = …, bare expressions, and polar r = f(θ); polar graphs fit themselves around the focus with equal scales. Curves break at gaps and asymptotes. A formula horse can't graph says why under the graph.)
+- Graph deck: expressions, sliders for free variables, axes and grid options. (Done as the Properties deck's Graph panels, shown when a graph is selected: Expressions (editable, add, remove), Variables (slider, value, range per free letter), Axes and Grid (x and y ranges, grid), Position and Size.)
+- Two-way link: editing the note's equation updates the graph. (Done: the graph follows its formula as you type; editing the expression in the Graph panel edits the formula in the note.)
 
 ## Later
 Diagrams, custom commands, equation numbering and cross-references, templates, `.docx` export, sync.

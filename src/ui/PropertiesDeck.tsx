@@ -13,6 +13,9 @@ import { onRecentMath, recentMath } from "../math/recentMath";
 import { MARGIN_CHOICES, PAPER, type PaperSize, type Prefs } from "../app/prefs";
 import { ComboBox, ToolButton } from "./controls";
 import { Formula } from "./Formula";
+import { GraphPanels } from "./GraphPanels";
+import { readGraph } from "../graph/graphModel";
+import { NodeSelection } from "@tiptap/pm/state";
 import "./PropertiesDeck.css";
 
 const FONT_OPTIONS = FONTS.map((f) => ({ value: f, label: f }));
@@ -107,12 +110,23 @@ export function PropertiesDeck({ editor, mode, prefs, onPrefs }: { editor: Edito
   const ch = useEditorState({ editor, selector: ({ editor: e }) => readToolbarState(e), equalityFn: sameToolbarState });
   const para = useEditorState({ editor, selector: ({ editor: e }) => readParagraph(e), equalityFn: sameParagraph });
   const recent = useSyncExternalStore(onRecentMath, recentMath);
+  // A selected graph turns this deck into the Graph panels, like Writer's contextual sidebar.
+  const graphSel = useEditorState({
+    editor,
+    selector: ({ editor: e }) => {
+      const s = e.state.selection;
+      return s instanceof NodeSelection && s.node.type.name === "graphBlock" ? { pos: s.from, attrs: s.node.attrs } : null;
+    },
+    equalityFn: (a, b) => a === b || (!!a && !!b && a.pos === b.pos && a.attrs === b.attrs),
+  });
   const set = <K extends keyof Prefs>(key: K, value: Prefs[K]) => onPrefs({ ...prefs, [key]: value });
 
   const toMath = () => {
     if (mode !== "math") editor.commands.toggleMathMode();
   };
   const toText = () => editor.storage.inlineMath.modes.active?.leave("forward");
+
+  if (graphSel) return <GraphPanels editor={editor} pos={graphSel.pos} graph={readGraph(graphSel.attrs)} />;
 
   return (
     <div className="props">

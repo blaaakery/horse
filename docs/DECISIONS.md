@@ -26,7 +26,7 @@ SwiftUI would feel the most native, but macOS has no rich-text editor with embed
 ## Open
 - **App name:** "horse" (was "noted" until 2026-12-13). Lowercase everywhere. Check for conflicts before any public release.
 - **Page model:** true pagination like Writer (page breaks, headers, footers), or one continuous page that looks paged? True pagination is much harder in ProseMirror. A suggestion: continuous at first, with "Page X of Y" estimated from height.
-- **Graph library:** custom SVG vs Function Plot vs a Desmos API embed (license?). Decide at Milestone 6.
+- **Graph library:** decided in D-028 (custom SVG and evaluator).
 - **Sync:** iCloud Drive folder vs nothing. Probably nothing for v1.
 - **Custom commands:** an in-app editor, or just editing a JSON file in the settings folder?
 
@@ -102,3 +102,10 @@ While the caret is inside a structure, a soft orange box surrounds it, and it go
 
 ## D-027: Full Screen is focus mode (decided 2026-12-13)
 View ▸ Full Screen is the mockup's focus mode (design/mockups/Focus.dc.html), not just the window's full screen: it hides the toolbar, sidebar and status bar, shows the floating toolbar, and also puts the window in full screen. Esc in Text Mode leaves it. In a formula, Esc leaves the formula first, so a quick Esc never throws you out of focus mode mid-equation. The timer is opt-in and silent; it shows time left and "time's up" in the brand color, with no sound or pop-up (DESIGN.md: no modal dialogs while typing). Session words never go below zero, so deleting old text doesn't feel like losing progress.
+
+## D-028: Graphs are drawn by horse itself: a small evaluator and SVG (decided 2026-12-13)
+Graphs need two things: turning a formula's LaTeX into numbers, and drawing. For the first, MathLive's sister project Compute Engine is 31 MB and its version changes almost daily; Function Plot brings a dozen d3 packages. horse only ever graphs LaTeX that its own math fields produce, a small known set, so `src/graph/evaluate.ts` reads exactly that (fractions, roots, powers, functions, implicit multiplication, π, e, degrees, subscripted names) into closures, never eval. `src/graph/plot.ts` samples, finds round ticks and builds SVG paths; `src/ui/GraphView.tsx` draws them with theme tokens (chartBg, grid, l1–l3). No new dependency.
+
+Linking: a formula gets a `mathId` attribute the first time a graph uses it; the graph's expression keeps that id and always shows the formula's current LaTeX (its own copy is a fallback if the formula is deleted). Copy-pasting a linked formula copies its id, so a graph follows the first one it finds.
+
+`e` is Euler's number when raised to a power (e^x) and a variable otherwise (an orbit's eccentricity), because both come up in the owner's notes.

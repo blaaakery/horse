@@ -77,6 +77,7 @@ export const ACTIONS = {
   mathMode: { label: "Math Mode", shortcut: "CmdOrCtrl+M", run: (e) => e.commands.toggleMathMode() },
   inlineFormula: { label: "Inline Formula", run: (e) => e.chain().focus().insertInlineMath().run() },
   displayFormula: { label: "Display Formula", run: (e) => e.chain().focus().insertDisplayMath().run() },
+  graph: { label: "Graph", run: (e) => e.chain().focus().insertGraph().run() },
 
   // Table menu (TipTap's table extension). Each does nothing outside a table.
   tableRowAbove: { label: "Insert Row Above", run: (e) => e.chain().focus().addRowBefore().run() },

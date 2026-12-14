@@ -174,8 +174,8 @@ export const MENU: TopMenu[] = [
     items: [
       act("inlineFormula"),
       act("displayFormula"),
-      // Graphs and diagrams are whole milestones of their own (ROADMAP.md 6 and Later).
-      stub("Graph", 6),
+      act("graph"),
+      // Diagrams are a later milestone of their own (ROADMAP.md "Later").
       stub("Diagram", 7),
       sep,
       command("insert.image", "Image…"),

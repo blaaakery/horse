@@ -34,6 +34,12 @@ export const DisplayMath = Node.create({
         parseHTML: (el) => el.getAttribute("data-latex") ?? "",
         renderHTML: (attrs) => ({ "data-latex": attrs.latex }),
       },
+      mathId: {
+        // Set when a graph links to this formula (src/graph/graphModel.ts), so the graph can find it again.
+        default: null,
+        parseHTML: (el) => el.getAttribute("data-math-id"),
+        renderHTML: (attrs) => (attrs.mathId ? { "data-math-id": attrs.mathId } : {}),
+      },
       numbered: {
         default: false,
         parseHTML: (el) => el.getAttribute("data-numbered") === "true",

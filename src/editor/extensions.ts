@@ -12,6 +12,7 @@ import { TableKit } from "@tiptap/extension-table";
 import { Comment } from "./comment";
 import { Find } from "./find";
 import { FocusDim } from "./focusDim";
+import { GraphBlock } from "./nodes/GraphBlock";
 import { Image } from "./image";
 import { LineSpacing } from "./lineSpacing";
 import { LinkClick } from "./linkClick";
@@ -66,5 +67,6 @@ export function noteExtensions(): Extensions {
     LinkClick,
     Find,
     FocusDim,
+    GraphBlock,
   ];
 }
