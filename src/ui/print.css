@@ -11,6 +11,8 @@
   body,
   #root {
     height: auto;
+    /* On screen the window never scrolls (App.css); on paper the whole note must flow onto pages. */
+    overflow: visible;
     background: var(--horse-page);
   }
 

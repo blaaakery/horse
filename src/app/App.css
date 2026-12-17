@@ -3,6 +3,20 @@ body,
 #root {
   height: 100%;
   margin: 0;
+  /* The window itself never scrolls: only panes, decks and lists inside it do. */
+  overflow: hidden;
+}
+
+/*
+ * No rubber-band bounce anywhere. Without this, scrolling past the end of a
+ * pane hands the scroll on to the window, and macOS bounces the whole UI.
+ * WebKit only reads this on <html> for the window, not on <body>, and each
+ * scrolling area needs it too, so it goes on everything (it only does
+ * anything on elements that scroll).
+ */
+*,
+html {
+  overscroll-behavior: none;
 }
 
 /*
@@ -38,8 +52,7 @@ body {
   color: var(--horse-text);
   font-family: var(--horse-ui);
   font-size: var(--horse-ui-text);
-  /* Feel like a native app: no rubber-band page scroll, no selecting UI text. */
-  overscroll-behavior: none;
+  /* Feel like a native app: no selecting UI text (the bounce is turned off above). */
   user-select: none;
   -webkit-user-select: none;
 }
