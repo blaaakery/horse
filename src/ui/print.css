@@ -22,12 +22,20 @@
   .statusbar,
   .brandbar,
   .sidebar,
+  .app__panes,
+  .pane__head,
   .findbar,
   .start {
     display: none !important;
   }
   .app__body {
     display: block;
+  }
+  .app__pagepane,
+  .app__pagepane > .pane__body {
+    display: block;
+    overflow: visible;
+    border: 0;
   }
 
   .app__document {
@@ -39,6 +47,7 @@
 
   .page {
     width: auto;
+    max-width: none;
     min-height: 0;
     margin: 0;
     padding: 0;

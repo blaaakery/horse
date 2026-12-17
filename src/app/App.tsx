@@ -14,6 +14,8 @@ import { FindBar } from "../ui/FindBar";
 import { FocusBar } from "../ui/FocusBar";
 import { FormattingToolbar } from "../ui/FormattingToolbar";
 import { Page } from "../ui/Page";
+import { PageFacts } from "../ui/PageInfo";
+import { Pane } from "../ui/Pane";
 import type { JumpTarget } from "../ui/Navigator";
 import { Sidebar, type DeckId } from "../ui/Sidebar";
 import { StartCenter } from "../ui/StartCenter";
@@ -279,13 +281,33 @@ export function App() {
         {editor && <FormattingToolbar editor={editor} mode={mode} />}
         {editor && findOpen && <FindBar editor={editor} onClose={() => setFindOpen(false)} />}
         <div className="app__body">
-          <main className="app__document" style={pageVars}>
-            <div className="app__zoom" style={{ zoom: prefs.zoom / 100 }}>
-              <Page>
-                <EditorContent editor={editor} />
-              </Page>
-            </div>
-          </main>
+          {/* Direction c (D-029): the page on the left, structure over scratch on the right. */}
+          <Pane
+            name="page"
+            className="app__pagepane"
+            info={
+              <span>
+                {stats.page} of {stats.pages}
+              </span>
+            }
+            end={editor && <PageFacts editor={editor} mode={mode} />}
+          >
+            <main className="app__document" style={pageVars}>
+              <div className="app__zoom" style={{ zoom: prefs.zoom / 100 }}>
+                <Page>
+                  <EditorContent editor={editor} />
+                </Page>
+              </div>
+            </main>
+          </Pane>
+          <div className="app__panes">
+            <Pane name="structure" className="app__structure" end={<span>read only</span>}>
+              <p className="pane__empty">put the caret in a formula to see its parts here.</p>
+            </Pane>
+            <Pane name="scratch" className="app__scratch" end={<span>not saved</span>}>
+              <p className="pane__empty">a calculator that types like the page. coming next.</p>
+            </Pane>
+          </div>
           {sidebarOpen && (
             <Sidebar
               deck={deck}

@@ -1,0 +1,6 @@
+/* In Math Mode the word "math" gets an orange underline. Orange is never used
+   for text itself (DESIGN.md, Brand), so the mark goes under the word. */
+.pageinfo__mode--math {
+  color: var(--horse-text);
+  box-shadow: inset 0 -2px 0 var(--horse-brand);
+}

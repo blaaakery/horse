@@ -1,6 +1,8 @@
 # Design
 
-**Look:** copy LibreOffice Writer (Colibre icon style) on macOS. It should be dense, flat and practical: square corners (2 px at most), 1 px borders, small 16 px stroke icons, and no gradients, glows, pills or soft colored cards. If unsure, open Writer and match it.
+**Being replaced (D-029, ROADMAP Milestone 7):** the window is moving to direction "c · panes" from the redesign canvas (https://claude.ai/artifact/VRZnELR9JtrnoTMcofwqiH, `Bench.dc.html`): page | structure / scratch. Where this file and that artboard disagree, the artboard wins. Done so far: panes, fonts, flat page.
+
+**Look (before D-029):** copy LibreOffice Writer (Colibre icon style) on macOS. It should be dense, flat and practical: square corners (2 px at most), 1 px borders, small 16 px stroke icons, and no gradients, glows, pills or soft colored cards. If unsure, open Writer and match it.
 
 **Theme:** dark by default, light available (View ▸ Appearance, plus a setting). Colors are in `design/tokens.json`. Never hard-code a hex value.
 
@@ -8,7 +10,8 @@ Live design canvas: https://claude.ai/artifact/23n3Jo64e5WYYV4HAR6xNV. The sourc
 
 ## Typography
 - UI: system font (`-apple-system`), 13 px; toolbar and sidebar text 12 px; status bar 11 px.
-- Document body: **Tinos** (metrically identical to Liberation Serif and Times New Roman), 12 pt (16 px), line height 1.5. Headings: Heading 1 is 24 px bold and Heading 2 is 18 px bold.
+- Document body: **STIX Two Text** (bundled), 12 pt (16 px), line height 1.5. Tinos is still in the font list.
+- Pane headers, status bar and scratch pane: **IBM Plex Mono** (bundled), 11 px. Headings: Heading 1 is 24 px bold and Heading 2 is 18 px bold.
 - Math: MathLive's default math font, or STIX Two for symbols. Variables italic, functions upright.
 
 ## Window anatomy (top to bottom)

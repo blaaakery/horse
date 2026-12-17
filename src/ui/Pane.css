@@ -1,0 +1,48 @@
+.pane {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  min-width: 0;
+}
+
+/* The header strip: small monospace text, like a terminal's tab bar. */
+.pane__head {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  height: var(--horse-pane-head);
+  box-sizing: border-box;
+  padding: 0 8px;
+  background: var(--horse-pane-head);
+  border-bottom: 1px solid var(--horse-border);
+  color: var(--horse-muted);
+  font-family: var(--horse-mono);
+  font-size: var(--horse-status-text);
+  white-space: nowrap;
+  overflow: hidden;
+}
+.pane__name {
+  color: var(--horse-text);
+}
+.pane__spacer {
+  flex: 1;
+}
+
+.pane__body {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  background: var(--horse-pane);
+  color: var(--horse-text);
+}
+
+/* A short note in an empty pane. */
+.pane__empty {
+  margin: 0;
+  padding: 10px 12px;
+  color: var(--horse-dim);
+  font-family: var(--horse-mono);
+  font-size: var(--horse-toolbar-text);
+  line-height: 1.6;
+}

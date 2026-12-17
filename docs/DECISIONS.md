@@ -11,7 +11,7 @@ SwiftUI would feel the most native, but macOS has no rich-text editor with embed
 
 **D-004: Stalls are folders on disk, with no database.** Files stay the user's own and work with Finder, Time Machine and iCloud Drive.
 
-**D-005: The visual style copies LibreOffice Writer, dark by default.** It's dense and detailed on purpose. See DESIGN.md.
+**D-005: The visual style copies LibreOffice Writer, dark by default.** It's dense and detailed on purpose. See DESIGN.md. *Replaced by D-029 (panes) on 2026-12-17; dark by default still holds.*
 
 **D-006: Esc keeps typed letters.** Autocomplete must never make it impossible to type a plain multi-letter variable.
 
@@ -109,3 +109,11 @@ Graphs need two things: turning a formula's LaTeX into numbers, and drawing. For
 Linking: a formula gets a `mathId` attribute the first time a graph uses it; the graph's expression keeps that id and always shows the formula's current LaTeX (its own copy is a fallback if the formula is deleted). Copy-pasting a linked formula copies its id, so a graph follows the first one it finds.
 
 `e` is Euler's number when raised to a power (e^x) and a variable otherwise (an orbit's eccentricity), because both come up in the owner's notes.
+
+## D-029: The window becomes panes: page | structure / scratch (decided 2026-12-17)
+The owner picked direction "c · panes" from the redesign canvas (https://claude.ai/artifact/VRZnELR9JtrnoTMcofwqiH, artboard `Bench.dc.html`), in its STIX Two + monospace version, over "a · tag lines" and "b · folio". This replaces D-005's Writer look.
+
+- **Why panes:** the two things you most need while typing math are *where am I in this formula* and *a place to try a number*. Writer hides both. The structure pane answers the first all the time, and the scratch pane answers the second without putting junk in the note.
+- **Fonts:** the page is STIX Two Text, the same family as the math symbols, so text and formulas match. Pane headers, the status bar and the scratch pane are IBM Plex Mono. Both are bundled (`@fontsource/stix-two-text`, `@fontsource/ibm-plex-mono`, two new dependencies) so the page looks the same on every Mac, offline too. Tinos stays in the font list.
+- **The page on screen has no paper edge, shadow or corner marks.** It's a text column exactly as wide as the paper's text area, so lines break where they will in the PDF. Printing and PDF are unchanged.
+- Built in steps (ROADMAP, Milestone 7). Until the last step, the formatting toolbar and the old sidebar decks stay, so nothing stops working mid-way.

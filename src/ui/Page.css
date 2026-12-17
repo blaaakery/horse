@@ -1,15 +1,16 @@
 .page {
   position: relative;
   flex: none;
-  width: var(--horse-page-width);
-  min-height: var(--horse-page-height);
+  /* On screen the page is just its text column (D-029): no paper edge, no
+     margins drawn. The column is as wide as the paper's text area, so lines
+     break where they will in the PDF, and it narrows if the pane is narrower. */
+  width: 100%;
+  max-width: calc(var(--horse-page-width) - 2 * var(--horse-page-margin));
+  min-height: calc(var(--horse-page-height) - 2 * var(--horse-page-margin));
   margin: 0 auto;
   box-sizing: border-box;
-  padding: var(--horse-page-margin);
   background: var(--horse-page);
   color: var(--horse-page-text);
-  /* A neutral drop shadow, the same in both themes (it's black, not a token color). */
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.35);
   font-family: var(--horse-document);
   font-size: var(--horse-body-px);
   line-height: var(--horse-line-height);
@@ -18,6 +19,7 @@
 /* Writer's text-boundary marks: an L at each corner of the text area,
    sitting just outside the 1-inch margin. 12 px arms, 1 px lines. */
 .page__mark {
+  display: none; /* Writer's corner marks are gone in the pane layout (D-029). */
   --arm: 12px;
   --at: calc(var(--horse-page-margin) - var(--arm));
   position: absolute;

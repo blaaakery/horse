@@ -24,9 +24,9 @@ describe("font sizes", () => {
 });
 
 describe("fontLabel", () => {
-  it("defaults to Tinos", () => {
-    expect(fontLabel(undefined)).toBe("Tinos");
-    expect(fontLabel("")).toBe("Tinos");
+  it("defaults to STIX Two Text", () => {
+    expect(fontLabel(undefined)).toBe("STIX Two Text");
+    expect(fontLabel("")).toBe("STIX Two Text");
   });
 
   it("strips quotes and fallbacks", () => {
@@ -54,7 +54,7 @@ describe("indent", () => {
 describe("sameToolbarState", () => {
   const base: ToolbarState = {
     style: "default",
-    font: "Tinos",
+    font: "STIX Two Text",
     sizePt: 12,
     bold: false,
     italic: false,

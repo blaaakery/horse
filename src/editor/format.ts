@@ -40,10 +40,11 @@ export function applyParagraphStyle(editor: Editor, id: ParagraphStyleId): void 
 // ---------- Fonts ----------
 
 /** The document font. Choosing it removes any font override. */
-export const DEFAULT_FONT = "Tinos";
+export const DEFAULT_FONT = "STIX Two Text";
 
-/** Fonts every Mac has, plus the bundled Tinos. */
+/** Fonts every Mac has, plus the bundled STIX Two Text and Tinos. */
 export const FONTS: readonly string[] = [
+  "STIX Two Text",
   "Tinos",
   "Times New Roman",
   "Georgia",

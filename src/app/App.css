@@ -57,13 +57,36 @@ body {
   display: flex;
 }
 
-/* The gray area around the page. It scrolls; the status bar doesn't. */
+/* The page pane takes whatever the right column leaves. */
+.app__pagepane {
+  flex: 1;
+  border-right: 1px solid var(--horse-border);
+}
+
+/* Inside the page pane: it scrolls; the headers and status bar don't. */
 .app__document {
   flex: 1;
-  min-height: 0;
-  overflow: auto;
+  min-height: 100%;
+  box-sizing: border-box;
   display: flex;
   flex-direction: column;
-  padding: 24px 16px;
-  background: var(--horse-appbg);
+  padding: 30px 36px;
+  background: var(--horse-page);
+}
+
+/* The right column: structure on top, scratch below it. */
+.app__panes {
+  flex: none;
+  width: var(--horse-right-column);
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+.app__structure {
+  flex: 0 0 auto;
+  max-height: 45%;
+  border-bottom: 1px solid var(--horse-border);
+}
+.app__scratch {
+  flex: 1;
 }

@@ -4,9 +4,10 @@
   align-items: center;
   height: var(--horse-status-bar);
   box-sizing: border-box;
-  background: var(--horse-tool);
+  background: var(--horse-pane-head);
   border-top: 1px solid var(--horse-border);
   color: var(--horse-text);
+  font-family: var(--horse-mono);
   font-size: var(--horse-status-text);
   overflow: hidden;
   white-space: nowrap;

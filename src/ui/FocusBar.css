@@ -81,8 +81,13 @@
 .app--focus .fmtbar,
 .app--focus .findbar,
 .app--focus .sidebar,
+.app--focus .app__panes,
+.app--focus .app__pagepane > .pane__head,
 .app--focus .statusbar {
   display: none;
+}
+.app--focus .app__pagepane {
+  border-right: 0;
 }
 .app--focus .app__document {
   padding-top: 56px; /* room for the floating toolbar */

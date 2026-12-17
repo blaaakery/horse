@@ -1,5 +1,15 @@
 import React from "react";
-// Tinos, the document font, bundled so every Mac shows the same page.
+// The fonts are bundled so every Mac shows the same page, even offline.
+// STIX Two Text is the document font (it matches the math); IBM Plex Mono is
+// for the pane headers, the status bar and the scratch pane. Tinos stays as a
+// choice in the font list for notes that want the old Times look.
+import "@fontsource/stix-two-text/400.css";
+import "@fontsource/stix-two-text/400-italic.css";
+import "@fontsource/stix-two-text/600.css";
+import "@fontsource/stix-two-text/700.css";
+import "@fontsource/stix-two-text/700-italic.css";
+import "@fontsource/ibm-plex-mono/400.css";
+import "@fontsource/ibm-plex-mono/400-italic.css";
 import "@fontsource/tinos/400.css";
 import "@fontsource/tinos/400-italic.css";
 import "@fontsource/tinos/700.css";

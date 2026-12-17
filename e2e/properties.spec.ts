@@ -57,7 +57,9 @@ test("Math panel: the mode switch, autocomplete off, and recently used", async (
 
 test("Page: A4 changes the page width", async ({ page }) => {
   await openNote(page);
-  const width = () => page.locator(".page").evaluate((el) => el.getBoundingClientRect().width);
+  // The text column is as wide as the paper's text area at most (it narrows in
+  // a narrow pane), so compare that limit, not the width on screen.
+  const width = () => page.locator(".page").evaluate((el) => parseFloat(getComputedStyle(el).maxWidth));
   const letter = await width();
   await deck(page).getByLabel("Paper format").selectOption("a4");
   await expect.poll(width).toBeLessThan(letter);
