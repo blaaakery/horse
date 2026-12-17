@@ -36,6 +36,7 @@ The stack is locked (Milestone 0 is done). See DECISIONS.md D-001.
 
 ## Commands
 - `npm run tauri dev`: run the app
+- `npm run app`: build the release app and install it to `/Applications/horse.app`. **Run this after every change that compiles** (after tests pass), so the owner's installed copy is always current.
 - `npm test`: unit tests
 - `npm run test:e2e`: browser tests for the math behaviors (Playwright; first time only: `npx playwright install chromium`)
 - `npm run lint`
