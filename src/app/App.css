@@ -83,7 +83,10 @@ body {
   box-sizing: border-box;
   display: flex;
   flex-direction: column;
-  padding: 30px 36px;
+  /* Half a screen of empty space under the note, so its last line can be
+     scrolled up toward the middle. Only on screen: it isn't in the note, and
+     print.css sets this padding to 0. */
+  padding: 30px 36px 50vh;
   background: var(--horse-page);
 }
 

@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState, type CSSProperties } from "react";
 import { EditorContent } from "@tiptap/react";
 import { useDocumentStats } from "../editor/useDocumentStats";
 import { useMathMode } from "../editor/useMathMode";
-import { useNoteEditor } from "../editor/useNoteEditor";
+import { SCROLL_PROPS, useNoteEditor } from "../editor/useNoteEditor";
 import { useOutline } from "../editor/useOutline";
 import { ACTIONS, type ActionId } from "../editor/actions";
 import { insertMath } from "../editor/insertMath";
@@ -129,7 +129,7 @@ export function App() {
   useEffect(() => {
     if (!editor || editor.isDestroyed) return;
     editor.setOptions({
-      editorProps: { attributes: { class: "note", "aria-label": "Document", spellcheck: String(prefs.spellcheck) } },
+      editorProps: { ...SCROLL_PROPS, attributes: { class: "note", "aria-label": "Document", spellcheck: String(prefs.spellcheck) } },
     });
   }, [editor, prefs.spellcheck]);
 
@@ -292,7 +292,16 @@ export function App() {
             }
             end={editor && <PageFacts editor={editor} mode={mode} />}
           >
-            <main className="app__document" style={pageVars}>
+            <main
+              className="app__document"
+              style={pageVars}
+              // A click in the empty space around or under the note puts the caret at its end.
+              onMouseDown={(e) => {
+                if (e.target !== e.currentTarget || !editor) return;
+                e.preventDefault();
+                editor.chain().focus("end").scrollIntoView().run();
+              }}
+            >
               <div className="app__zoom" style={{ zoom: prefs.zoom / 100 }}>
                 <Page>
                   <EditorContent editor={editor} />
