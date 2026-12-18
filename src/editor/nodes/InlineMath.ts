@@ -6,7 +6,7 @@
 // Text Mode.
 //
 // Behavior follows docs/MATH_INPUT.md, "Entering and leaving Math Mode".
-import { Node, mergeAttributes } from "@tiptap/core";
+import { Node, mergeAttributes, type Editor } from "@tiptap/core";
 import { NodeSelection, Plugin, PluginKey } from "@tiptap/pm/state";
 import { ModeStore } from "../mathMode";
 import { createMathNodeView, enterFieldAt } from "./mathView";
@@ -22,6 +22,8 @@ declare module "@tiptap/core" {
       insertInlineMath: () => ReturnType;
       /** ⌘M: enter Math Mode from text, or leave the current field. */
       toggleMathMode: () => ReturnType;
+      /** The Math Mode button: turn the math lock on (starting a formula) or off (leaving it) (D-030). */
+      toggleMathLock: () => ReturnType;
     };
   }
   interface Storage {
@@ -36,6 +38,27 @@ declare module "@tiptap/core" {
  */
 const TOGGLE_REPEAT_MS = 250;
 let lastToggle = 0;
+
+/**
+ * Start a formula at the caret for the math lock (D-030): on an empty line a
+ * display formula (a line of its own, like the ones Enter makes), anywhere
+ * else an inline one. `typed` is the key that started it.
+ */
+function startFormula(editor: Editor, typed = ""): void {
+  if (editor.isDestroyed) return;
+  const { state, view } = editor;
+  const { $from, empty } = state.selection;
+  const display = state.schema.nodes.displayMath;
+  if (empty && display && $from.parent.type.name === "paragraph" && $from.parent.content.size === 0 && $from.depth === 1) {
+    const start = $from.before();
+    view.dispatch(state.tr.replaceWith(start, $from.after(), display.create({ latex: "" })).scrollIntoView());
+    enterFieldAt(editor, start, "start", typed);
+    return;
+  }
+  const at = state.selection.from;
+  view.dispatch(state.tr.replaceSelectionWith(state.schema.nodes.inlineMath.create({ latex: "" }), false).scrollIntoView());
+  enterFieldAt(editor, at, "start", typed);
+}
 
 export const InlineMath = Node.create<Record<string, never>, InlineMathStorage>({
   name: "inlineMath",
@@ -94,7 +117,14 @@ export const InlineMath = Node.create<Record<string, never>, InlineMathStorage>(
           const now = Date.now();
           if (now - lastToggle < TOGGLE_REPEAT_MS) return true;
           lastToggle = now;
-          const active = this.storage.modes.active;
+          const modes = this.storage.modes;
+          const active = modes.active;
+          // ⌘M always gets you out, so it also turns the math lock off.
+          if (modes.locked) {
+            modes.setLocked(false);
+            if (active) setTimeout(() => active.leave("forward"));
+            return true;
+          }
           if (active) {
             // After this command finishes: leaving dispatches its own
             // transaction, and doing that inside a command makes ProseMirror
@@ -103,6 +133,25 @@ export const InlineMath = Node.create<Record<string, never>, InlineMathStorage>(
             return true;
           }
           return commands.insertInlineMath();
+        },
+
+      toggleMathLock:
+        () =>
+        ({ editor }) => {
+          const now = Date.now();
+          if (now - lastToggle < TOGGLE_REPEAT_MS) return true;
+          lastToggle = now;
+          const modes = this.storage.modes;
+          if (modes.locked) {
+            modes.setLocked(false);
+            const active = modes.active;
+            if (active) setTimeout(() => active.leave("forward")); // see toggleMathMode
+            return true;
+          }
+          modes.setLocked(true);
+          // Already in a formula: just stay. Otherwise start one where the caret is.
+          if (!modes.active) setTimeout(() => startFormula(editor));
+          return true;
         },
     };
   },
@@ -157,6 +206,7 @@ export const InlineMath = Node.create<Record<string, never>, InlineMathStorage>(
 
   addProseMirrorPlugins() {
     const editor = this.editor;
+    const modes = this.storage.modes;
     return [
       new Plugin({
         key: new PluginKey("inlineMathDollar"),
@@ -165,6 +215,12 @@ export const InlineMath = Node.create<Record<string, never>, InlineMathStorage>(
           // arrive without a matching keydown (other keyboard layouts, input
           // methods, accessibility tools), and this hook sees all of it.
           handleTextInput(view, from, to, text) {
+            // Math lock (D-030): typing in text starts a formula with that key.
+            // Spaces stay text, so you can still space things out.
+            if (text !== "$" && modes.locked && text.trim() !== "" && from === to) {
+              startFormula(editor, text);
+              return true;
+            }
             if (text !== "$") return false;
             // `\$` types a literal dollar sign: swap the backslash for "$".
             if (from === to && view.state.doc.textBetween(Math.max(0, from - 1), from) === "\\") {

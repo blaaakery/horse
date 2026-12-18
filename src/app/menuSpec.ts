@@ -230,6 +230,7 @@ export const MENU: TopMenu[] = [
     label: "Math",
     items: [
       act("mathMode"),
+      act("mathLock"),
       sep,
       act("inlineFormula"),
       act("displayFormula"),

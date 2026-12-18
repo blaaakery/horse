@@ -44,7 +44,7 @@ Buttons are 26 × 26 px, transparent with a 1 px border on hover; pressed button
 
 ## Focus and ADHD-friendly details
 These are deliberate choices, not decoration:
-- The mode is always visible in three places. Not knowing which mode you're in is a constant small friction.
+- The mode is always visible in three places: the status bar, the page pane's header, and the shading on the formula being edited. The toolbar's Math Mode button shows the math lock (D-030). Not knowing which mode you're in is a constant small friction.
 - Full Screen hides everything except the page. The timer is opt-in and shows time *left*, which works as an external time cue.
 - A session word count gives visible progress.
 - No modal dialogs in the middle of typing. Suggestions never steal keys other than Tab, Enter, the arrow keys and Esc.

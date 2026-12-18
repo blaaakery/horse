@@ -61,7 +61,22 @@ A **backslash is ignored** in Math Mode. horse has no LaTeX typing, and MathLive
 
 In Text Mode, Tab never jumps into a formula: in a list it indents the item (Shift-Tab outdents), anywhere else it types a tab, like Writer.
 
-The **Σ Math Mode** toolbar button (and ⌘M) turns Math Mode on and off, and stays pressed while it's on.
+The **Σ Math Mode** toolbar button is the math lock (below). ⌘M is the one-formula toggle.
+
+## Keeping Math Mode on (the math lock, D-030)
+Clicking the **Σ Math Mode** toolbar button (or Math ▸ Keep Math Mode On, or the button on the Full Screen bar) turns the lock on. The button stays pressed, and math stays on until you click it again. It's for writing many formulas in a row, like the steps of a derivation, without pressing ⌘M before each one.
+
+| Action, with the lock on | Result |
+|---|---|
+| Click the button | On an empty line, starts a display formula there; anywhere else, an inline formula at the caret. Already in a formula: just stays. |
+| **Enter** (no suggestion open) | Starts a new display formula on the line below. Each line is its own formula, so only the line you're editing is shaded. On an empty formula, Enter does nothing. |
+| **Space** at the end of a formula | Stays in the formula (it separates words, as in the middle). Space inside a slot still moves to the next slot. |
+| **↓ / →** at the end, **↑ / ←** at the start | If the line below (above) is a display formula, goes into it: to its start going down, to its end going up. Otherwise leaves as usual. |
+| **Backspace** at the start | If the line above is a display formula, goes to its end; an empty formula is removed on the way. Otherwise as usual (D-012). |
+| Typing in text (after Esc, or a click in text) | The key starts a formula, as with the button: a display formula on an empty line, an inline one elsewhere. Spaces stay text. |
+| **Esc** | Leaves the formula as usual. The lock stays on, so the next key starts a new formula. |
+| **⌘M** | Leaves the formula and turns the lock off: ⌘M always gets you back to text. |
+| Click the button again | Turns the lock off and leaves the formula. |
 
 Note: the mockups' suggestion list shows a separate "Definite integral" entry. That was merged into `int`, whose bounds are optional.
 

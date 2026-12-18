@@ -52,7 +52,7 @@ export function useAppMenu(
             const field = e.storage.inlineMath.modes.active;
             if (field) {
               if (id === "undo" || id === "redo") field.command(id);
-              else if (id === "mathMode") ACTIONS.mathMode.run(e);
+              else if (id === "mathMode" || id === "mathLock") ACTIONS[id].run(e);
               return;
             }
             ACTIONS[id].run(e);

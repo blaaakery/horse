@@ -5,6 +5,7 @@ import { useEffect, useState, type MouseEvent } from "react";
 import type { Editor } from "@tiptap/core";
 import type { Mode } from "../editor/mathMode";
 import { formatCount } from "../editor/stats";
+import { useMathLock } from "../editor/useMathMode";
 import { TIMER_MINUTES, formatLeft, sessionWords } from "./focusTimer";
 import "./FocusBar.css";
 
@@ -23,6 +24,8 @@ interface Props {
 }
 
 export function FocusBar({ editor, mode, words, wordsAtStart, dim, onDim, onExit }: Props) {
+  // The Math Mode button is the math lock, as on the main toolbar (D-030).
+  const locked = useMathLock(editor);
   // When the timer ends (ms since 1970), or null when it's off.
   const [endsAt, setEndsAt] = useState<number | null>(null);
   const [now, setNow] = useState(() => Date.now());
@@ -60,9 +63,9 @@ export function FocusBar({ editor, mode, words, wordsAtStart, dim, onDim, onExit
       <button
         type="button"
         className="focusbar__btn"
-        aria-pressed={mode === "math"}
-        title="Math Mode (⌘M)"
-        onClick={() => editor.commands.toggleMathMode()}
+        aria-pressed={locked}
+        title="Keep Math Mode On"
+        onClick={() => editor.commands.toggleMathLock()}
       >
         <span className="user-text">Σ</span> Math Mode
       </button>

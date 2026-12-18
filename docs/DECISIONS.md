@@ -117,3 +117,11 @@ The owner picked direction "c · panes" from the redesign canvas (https://claude
 - **Fonts:** the page is STIX Two Text, the same family as the math symbols, so text and formulas match. Pane headers, the status bar and the scratch pane are IBM Plex Mono. Both are bundled (`@fontsource/stix-two-text`, `@fontsource/ibm-plex-mono`, two new dependencies) so the page looks the same on every Mac, offline too. Tinos stays in the font list.
 - **The page on screen has no paper edge, shadow or corner marks.** It's a text column exactly as wide as the paper's text area, so lines break where they will in the PDF. Printing and PDF are unchanged.
 - Built in steps (ROADMAP, Milestone 7). Until the last step, the formatting toolbar and the old sidebar decks stay, so nothing stops working mid-way.
+
+## D-030: The Math Mode button is a lock; ⌘M stays the one-formula toggle (decided 2026-12-18)
+The owner wanted to write several formulas in a row without pressing ⌘M each time. Clicking the toolbar's Σ Math Mode button now keeps math on until it's clicked again (MATH_INPUT.md, "Keeping Math Mode on").
+
+- **Each line is its own display formula,** not one big formula with line breaks. Why: only the line being edited is shaded (what the owner asked for), each line can be graphed, numbered or copied as LaTeX on its own, and the Navigator lists each one. MathLive has no real multi-line editing anyway.
+- **Enter makes the next line; Space at the end stays.** Those are the two keys that kicked you out before. Esc still leaves, but the lock stays on, so the next key starts a new formula. That keeps Esc as a way to step out without having to find the button.
+- **⌘M turns the lock off too,** so the shortcut you already know always gets you back to text.
+- **The button shows the lock, not the mode.** It used to be pressed whenever a formula had the keyboard. Now it's pressed only while the lock is on, so you can see that math will stay on. The mode itself still shows in the status bar, the page pane's header and the field shading.

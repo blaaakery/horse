@@ -9,3 +9,9 @@ export function useMathMode(editor: Editor | null): Mode {
   const store = editor?.storage.inlineMath.modes;
   return useSyncExternalStore(store?.subscribe ?? textMode, store?.getSnapshot ?? (() => "text"));
 }
+
+/** Whether the math lock (the Math Mode button, D-030) is on. */
+export function useMathLock(editor: Editor | null): boolean {
+  const store = editor?.storage.inlineMath.modes;
+  return useSyncExternalStore(store?.subscribeLock ?? textMode, store?.getLockSnapshot ?? (() => false));
+}

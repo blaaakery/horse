@@ -44,4 +44,22 @@ describe("ModeStore", () => {
     s.exit(a);
     expect(calls).toBe(1);
   });
+
+  it("keeps the math lock separately from the mode, and tells its own listeners (D-030)", () => {
+    const s = new ModeStore();
+    let modeCalls = 0;
+    let lockCalls = 0;
+    s.subscribe(() => modeCalls++);
+    s.subscribeLock(() => lockCalls++);
+    expect(s.locked).toBe(false);
+    s.setLocked(true);
+    s.setLocked(true); // no change, no call
+    expect(s.locked).toBe(true);
+    expect(s.getLockSnapshot()).toBe(true);
+    expect(s.mode).toBe("text"); // the lock alone doesn't mean a field has the keyboard
+    expect(lockCalls).toBe(1);
+    expect(modeCalls).toBe(0);
+    s.setLocked(false);
+    expect(lockCalls).toBe(2);
+  });
 });

@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import { useEditorState, type Editor } from "@tiptap/react";
 import { ACTIONS, type ActionId } from "../editor/actions";
-import type { Mode } from "../editor/mathMode";
+import { useMathLock } from "../editor/useMathMode";
 import {
   FONTS,
   FONT_SIZES,
@@ -48,7 +48,8 @@ function ActionButton(props: { editor: Editor; action: ActionId; pressed?: boole
 }
 
 /** Writer's Formatting toolbar, 32 px tall, ending with the Math Mode toggle. */
-export function FormattingToolbar({ editor, mode }: { editor: Editor; mode: Mode }) {
+export function FormattingToolbar({ editor }: { editor: Editor }) {
+  const locked = useMathLock(editor);
   // Re-render only when something the toolbar shows actually changes.
   const s = useEditorState({ editor, selector: ({ editor: e }) => readToolbarState(e), equalityFn: sameToolbarState });
   const run = () => editor.chain().focus();
@@ -147,8 +148,9 @@ export function FormattingToolbar({ editor, mode }: { editor: Editor; mode: Mode
       </ActionButton>
 
       <Separator />
-      {/* Pressed while Math Mode is on: one of the three places the mode always shows (DESIGN.md). */}
-      <ActionButton editor={editor} action="mathMode" pressed={mode === "math"} wide>
+      {/* The math lock (D-030): pressed while it's on, and math stays on until it's clicked again.
+          (⌘M is still the one-formula toggle. The mode itself shows in the status bar and the page pane.) */}
+      <ActionButton editor={editor} action="mathLock" pressed={locked} wide>
         <span className="fmtbar__sigma user-text" aria-hidden="true">
           Σ
         </span>

@@ -32,7 +32,7 @@ export function mathFieldAt(view: EditorView, pos: number): MathfieldElement | n
  * the window isn't active yet, and a single focus() is silently dropped
  * (Math ▸ Math Mode inserted a field but never entered it).
  */
-export function enterFieldAt(editor: Editor, pos: number, where: "start" | "end"): void {
+export function enterFieldAt(editor: Editor, pos: number, where: "start" | "end", typed = ""): void {
   let tries = 0;
   const attempt = () => {
     if (editor.isDestroyed) return;
@@ -40,7 +40,12 @@ export function enterFieldAt(editor: Editor, pos: number, where: "start" | "end"
     if (mf) {
       if (mf.hasFocus()) return;
       focusMathField(mf, where);
-      if (mf.hasFocus()) return;
+      if (mf.hasFocus()) {
+        // The key that started this formula (math lock, D-030), typed as if
+        // into the field, so autocomplete and the special keys see it.
+        if (typed) mf.executeCommand(["typedText", typed]);
+        return;
+      }
     }
     if (++tries < 30) requestAnimationFrame(attempt);
   };
@@ -107,6 +112,30 @@ function leaveDisplay(view: EditorView, at: number, node: PMNode, direction: Lea
   view.dispatch(tr.scrollIntoView());
 }
 
+/**
+ * The display formula right below (or above) this formula, if there is one,
+ * for the math lock (D-030): there, ↓ / ↑ and Backspace move between formula
+ * lines instead of dropping into text. An inline formula only counts if it's
+ * the last (or first) thing on its line.
+ */
+function neighborFormula(view: EditorView, at: number, node: PMNode, kind: MathKind, dir: LeaveDirection): number | null {
+  const { doc } = view.state;
+  let edge: number;
+  if (kind === "display") {
+    edge = dir === "forward" ? at + node.nodeSize : at;
+  } else {
+    const $at = doc.resolve(at);
+    const last = $at.index() === $at.parent.childCount - 1;
+    const first = $at.index() === 0;
+    if (dir === "forward" ? !last : !first) return null;
+    edge = dir === "forward" ? $at.after() : $at.before();
+  }
+  const $edge = doc.resolve(edge);
+  const next = dir === "forward" ? $edge.nodeAfter : $edge.nodeBefore;
+  if (next?.type.name !== "displayMath") return null;
+  return dir === "forward" ? edge : edge - next.nodeSize;
+}
+
 export function createMathNodeView(kind: MathKind, modes: ModeStore): NodeViewRenderer {
   return ({ node, getPos, editor }) => {
     let current: PMNode = node;
@@ -137,6 +166,41 @@ export function createMathNodeView(kind: MathKind, modes: ModeStore): NodeViewRe
       latex() {
         return mf.getValue("latex");
       },
+    };
+
+    // Math lock (D-030): helpers for moving between formula lines.
+    const locked = (): boolean => modes.locked;
+    /** Enter the display formula above or below, if there is one. */
+    const toNeighbor = (dir: LeaveDirection): boolean => {
+      const at = pos();
+      if (at === undefined) return false;
+      const target = neighborFormula(editor.view, at, current, kind, dir);
+      if (target === null) return false;
+      enterFieldAt(editor, target, dir === "forward" ? "start" : "end");
+      return true;
+    };
+    /** Enter with the lock on: a new formula line under this one. */
+    const newLine = (): void => {
+      const at = pos();
+      if (at === undefined) return;
+      const { state, view } = editor;
+      const after = kind === "display" ? at + current.nodeSize : state.doc.resolve(at).after();
+      view.dispatch(state.tr.insert(after, state.schema.nodes.displayMath.create({ latex: "" })).scrollIntoView());
+      enterFieldAt(editor, after, "start");
+    };
+    /** Backspace at the start with the lock on: back to the formula line above (an empty line is removed). */
+    const backToAbove = (): boolean => {
+      const at = pos();
+      if (at === undefined) return false;
+      const above = neighborFormula(editor.view, at, current, kind, "backward");
+      if (above === null) return false;
+      if (mf.value.trim() === "") {
+        const { state, view } = editor;
+        // A display line is removed whole; an inline formula just leaves its (now empty) paragraph.
+        view.dispatch(state.tr.delete(at, at + current.nodeSize));
+      }
+      enterFieldAt(editor, above, "end");
+      return true;
     };
 
     // Swap this formula's paragraph for a display formula, and move into it.
@@ -176,7 +240,10 @@ export function createMathNodeView(kind: MathKind, modes: ModeStore): NodeViewRe
     mf.addEventListener("move-out", (e) => {
       const dir = e.detail.direction;
       e.preventDefault();
-      field.leave(dir === "forward" || dir === "downward" ? "forward" : "backward");
+      const way = dir === "forward" || dir === "downward" ? "forward" : "backward";
+      // With the lock on, a formula line right below or above is where you go (D-030).
+      if (locked() && toNeighbor(way)) return;
+      field.leave(way);
     });
 
     // True while an exponent opened by the digit shortcut is waiting for its digits.
@@ -222,6 +289,14 @@ export function createMathNodeView(kind: MathKind, modes: ModeStore): NodeViewRe
         if (isEsc || isCmdM) {
           e.preventDefault();
           e.stopPropagation();
+          if (locked() && e.key === "Enter") {
+            // With the lock on, Enter starts the next formula line (D-030).
+            // On an empty line it does nothing, so blank formulas don't pile up.
+            if (mf.value.trim() !== "") newLine();
+            return;
+          }
+          // ⌘M always gets you out, so it also turns the lock off.
+          if (isCmdM) modes.setLocked(false);
           field.leave("forward");
           return;
         }
@@ -267,12 +342,14 @@ export function createMathNodeView(kind: MathKind, modes: ModeStore): NodeViewRe
         ) {
           e.preventDefault();
           e.stopPropagation();
+          if (locked() && backToAbove()) return;
           field.leave("backward");
           return;
         }
         // Space at the very end of the formula (not in any slot) is "done":
         // back to Text Mode with the cursor right after it, no space typed (D-011).
-        if (e.key === " " && !e.shiftKey && !e.metaKey && !e.ctrlKey && !e.altKey && mf.position === mf.lastOffset) {
+        // With the lock on it stays in the formula, like Space in the middle (D-030).
+        if (e.key === " " && !e.shiftKey && !e.metaKey && !e.ctrlKey && !e.altKey && mf.position === mf.lastOffset && !locked()) {
           e.preventDefault();
           e.stopPropagation();
           field.leave("forward");

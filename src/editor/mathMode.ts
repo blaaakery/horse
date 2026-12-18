@@ -27,7 +27,32 @@ export interface ActiveMathField {
 export class ModeStore {
   private current: Mode = "text";
   private field: ActiveMathField | null = null;
+  private lockOn = false;
   private readonly listeners = new Set<() => void>();
+  private readonly lockListeners = new Set<() => void>();
+
+  /**
+   * The math lock (D-030): turned on and off only by the Math Mode button.
+   * While it's on, Enter in a formula starts a new formula line, Space at
+   * the end doesn't leave, and typing in text starts a formula. The mode
+   * above still says whether a field has the keyboard right now.
+   */
+  get locked(): boolean {
+    return this.lockOn;
+  }
+
+  setLocked(on: boolean): void {
+    if (on === this.lockOn) return;
+    this.lockOn = on;
+    this.lockListeners.forEach((l) => l());
+  }
+
+  subscribeLock = (listener: () => void): (() => void) => {
+    this.lockListeners.add(listener);
+    return () => this.lockListeners.delete(listener);
+  };
+
+  getLockSnapshot = (): boolean => this.lockOn;
 
   get mode(): Mode {
     return this.current;

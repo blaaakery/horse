@@ -278,7 +278,7 @@ export function App() {
           />
         )}
         <BrandBar onBarn={() => setStartOpen(true)} />
-        {editor && <FormattingToolbar editor={editor} mode={mode} />}
+        {editor && <FormattingToolbar editor={editor} />}
         {editor && findOpen && <FindBar editor={editor} onClose={() => setFindOpen(false)} />}
         <div className="app__body">
           {/* Direction c (D-029): the page on the left, structure over scratch on the right. */}
