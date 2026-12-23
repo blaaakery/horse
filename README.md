@@ -2,7 +2,7 @@
 
 A macOS note-taking app where math is as fast to type as text.
 
-Type `int` in Math Mode and get ∫ with slots for the bounds. Type `/` and get a fraction. You never write LaTeX, though notes can still export to it. The page sits next to a pane that shows the structure of the formula you're in, and a scratch pane that works things out.
+Type `int` in Math Mode and get ∫ with slots for the bounds. Type `/` and get a fraction. You never write LaTeX, though notes can still export to it. The page sits next to a scratch pane that works things out, and another pane can show the structure of the formula you're in.
 
 **Status:** Milestones 0 to 8 are done. What's in it: math without LaTeX, graphs, diagrams, equation numbers and references, a calculator with units, templates, your own commands, and export to PDF, Word, LaTeX and Markdown. See `docs/ROADMAP.md` for what's left.
 

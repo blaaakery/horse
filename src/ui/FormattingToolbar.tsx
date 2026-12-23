@@ -16,7 +16,7 @@ import {
 } from "../editor/format";
 import { DEFAULT_FONT_COLOR, DEFAULT_HIGHLIGHT, FONT_COLORS, HIGHLIGHT_COLORS } from "../editor/palette";
 import { tooltip } from "../editor/shortcuts";
-import { ColorButton, ComboBox, Separator, ToolButton } from "./controls";
+import { ColorButton, ComboBox, Separator, ToolButton, MathLockLabel } from "./controls";
 import { Icon, type IconName } from "./icons";
 import "./FormattingToolbar.css";
 
@@ -47,7 +47,7 @@ function ActionButton(props: { editor: Editor; action: ActionId; pressed?: boole
   );
 }
 
-/** Writer's Formatting toolbar, 32 px tall, ending with the Math Mode toggle. */
+/** Writer's Formatting toolbar, 32 px tall, ending with the math lock. */
 export function FormattingToolbar({ editor }: { editor: Editor }) {
   const locked = useMathLock(editor);
   // Re-render only when something the toolbar shows actually changes.
@@ -151,10 +151,7 @@ export function FormattingToolbar({ editor }: { editor: Editor }) {
       {/* The math lock (D-030): pressed while it's on, and math stays on until it's clicked again.
           (⌘M is still the one-formula toggle. The mode itself shows in the status bar and the page pane.) */}
       <ActionButton editor={editor} action="mathLock" pressed={locked} wide>
-        <span className="fmtbar__sigma user-text" aria-hidden="true">
-          Σ
-        </span>
-        Math Mode
+        <MathLockLabel />
       </ActionButton>
     </div>
   );

@@ -80,8 +80,8 @@ export const ACTIONS = {
 
   // Math (MATH_INPUT.md). ⌘M toggles; Insert ▸ Inline Formula always makes a new field.
   mathMode: { label: "Math Mode", shortcut: "CmdOrCtrl+M", run: (e) => e.commands.toggleMathMode() },
-  // The toolbar's Σ Math Mode button: math stays on until it's clicked again (D-030).
-  mathLock: { label: "Keep Math Mode On", run: (e) => e.commands.toggleMathLock() },
+  // The toolbar's Σ Math Lock button: math stays on until it's clicked again (D-030).
+  mathLock: { label: "Math Lock", run: (e) => e.commands.toggleMathLock() },
   inlineFormula: { label: "Inline Formula", run: (e) => e.chain().focus().insertInlineMath().run() },
   displayFormula: { label: "Display Formula", run: (e) => e.chain().focus().insertDisplayMath().run() },
   graph: { label: "Graph", run: (e) => e.chain().focus().insertGraph().run() },

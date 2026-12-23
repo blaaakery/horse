@@ -143,3 +143,15 @@
   outline: 1px solid var(--horse-text);
   outline-offset: 1px;
 }
+
+/* Sitting on one baseline, the Σ and the word are the same height, so their
+   middles line up. (Centering the two boxes left the word lower.) */
+.mathlock {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 4px;
+}
+.mathlock__sigma {
+  font-family: var(--horse-document);
+  font-size: 14px;
+}

@@ -97,7 +97,7 @@ test("Backspace into a field from the right selects it; a second Backspace delet
 });
 
 test("the toolbar button is pressed in Math Mode and turns it on and off", async ({ page }) => {
-  const button = page.getByRole("button", { name: /Math Mode/ });
+  const button = page.getByRole("button", { name: "Math Lock" });
   await expect(button).toHaveAttribute("aria-pressed", "false");
   await button.click();
   await expect.poll(() => mode(page)).toBe("Math Mode");

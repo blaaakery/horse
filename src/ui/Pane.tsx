@@ -4,7 +4,7 @@ import "./Pane.css";
 /**
  * One pane of the window (DESIGN.md, "Window anatomy"): a thin monospace header
  * strip with the pane's name and a few facts about it, and the pane's body
- * under it. The page, structure and scratch panes all use this, so they line
+ * under it. The page, scratch, structure and the decks all use this, so they line
  * up and look like one set.
  *
  * `info` sits after the name; `end` is pushed to the right edge of the header.

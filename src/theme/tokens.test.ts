@@ -94,3 +94,8 @@ describe("theme persistence", () => {
     expect(nextTheme("light")).toBe("dark");
   });
 });
+
+it("no size or font shares its name with a color (the color would win)", () => {
+  const colors = new Set(Object.keys(tokens.themes.dark));
+  expect([...Object.keys(tokens.sizes), ...Object.keys(tokens.fonts)].filter((k) => colors.has(k))).toEqual([]);
+});

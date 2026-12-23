@@ -2,9 +2,9 @@
 import { expect, test, type Page } from "@playwright/test";
 import { doc, keys, mode, openNote, press } from "./helpers";
 
-const lockButton = (page: Page) => page.getByRole("toolbar", { name: "Formatting" }).getByRole("button", { name: /Math Mode/ });
+const lockButton = (page: Page) => page.getByRole("toolbar", { name: "Formatting" }).getByRole("button", { name: "Math Lock" });
 
-/** Click the toolbar's Math Mode button and wait until a formula has the keyboard. */
+/** Click the toolbar's Math Lock button and wait until a formula has the keyboard. */
 async function lockOn(page: Page): Promise<void> {
   await lockButton(page).click();
   await expect(page.locator("math-field:focus")).toHaveCount(1);

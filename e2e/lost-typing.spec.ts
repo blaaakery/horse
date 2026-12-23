@@ -111,3 +111,18 @@ test("a sentence with a formula in it, pasted into a formula, isn't LaTeX source
   await settle(page);
   expect((await doc(page))[0]).toBe("[display]{x=\\text{speed }v=\\frac{d}{t}}");
 });
+
+test("⌘⇧N right after a letter keeps the letter", async ({ page }) => {
+  await openNote(page);
+  await page.keyboard.type("$$x", { delay: 40 });
+  await settle(page);
+  // In one go, the way they arrive when the app is busy: the letter is in the
+  // field, but not saved yet, when the number changes.
+  await page.locator(".math-display math-field").evaluate((mf) => {
+    (mf as HTMLElement & { executeCommand(c: [string, string]): void }).executeCommand(["typedText", "y"]);
+    (mf.closest(".note") as HTMLElement & { editor: { commands: { toggleEquationNumber(): boolean } } }).editor.commands.toggleEquationNumber();
+  });
+  await settle(page);
+  expect((await doc(page))[0]).toBe("[display]{xy}");
+  await expect(page.locator(".math-display[data-eq-number]")).toHaveCount(1);
+});

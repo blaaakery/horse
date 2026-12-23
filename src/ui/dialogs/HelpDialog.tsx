@@ -40,7 +40,7 @@ const TOPICS: Topic[] = [
   {
     name: "Structure and symbols",
     lines: [
-      <>The structure pane draws the formula you&apos;re in as a tree and marks where you are.</>,
+      <>The structure pane (the tree button on the right) draws the formula you&apos;re in as a tree and marks where you are.</>,
       <>
         Click a row to select that part, or press <K>⌘↑</K> to select outward.
       </>,

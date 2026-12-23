@@ -16,9 +16,9 @@ Live design canvas: https://claude.ai/artifact/23n3Jo64e5WYYV4HAR6xNV. The sourc
 1. **macOS menu bar** (system): horse, File, Edit, View, Insert, Format, Math, Table, Tools, Window, Help
 2. **Title bar**, 28 px: traffic lights, centered document name
 3. **Standard toolbar**, 32 px: New, Open, Save | Export PDF, Print | Cut, Copy, Paste, Clone Formatting | Undo, Redo | Find & Replace, Spelling, Formatting Marks | Table, Image, Chart, **Graph**, Formula, **Diagram**, Special Character, Hyperlink, Comment | Full Screen
-4. **Formatting toolbar**, 32 px: Paragraph Style box (170 px), Font box (140 px), Size box (60 px) | B I U S, superscript, subscript | Font Color, Highlight | Align ×4 | Lists, Indent ×2 | **Math Mode** toggle (pressed when on)
+4. **Formatting toolbar**, 32 px: Paragraph Style box (170 px), Font box (140 px), Size box (60 px) | B I U S, superscript, subscript | Font Color, Highlight | Align ×4 | Lists, Indent ×2 | **Math Lock** toggle (pressed when on)
 5. **The page pane**: a 20 px header (page, ¶ style, font, mode), then the page
-6. **The right column** (D-032), 380 px and resizable: *bench* (structure over scratch) or one deck: Properties, Symbols, Styles, Navigator, Math. A tab strip at the far right picks; clicking the open tab hides the column.
+6. **The right column** (D-032), 380 px and resizable: *scratch* (the default), *structure* or one deck: Properties, Symbols, Styles, Navigator, Math. A tab strip at the far right picks; clicking the open tab hides the column.
 7. **Status bar**, 22 px: page, words · mode · where the caret is in the formula, like `(2) › integral › lower` (D-033) · focus time · zoom
 
 Buttons are 26 × 26 px, transparent with a 1 px border on hover; pressed buttons get a darker fill and a border. Combo boxes are 22 px tall with a separate ▼ section.
@@ -45,12 +45,12 @@ These are the original mockups. D-029 and D-032 replaced their window layout; th
 | Navigator.dc.html | Editor + Navigator | Equations category, the selected equation highlighted on the page |
 | Graphs.dc.html | Graph block | Selected chart object with 8 handles, Graph deck (Expressions, Variables, Axes and Grid, Position and Size). Chart colors are LibreOffice defaults. Diagram in Draw default blue. |
 | Library.dc.html | barn | Left: Open File, Remote Files, Recent Documents, Templates, Create. Right: thumbnail grid. |
-| Focus.dc.html | Full Screen | Page only, plus a small floating "Full Screen" toolbar: exit, Math Mode, timer, session word count. Earlier paragraphs slightly dimmed. |
+| Focus.dc.html | Full Screen | Page only, plus a small floating "Full Screen" toolbar: exit, Math Lock, timer, session word count. Earlier paragraphs slightly dimmed. |
 | Autocomplete.dc.html | Help page | The 4-step autocomplete walkthrough and the starter commands |
 
 ## Focus and ADHD-friendly details
 These are deliberate choices, not decoration:
-- The mode is always visible in three places: the status bar, the page pane's header, and the shading on the formula being edited. The toolbar's Math Mode button shows the math lock (D-030). Not knowing which mode you're in is a constant small friction.
+- The mode is always visible in three places: the status bar, the page pane's header, and the shading on the formula being edited. The toolbar's Math Lock button shows the math lock (D-030). Not knowing which mode you're in is a constant small friction.
 - Full Screen hides everything except the page. The timer is opt-in and shows time *left*, which works as an external time cue.
 - A session word count gives visible progress.
 - No modal dialogs in the middle of typing. Suggestions never steal keys other than Tab, Enter, the arrow keys and Esc.

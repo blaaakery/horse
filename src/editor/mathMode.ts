@@ -41,7 +41,7 @@ export class ModeStore {
   private caretVersion = 0;
 
   /**
-   * The math lock (D-030): turned on and off only by the Math Mode button.
+   * The math lock (D-030): turned on and off only by the Math Lock button.
    * While it's on, Enter in a formula starts a new formula line, Space at
    * the end doesn't leave, and typing in text starts a formula. The mode
    * above still says whether a field has the keyboard right now.

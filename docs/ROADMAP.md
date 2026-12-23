@@ -71,7 +71,9 @@ The window from `Bench.dc.html` in the redesign canvas: the page on the left, th
 - Step 4: the status bar as in the mockup (words · mode · where the caret is, like `(2) › integral › lower` · focus time left · zoom). (Done 2026-12-22, D-033.)
 - Step 5: decide what happens to the formatting toolbar and the old sidebar decks (Properties, Styles, Navigator, Math, the Graph panels), then update DESIGN.md's screens table and the mockups. (Done 2026-12-22, D-032: the decks share the right column with structure and scratch, one tab at a time. The mockup files are unchanged.)
 
-**Done when:** typing a formula shows its structure on the right as you go, and a number can be worked out in scratch without touching the note.
+**Changed after:** scratch and structure are separate tabs, and scratch is the default (D-073).
+
+**Done when:** the structure pane follows a formula as you type it, and a number can be worked out in scratch without touching the note.
 
 ## Milestone 8: The "later" list ✅ Done 2026-12-22
 - **Equations** (D-041 to D-045): numbers (⌘⇧N), `@` references that stay right as you edit, Copy as Image, and pasted `$…$` turned into formulas.

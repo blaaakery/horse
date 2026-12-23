@@ -1,9 +1,9 @@
-// The right column (D-029, D-032). One column, one thing at a time: the bench
-// (structure over scratch), or one of the decks. The strip of tabs at the far
-// right picks which; clicking the open one closes the column.
+// The right column (D-029, D-032). One column, one thing at a time: the
+// scratch pane, the structure pane, or one of the decks. The strip of tabs at the far right picks
+// which; clicking the open one closes the column.
 //
-// Why one column: the old sidebar sat *beside* structure and scratch, and with
-// both open the page was the narrowest thing in the window.
+// Why one column: the old sidebar sat *beside* the scratch pane, and with both
+// open the page was the narrowest thing in the window.
 import type { ReactNode } from "react";
 import type { LiveOutline } from "../editor/useOutline";
 import { Icon, type IconName } from "./icons";
@@ -21,7 +21,7 @@ import { ToolButton } from "./controls";
 import "./Sidebar.css";
 
 export type DeckId = "properties" | "styles" | "navigator" | "math" | "symbols";
-export type ColumnView = "bench" | DeckId;
+export type ColumnView = "scratch" | "structure" | DeckId;
 
 export const DECKS: { id: DeckId; label: string; icon: IconName }[] = [
   { id: "navigator", label: "Navigator", icon: "navigator" },
@@ -32,7 +32,8 @@ export const DECKS: { id: DeckId; label: string; icon: IconName }[] = [
 ];
 
 const TABS: { id: ColumnView; label: string; icon: IconName }[] = [
-  { id: "bench", label: "Structure and Scratch", icon: "bench" },
+  { id: "scratch", label: "Scratch", icon: "scratch" },
+  { id: "structure", label: "Structure", icon: "structure" },
   ...DECKS,
 ];
 

@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState, type CSSProperties } from "react";
+import { useCallback, useEffect, useState, type CSSProperties } from "react";
 import { EditorContent } from "@tiptap/react";
 import { useDocumentStats } from "../editor/useDocumentStats";
 import { useSelectedBlock } from "../editor/useSelectedBlock";
@@ -52,13 +52,10 @@ import {
   COLUMN_MAX,
   COLUMN_MIN,
   DEFAULT_LAYOUT,
-  STRUCTURE_MAX,
-  STRUCTURE_MIN,
   loadLayout,
   pickTab,
   saveLayout,
   showView,
-  toggleBench,
   type LayoutPrefs,
 } from "./layoutPrefs";
 import type { AppCommandId } from "./menuSpec";
@@ -112,10 +109,10 @@ export function App() {
   const [startOpen, setStartOpen] = useState(
     () => (inTauri() && loadPrefs().openBarnOnLaunch) || new URLSearchParams(location.search).has("start"),
   );
-  // The right column (structure and scratch, or a deck) stays how you left it.
+  // The right column (scratch, structure or a deck) stays how you left it.
   const [layout, setLayout] = useState<LayoutPrefs>(loadLayout);
   useEffect(() => saveLayout(layout), [layout]);
-  // While a graph or diagram is selected, the column shows its settings, then
+  // While a graph is selected, the column shows its settings, then
   // goes back to what it showed before. Picking a tab yourself wins.
   const blockSelected = useSelectedBlock(editor);
   const [peekOff, setPeekOff] = useState(false);
@@ -130,7 +127,6 @@ export function App() {
     setLayout((l) => change({ ...l, view: shown }));
   };
   const locked = useMathLock(editor);
-  const structureBox = useRef<HTMLDivElement>(null);
   const [dialog, setDialog] = useState<DialogId | null>(null);
   const [notice, setNotice] = useState("");
   const [findOpen, setFindOpen] = useState(false);
@@ -236,9 +232,9 @@ export function App() {
       case "view.symbols":
         return show((l) => showView(l, "symbols"));
       case "view.structure":
-        return show((l) => toggleBench(l, "structure"));
+        return show((l) => pickTab(l, "structure"));
       case "view.scratch":
-        return show((l) => toggleBench(l, "scratch"));
+        return show((l) => pickTab(l, "scratch"));
       case "view.toolbar":
         return setLayout((l) => ({ ...l, toolbar: !l.toolbar }));
       case "tools.focusTimer":
@@ -282,7 +278,7 @@ export function App() {
       case "math.toScratch": {
         const latex = editor && currentLatex(editor);
         if (!latex) return tell("Put the cursor in a formula (or select one) first.");
-        show((l) => ({ ...showView(l, "bench"), scratch: true }));
+        show((l) => showView(l, "scratch"));
         return sendToScratch(latex);
       }
       case "file.newFromTemplate":
@@ -367,7 +363,7 @@ export function App() {
         {editor && layout.toolbar && <FormattingToolbar editor={editor} />}
         {editor && findOpen && <FindBar editor={editor} onClose={() => setFindOpen(false)} />}
         <div className="app__body">
-          {/* Direction c (D-029): the page on the left, structure over scratch on the right. */}
+          {/* Direction c (D-029): the page on the left, scratch, structure or a deck on the right. */}
           <Pane
             name="page"
             className="app__pagepane"
@@ -408,37 +404,10 @@ export function App() {
                 onReset={() => setLayout((l) => ({ ...l, width: DEFAULT_LAYOUT.width }))}
               />
               <div className="app__column" style={{ width: layout.width }}>
-                {shown === "bench" ? (
-                  <>
-                    {layout.structure && (
-                      <div
-                        ref={structureBox}
-                        className={[
-                          "app__structurebox",
-                          !layout.scratch && "app__structurebox--alone",
-                          layout.structureHeight !== null && "app__structurebox--sized",
-                        ]
-                          .filter(Boolean)
-                          .join(" ")}
-                        style={layout.scratch && layout.structureHeight !== null ? { height: layout.structureHeight } : undefined}
-                      >
-                        <StructurePane editor={editor} onSymbols={() => run("view.symbols")} />
-                      </div>
-                    )}
-                    {layout.structure && layout.scratch && (
-                      <Splitter
-                        label="Structure pane height"
-                        orientation="horizontal"
-                        size={() => structureBox.current?.offsetHeight ?? STRUCTURE_MIN}
-                        min={STRUCTURE_MIN}
-                        max={STRUCTURE_MAX}
-                        grows={1}
-                        onSize={(structureHeight) => setLayout((l) => ({ ...l, structureHeight }))}
-                        onReset={() => setLayout((l) => ({ ...l, structureHeight: null }))}
-                      />
-                    )}
-                    {layout.scratch && <ScratchPane editor={editor} />}
-                  </>
+                {shown === "scratch" ? (
+                  <ScratchPane editor={editor} />
+                ) : shown === "structure" ? (
+                  <StructurePane editor={editor} onSymbols={() => run("view.symbols")} />
                 ) : (
                   <Sidebar
                     deck={shown}

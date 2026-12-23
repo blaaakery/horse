@@ -22,7 +22,7 @@ declare module "@tiptap/core" {
       insertInlineMath: () => ReturnType;
       /** ⌘M: enter Math Mode from text, or leave the current field. */
       toggleMathMode: () => ReturnType;
-      /** The Math Mode button: turn the math lock on (starting a formula) or off (leaving it) (D-030). */
+      /** The Math Lock button: turn the math lock on (starting a formula) or off (leaving it) (D-030). */
       toggleMathLock: () => ReturnType;
     };
   }

@@ -11,7 +11,7 @@
   display: flex;
   align-items: center;
   gap: 14px;
-  height: var(--horse-pane-head);
+  height: var(--horse-pane-head-height);
   box-sizing: border-box;
   padding: 0 8px;
   background: var(--horse-pane-head);

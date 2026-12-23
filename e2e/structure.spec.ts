@@ -1,7 +1,15 @@
 // The structure pane, the breadcrumb hook's data, ⌘↑ and the Symbols deck
 // (ROADMAP Milestone 7, step 2), in a real browser with real MathLive offsets.
 import { expect, test, type Page } from "@playwright/test";
-import { keys, latex, openDisplay, openMath, openNote, press } from "./helpers";
+import { keys, latex, openDisplay, openMath, openNote as openBlank, press } from "./helpers";
+
+const tab = (page: Page) => page.getByRole("navigation", { name: "Sidebar decks" }).getByRole("button", { name: "Structure", exact: true });
+/** A blank note with the structure pane showing. */
+async function openNote(page: Page): Promise<void> {
+  await openBlank(page);
+  await tab(page).click();
+  await expect(page.locator(".note")).toBeFocused();
+}
 
 const rows = (page: Page) => page.locator(".structure__row");
 /** The rows' names and words, without the typeset math. */
@@ -184,6 +192,6 @@ test("the Symbols deck: constants, values, removing and going to first use", asy
   await expect(deck.locator(".symbols__row")).toHaveCount(2);
 
   await deck.getByRole("button", { name: "Go to first use of G" }).click();
-  await page.getByRole("button", { name: "Structure and Scratch" }).click();
+  await tab(page).click();
   await expect(header(page)).toContainText("display");
 });

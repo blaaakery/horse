@@ -110,6 +110,8 @@ Linking: a formula gets a `mathId` attribute the first time a graph uses it; the
 `e` is Euler's number when raised to a power (e^x) and a variable otherwise (an orbit's eccentricity), because both come up in the owner's notes.
 
 ## D-029: The window becomes panes: page | structure / scratch (decided 2026-12-17)
+*Structure and scratch are now separate tabs (D-073).*
+
 The owner picked direction "c · panes" from the redesign canvas (https://claude.ai/artifact/VRZnELR9JtrnoTMcofwqiH, artboard `Bench.dc.html`), in its STIX Two + monospace version, over "a · tag lines" and "b · folio". This replaces D-005's Writer look.
 
 - **Why panes:** the two things you most need while typing math are *where am I in this formula* and *a place to try a number*. Writer hides both. The structure pane answers the first all the time, and the scratch pane answers the second without putting junk in the note.
@@ -118,6 +120,8 @@ The owner picked direction "c · panes" from the redesign canvas (https://claude
 - Built in steps (ROADMAP, Milestone 7). Until the last step, the formatting toolbar and the old sidebar decks stay, so nothing stops working mid-way.
 
 ## D-030: The Math Mode button is a lock; ⌘M stays the one-formula toggle (decided 2026-12-18)
+*The button and its menu item are called "Math Lock" since 2026-12-22, because that's what they do.*
+
 The owner wanted to write several formulas in a row without pressing ⌘M each time. Clicking the toolbar's Σ Math Mode button now keeps math on until it's clicked again (MATH_INPUT.md, "Keeping Math Mode on").
 
 - **Each line is its own display formula,** not one big formula with line breaks. Why: only the line being edited is shaded (what the owner asked for), each line can be graphed, numbered or copied as LaTeX on its own, and the Navigator lists each one. MathLive has no real multi-line editing anyway.
@@ -133,6 +137,8 @@ The owner wanted to write several formulas in a row without pressing ⌘M each t
 - **Trade-off:** you sometimes delete more than you'd have typed. Plain Enter with the lock on is there for that.
 
 ## D-032: The right column shows one thing at a time (decided 2026-12-22)
+*The bench is split into two tabs, scratch and structure (D-073).*
+
 This answers ROADMAP Milestone 7, step 5. The old sidebar sat beside structure and scratch, so with both open the page was squeezed from two sides. Now there is one right column, and the strip of tabs at the window's edge picks what's in it: the bench (structure over scratch), or one deck (Navigator, Math, Symbols, Styles, Properties). Clicking the open tab closes the column.
 
 - **Nothing was thrown away.** Every deck still exists, one click away, and the formatting toolbar stays. It can be hidden (View ▸ Formatting Toolbar) for people who use shortcuts.
@@ -305,3 +311,10 @@ Selected text is replaced by what you type; a graph or diagram isn't, because on
 
 ## D-072: `$$` in a list goes under the bullet's line (decided 2026-12-22)
 The first thing in a list item has to be a line of text, so there the display formula goes right under that line instead of replacing it. Leaving it empty puts you back on the line.
+
+## D-073: Scratch and structure are separate panes (decided 2026-12-22)
+They used to share the right column, structure above scratch. The owner wanted scratch by default and structure only when asked for, so each is its own tab now, with the whole column to itself. A new window opens on scratch.
+
+- **Why:** the formula on the page already shows its parts, so the tree is something to look up now and then, not to have in view all the time.
+- The place in the formula stays in the status bar, so you can see where you are without the pane.
+- **Trade-off:** you can't see both at once.

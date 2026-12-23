@@ -68,10 +68,10 @@ A **backslash is ignored** in Math Mode. horse has no LaTeX typing, and MathLive
 
 In Text Mode, Tab never jumps into a formula: in a list it indents the item (Shift-Tab outdents), anywhere else it types a tab, like Writer.
 
-The **Σ Math Mode** toolbar button is the math lock (below). ⌘M is the one-formula toggle.
+The **Σ Math Lock** toolbar button is the math lock (below). ⌘M is the one-formula toggle.
 
 ## Keeping Math Mode on (the math lock, D-030)
-Clicking the **Σ Math Mode** toolbar button (or Math ▸ Keep Math Mode On, or the button on the Full Screen bar) turns the lock on. The button stays pressed, and math stays on until you click it again. It's for writing many formulas in a row, like the steps of a derivation, without pressing ⌘M before each one.
+Clicking the **Σ Math Lock** toolbar button (or Math ▸ Math Lock, or the button on the Full Screen bar) turns the lock on. The button stays pressed, and math stays on until you click it again. It's for writing many formulas in a row, like the steps of a derivation, without pressing ⌘M before each one.
 
 | Action, with the lock on | Result |
 |---|---|

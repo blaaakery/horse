@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { COLUMN_MAX, DEFAULT_LAYOUT, loadLayout, pickTab, saveLayout, showView, toggleBench } from "./layoutPrefs";
+import { COLUMN_MAX, DEFAULT_LAYOUT, loadLayout, pickTab, saveLayout } from "./layoutPrefs";
 
 function fakeStorage(initial?: string) {
   let value = initial ?? null;
@@ -12,9 +12,9 @@ function fakeStorage(initial?: string) {
 }
 
 describe("layout prefs", () => {
-  it("starts with the bench open", () => {
+  it("starts with scratch open", () => {
     expect(loadLayout(fakeStorage())).toEqual(DEFAULT_LAYOUT);
-    expect(DEFAULT_LAYOUT).toMatchObject({ open: true, view: "bench" });
+    expect(DEFAULT_LAYOUT).toMatchObject({ open: true, view: "scratch" });
   });
 
   it("remembers what was saved", () => {
@@ -24,10 +24,19 @@ describe("layout prefs", () => {
     expect(loadLayout(s)).toEqual(mine);
   });
 
+  it("remembers the structure pane", () => {
+    expect(loadLayout(fakeStorage('{"view":"structure"}')).view).toBe("structure");
+  });
+
   it("ignores junk, unknown views and silly sizes", () => {
     expect(loadLayout(fakeStorage("not json"))).toEqual(DEFAULT_LAYOUT);
     expect(loadLayout(fakeStorage('{"open":"yes","view":"gallery","width":"wide"}'))).toEqual(DEFAULT_LAYOUT);
     expect(loadLayout(fakeStorage('{"width":99999}')).width).toBe(COLUMN_MAX);
+  });
+
+  it("opens on scratch if it was saved when structure and scratch shared a tab", () => {
+    const old = '{"open":true,"view":"bench","width":300,"structure":true,"scratch":false,"structureHeight":200}';
+    expect(loadLayout(fakeStorage(old))).toEqual({ ...DEFAULT_LAYOUT, width: 300 });
   });
 
   it("doesn't throw when storage does", () => {
@@ -47,17 +56,5 @@ describe("the right column", () => {
     const closed = pickTab(nav, "navigator");
     expect(closed.open).toBe(false);
     expect(pickTab(closed, "navigator").open).toBe(true);
-  });
-
-  it("toggles the bench's panes, and never leaves a blank column", () => {
-    const one = toggleBench(DEFAULT_LAYOUT, "structure");
-    expect(one).toMatchObject({ open: true, structure: false, scratch: true });
-    const none = toggleBench(one, "scratch");
-    expect(none.open).toBe(false);
-    expect(showView(none, "bench")).toMatchObject({ open: true, structure: true, scratch: true });
-  });
-
-  it("brings the bench back when a pane is asked for while a deck shows", () => {
-    expect(toggleBench(showView(DEFAULT_LAYOUT, "math"), "scratch")).toMatchObject({ view: "bench", scratch: true });
   });
 });

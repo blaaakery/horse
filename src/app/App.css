@@ -89,7 +89,7 @@ body {
   background: var(--horse-page);
 }
 
-/* The right column: the bench (structure over scratch) or a deck. The page
+/* The right column: the scratch pane, the structure pane or a deck. The page
    always keeps at least 420px, however wide the column was made. */
 .app__column {
   flex: none;
@@ -99,25 +99,7 @@ body {
   flex-direction: column;
   min-height: 0;
 }
-/* Structure is as tall as its tree, up to 45%, unless you drag the line under it. */
-.app__structurebox {
-  flex: none;
-  display: flex;
-  flex-direction: column;
-  min-height: 0;
-  max-height: 45%;
-}
-.app__structurebox > .pane {
-  flex: 1;
-  max-height: none;
-}
-.app__structurebox--sized {
-  max-height: calc(100% - 120px);
-}
-.app__structurebox--alone {
-  flex: 1;
-  max-height: none;
-}
-.app__scratch {
+.app__scratch,
+.app__structure {
   flex: 1;
 }

@@ -10,7 +10,7 @@ export function useMathMode(editor: Editor | null): Mode {
   return useSyncExternalStore(store?.subscribe ?? textMode, store?.getSnapshot ?? (() => "text"));
 }
 
-/** Whether the math lock (the Math Mode button, D-030) is on. */
+/** Whether the math lock (the Math Lock button, D-030) is on. */
 export function useMathLock(editor: Editor | null): boolean {
   const store = editor?.storage.inlineMath.modes;
   return useSyncExternalStore(store?.subscribeLock ?? textMode, store?.getLockSnapshot ?? (() => false));

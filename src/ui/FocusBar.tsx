@@ -7,6 +7,7 @@ import type { Mode } from "../editor/mathMode";
 import { formatCount } from "../editor/stats";
 import { useMathLock } from "../editor/useMathMode";
 import { sessionWords } from "./focusTimer";
+import { MathLockLabel } from "./controls";
 import { TimerControl } from "./TimerControl";
 import "./FocusBar.css";
 
@@ -25,7 +26,7 @@ interface Props {
 }
 
 export function FocusBar({ editor, mode, words, wordsAtStart, dim, onDim, onExit }: Props) {
-  // The Math Mode button is the math lock, as on the main toolbar (D-030).
+  // The Math Lock button, as on the main toolbar (D-030).
   const locked = useMathLock(editor);
   // Esc in Text Mode leaves focus mode. In Math Mode, Esc leaves the formula
   // first (the field stops that Esc from reaching here), and dialogs keep theirs.
@@ -51,10 +52,10 @@ export function FocusBar({ editor, mode, words, wordsAtStart, dim, onDim, onExit
         type="button"
         className="focusbar__btn"
         aria-pressed={locked}
-        title="Keep Math Mode On"
+        title="Math Lock"
         onClick={() => editor.commands.toggleMathLock()}
       >
-        <span className="user-text">Σ</span> Math Mode
+        <MathLockLabel />
       </button>
       <span className="focusbar__sep" />
       <TimerControl />

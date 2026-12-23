@@ -33,7 +33,7 @@ export async function mode(page: Page): Promise<string> {
   return (await page.locator(".statusbar__mode").textContent()) === "math" ? "Math Mode" : "Text Mode";
 }
 
-/** Show one of the decks in the right column (a new window starts on the bench). */
+/** Show one of the decks in the right column (a new window starts on scratch). */
 export async function openDeck(page: Page, name: "Navigator" | "Math" | "Symbols" | "Styles" | "Properties"): Promise<void> {
   const tab = page.getByRole("navigation", { name: "Sidebar decks" }).getByRole("button", { name, exact: true });
   if ((await tab.getAttribute("aria-pressed")) !== "true") await tab.click();

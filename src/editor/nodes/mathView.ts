@@ -407,10 +407,13 @@ export function createMathNodeView(kind: MathKind, modes: ModeStore): NodeViewRe
       dom,
       update(next, decos) {
         if (next.type !== current.type) return false;
+        const edited = next.attrs.latex !== current.attrs.latex;
         current = next;
         number?.show(decos);
-        // Undo/redo changes the attribute; show it in the field.
-        if (mf.value !== next.attrs.latex) {
+        // Undo/redo changes the formula; show it in the field. If something else
+        // about the node changed (its number), leave the field alone: it may
+        // hold a letter typed a moment ago that isn't saved yet.
+        if (edited && mf.value !== next.attrs.latex) {
           mf.setValue(next.attrs.latex as string, { silenceNotifications: true });
           input.replaced();
         }

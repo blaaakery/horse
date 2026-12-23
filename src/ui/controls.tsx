@@ -12,7 +12,7 @@ export function ToolButton(props: {
   /** Tooltip; defaults to the label. */
   title?: string;
   pressed?: boolean;
-  /** Fits a word next to the icon, like "Σ Math Mode". */
+  /** Fits a word next to the icon, like "Σ Math Lock". */
   wide?: boolean;
   disabled?: boolean;
   onClick: () => void;
@@ -32,6 +32,18 @@ export function ToolButton(props: {
     >
       {children}
     </button>
+  );
+}
+
+/** "Σ math lock", on the main toolbar and the Full Screen bar (D-030). */
+export function MathLockLabel() {
+  return (
+    <span className="mathlock">
+      <span className="mathlock__sigma user-text" aria-hidden="true">
+        Σ
+      </span>
+      <span>Math Lock</span>
+    </span>
   );
 }
 
