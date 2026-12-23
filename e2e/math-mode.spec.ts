@@ -168,3 +168,14 @@ test("display math: leaving goes to the line below or above, and Backspace in an
   await keys(page, "plain");
   expect(await doc(page)).toEqual(["top!", "plain", "[display]{x^2}", "under"]);
 });
+
+test("letters typed right after $ or $$, before the formula is ready, still go into it", async ({ page }) => {
+  await page.keyboard.type("$W=mg"); // no pause at all
+  await page.waitForTimeout(300);
+  expect(await doc(page)).toEqual(["{W=mg}"]);
+  await press(page, "Enter");
+  await press(page, "Enter");
+  await page.keyboard.type("$$ab");
+  await page.waitForTimeout(300);
+  expect((await doc(page))[1]).toBe("[display]{ab}");
+});

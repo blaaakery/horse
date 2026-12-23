@@ -8,8 +8,7 @@ import { FONTS, FONT_SIZES, applyFont, applyFontSize, formatSize, readToolbarSta
 import { insertMath } from "../editor/insertMath";
 import { LINE_SPACINGS } from "../editor/lineSpacing";
 import type { Mode } from "../editor/mathMode";
-import { TRIGGERS } from "../math/commands";
-import { onRecentMath, recentMath } from "../math/recentMath";
+import { findTrigger, onRecentMath, recentMath } from "../math/recentMath";
 import { MARGIN_CHOICES, PAPER, type PaperSize, type Prefs } from "../app/prefs";
 import { ComboBox, ToolButton } from "./controls";
 import { Formula } from "./Formula";
@@ -186,7 +185,7 @@ export function PropertiesDeck({ editor, mode, prefs, onPrefs }: { editor: Edito
         ) : (
           <div className="recent-math">
             {recent.map((code) => {
-              const t = TRIGGERS.find((x) => x.trigger === code);
+              const t = findTrigger(code);
               if (!t) return null;
               return (
                 <button

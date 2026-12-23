@@ -2,6 +2,8 @@
 // went into a formula (typed or picked from the Math deck), newest first,
 // remembered between launches.
 import { browserStorage, type ThemeStorage } from "../theme/theme";
+import type { Trigger } from "./commands";
+import { liveTriggers } from "./userCommands";
 
 const KEY = "horse.recentMath";
 export const MAX_RECENT_MATH = 8;
@@ -41,4 +43,9 @@ export function noteRecentMath(trigger: string, storage: ThemeStorage | undefine
 export function onRecentMath(listener: () => void): () => void {
   listeners.add(listener);
   return () => listeners.delete(listener);
+}
+
+/** What a code in the list inserts, or undefined if it was one of your commands and you removed it. */
+export function findTrigger(code: string): Trigger | undefined {
+  return liveTriggers().find((t) => t.trigger === code);
 }

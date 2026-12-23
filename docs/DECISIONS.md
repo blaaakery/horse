@@ -28,7 +28,6 @@ SwiftUI would feel the most native, but macOS has no rich-text editor with embed
 - **Page model:** true pagination like Writer (page breaks, headers, footers), or one continuous page that looks paged? True pagination is much harder in ProseMirror. A suggestion: continuous at first, with "Page X of Y" estimated from height.
 - **Graph library:** decided in D-028 (custom SVG and evaluator).
 - **Sync:** iCloud Drive folder vs nothing. Probably nothing for v1.
-- **Custom commands:** an in-app editor, or just editing a JSON file in the settings folder?
 
 ## D-011: Space at the end of a formula leaves it (decided 2026-12-11)
 With Space already moving between slots, Space at the very end of a formula (not inside any slot) means "done": it goes back to Text Mode with the cursor right after the formula, without typing a space, so punctuation can follow directly ("πr²,"). Another Space types one. Space in the middle of a formula still separates words (`r theta`), so a variable after a space is still possible by moving the cursor back. Esc and ⌘M still leave without a space.
@@ -125,3 +124,184 @@ The owner wanted to write several formulas in a row without pressing ⌘M each t
 - **Enter makes the next line; Space at the end stays.** Those are the two keys that kicked you out before. Esc still leaves, but the lock stays on, so the next key starts a new formula. That keeps Esc as a way to step out without having to find the button.
 - **⌘M turns the lock off too,** so the shortcut you already know always gets you back to text.
 - **The button shows the lock, not the mode.** It used to be pressed whenever a formula had the keyboard. Now it's pressed only while the lock is on, so you can see that math will stay on. The mode itself still shows in the status bar, the page pane's header and the field shading.
+
+## D-031: ⌘↵ in a formula starts the next line of a derivation (decided 2026-12-22)
+⌘↵ makes a new display formula right below, starting as a copy of the one you're in, with the caret at its end.
+
+- **Why:** most lines of a derivation are the line above with one thing changed. Retyping the whole line is slow and is where copying mistakes come from.
+- **Not Enter:** Enter still leaves the formula (or, with the math lock on, starts an empty line), so nothing you already know changes.
+- **Trade-off:** you sometimes delete more than you'd have typed. Plain Enter with the lock on is there for that.
+
+## D-032: The right column shows one thing at a time (decided 2026-12-22)
+This answers ROADMAP Milestone 7, step 5. The old sidebar sat beside structure and scratch, so with both open the page was squeezed from two sides. Now there is one right column, and the strip of tabs at the window's edge picks what's in it: the bench (structure over scratch), or one deck (Navigator, Math, Symbols, Styles, Properties). Clicking the open tab closes the column.
+
+- **Nothing was thrown away.** Every deck still exists, one click away, and the formatting toolbar stays. It can be hidden (View ▸ Formatting Toolbar) for people who use shortcuts.
+- **Graphs and diagrams bring their settings with them.** While one is selected, the column shows Properties, then goes back to what it showed before. Picking a tab yourself wins.
+- **Sizes are yours.** Drag the line between page and column, or between structure and scratch. Arrow keys work on it too, and a double-click resets it. The page never gets narrower than 420 px. All of it is remembered.
+- **Trade-off:** you can't see a deck and the scratch pane at the same time. The page is what the window is for, so it won.
+
+## D-033: The status bar says where you are in the formula (decided 2026-12-22)
+Words · mode · place in the formula (`(2) › integral › lower`) · focus timer · saved or not · zoom.
+
+- Page number, paragraph style and font moved out: the page pane's header already shows them, and saying a thing twice makes both easier to ignore.
+- "Not saved yet" is quiet text, not a warning. Autosave does the work.
+- The focus timer lives here as well as in focus mode. It's the same timer, so going into focus mode doesn't lose it.
+
+## D-034: Keys typed while a formula is opening are held for it (decided 2026-12-22)
+Making a formula and giving it the keyboard takes up to a tenth of a second. A fast typist's next letter landed in the paragraph: `$W=` came out as `=` in the formula and a stray W after it. Those keys are now held and typed into the formula once it's ready (`mathView.ts`, `holdKeys`). If the formula never gets the keyboard, they go on the page, so nothing typed is lost.
+
+## D-035: The structure pane reads MathLive's items, not the LaTeX (decided 2026-12-22)
+The pane has to say where the caret is, and the caret is a MathLive offset. So `src/math/structure.ts` builds the tree from `getElementInfo()` (each item's LaTeX and depth) instead of parsing the LaTeX. Command and slot names come from `spec/commands.json`.
+
+- **Why:** a second parser would have to agree with MathLive offset for offset, and would drift on the first unusual formula.
+- **Trade-off:** an integral's body and `dx`, a sum's body and the like are not parts in MathLive, only what follows the sign. horse groups them: an integral runs to its `d`, a sum, product or limit to the next `=` (or `<`, `≤`…), a log to the next `+` or relation. `∑ a_i + b` therefore shows `+ b` inside the sum.
+- Plain content is one row (`body x+1`); only structures open up into more rows. `f(x)` and `F⃗` stay part of the symbols around them.
+- Unknown shapes show as one plain row, never an error.
+
+## D-036: A letter counts as defined if the note says what it is (decided 2026-12-22)
+Defined means: in the note's symbols, left of the first `=` of some formula, or a summation index / variable of integration where it's used. `π`, `e`, `i` and the `d` of `dx` never count. Units and `\text` are skipped.
+
+- **Why calm:** it's a line of information under the tree, recounted after a short pause, never an error.
+- **Trade-off:** it can't know meaning. A two-letter name like "AU" reads as A times U, and `a_i` is listed as its own letter.
+
+## D-037: Some constants use different letters than textbooks (decided 2026-12-22)
+The elementary charge is `q_e`, because a value for `e` would replace Euler's number. The astronomical unit, parsec and light year are `d_AU`, `d_pc`, `d_ly`, because `AU` typed in a formula means A·U. Values are CODATA 2022 and IAU 2015 nominal values, in SI (`spec/constants.json`). H₀ is Planck 2018 (67.4 km/s/Mpc = 2.184e-18 1/s).
+
+## D-038: The evaluator parses to a tree, shared by graphs and scratch (decided 2026-12-22)
+`src/graph/tokens.ts` and `parse.ts` turn a formula into a small tree. `evaluate.ts` turns the tree into number closures for graphs, and `scratch/quantity.ts` works it out with units. Why: units, functions and sums need a structure that closures alone can't give, and one parser means a formula reads the same on the page and in scratch. Precedence, loosest first: + and −; × ÷ and writing side by side (left to right, so a typed a/bc is (a/b)c; a real fraction has no doubt); a leading −; powers and !. A function without brackets takes what is written side by side after it and stops at + − · ÷ (this changed: sin x·y is now (sin x)·y, not sin(xy)). `sin(x)^2` is (sin x)². A sum's body is the next product: ∑aᵢ + b is (∑aᵢ) + b. Trade-off: horse's own integrator (adaptive Gauss–Kronrod) and derivative (Ridders), no dependency; an integral inside an integral gets fewer refinements.
+
+## D-039: Units in scratch, and numbers that didn't say their unit (decided 2026-12-22)
+Everything is converted to SI (number plus powers of the seven base units). A number typed in a line is a plain number. A value set without a unit (`r = 6.4e6`) has no unit *said*: if the line has a `unit` typed in it, it counts as a plain number (so `n·2 m` with n = 3 is 6 m); otherwise an answer it is multiplied into shows no unit, rather than a wrong one (G with units times M over a bare r). Added to something with a unit, it is taken to be in that unit. A typed number plus a quantity with a unit is an error. Trade-off: you only see units when every value in the line had one. MathLive drops spaces inside a unit group, so `Nm` is split into N·m but `ms` is a millisecond; type `m*s` for metre-seconds. After a `/`, everything written beside it is underneath (J/kg K).
+
+## D-040: Scratch is a sheet, worked out top to bottom, never saved (decided 2026-12-22)
+Return re-works every line in order, so a change above reaches the lines below. While you type, a dim answer shows if the line already works; problems are only shown after Return. `e` right after a number is ×10ⁿ (`6.674e-11`), and the digit-exponent shortcut is off there and right after `plot`. `ee` types ×10^□ anywhere. Trade-off: on the page or in scratch, typing exactly `ee` for e·e gives ×10 (⌘Z brings the letters back). `ans` is read as one name in scratch.
+
+## D-041: Equation numbers are counted, never stored (decided 2026-12-22)
+A ProseMirror plugin counts numbered display formulas from the top after each change and hands the numbers to the formula and reference views as decorations (CSS counters couldn't give references their number). Only views whose number changed are redrawn. With 300 equations and 300 references the state work is about 0.3 ms a keystroke, a whole keystroke about 1.6 ms, and renumbering everything about 25 ms (Chromium).
+
+## D-042: `@` points at an equation (decided 2026-12-22)
+`@` at the start of a word lists the note's display formulas, numbered first. It never opens in an email address or in a note without equations. Picking an un-numbered formula numbers it. A reference stores only the formula's `mathId`; if the formula is deleted or un-numbered it shows (?) and a tooltip says why. Trade-off: `@` followed straight by Tab or Enter picks an equation, so typing a lone `@` before Enter needs Esc first.
+
+## D-043: A pasted copy of a formula gets a new `mathId` (decided 2026-12-22)
+The formula that was already there keeps the id; a cut and pasted one keeps it too. References copied together with their formula point at the copy. A copied graph still plots the original formula.
+
+## D-044: Copy as Image draws the formula itself (decided 2026-12-22)
+WebKit taints a canvas drawn from SVG foreignObject, so `formulaImage.ts` typesets with MathLive off screen and repaints the laid-out letters, rules and SVG pieces. It matches the browser's rendering pixel for pixel (within 2 px) on 16 test formulas in Chromium. Trade-off: a new kind of CSS in a MathLive update (rotation, gradients) would need adding.
+
+## D-045: Pasted `$…$` becomes math, carefully (decided 2026-12-22)
+`$$…$$`, `\(…\)`, `\[…\]` and `$…$` in pasted text turn into formulas. A single `$` must hug its contents and not be followed by a digit, so "$5 and $10" stays text. ⇧⌘V and copies from inside horse are left as they are. Plain-text copies out of horse carry `$latex$`, `$$latex$$` and "(2)".
+
+## D-046: A graph is moved by previewing, then written once (decided 2026-12-22)
+Why: panning, zooming, resizing, a slider and the play button all change the graph many times a second. Writing each step would flood undo and autosave. While something moves, the change lives in a small preview shared by the graph and the Graph panel (`src/graph/change.ts`); it is written when it stops, as one undo step. Trade-off: a note saved mid-play has the value from before play began.
+
+## D-047: A thin layer decides what each graph expression means (decided 2026-12-22)
+Why: points, x = 3, parametric pairs, shading, ranges after a comma and f(x) used across expressions are about what a line means, not how to compute it, so `src/graph/expression.ts` splits the line and hands each piece to `toPlottable`. f(…) is swapped for a placeholder name whose value is computed from the definition. A formula with no x whose left side is a name (K = ½mv²) puts one of its letters along the bottom (t, v, r, d, n, else the first) and names the axis. Trade-off: that letter is a guess, and inequalities are only y or x compared with something.
+
+## D-048: One drawing for screen and export (decided 2026-12-22)
+Why: `src/graph/svg.ts` makes the SVG markup for both; the screen passes theme variables as colors, `graphToSvg` the light theme's values, so an export can't drift from what you see. Trade-off: the picture is built as a string and set as innerHTML (all text is escaped).
+
+## D-049: Clicking a graph gives it the arrow keys; dragging pans it (decided 2026-12-22)
+Why: arrows that always panned a selected graph would trap a caret arrowing through the note. Arrows pan after a click (Esc gives them back) or with Option; + − 0 work whenever the graph is selected. A selected graph pans when dragged, so to move it as a block, click elsewhere first and then drag it. Trade-off: typing +, -, = or 0 over a selected graph no longer replaces it.
+
+## D-050: Six series colors, and dashes for the ones color can't carry (decided 2026-12-22)
+l4–l6 were chosen to stay apart from l1–l3 for red-green color blindness and pass contrast on the chart background in both themes. The existing l2 (orange) and l3 (green) are close for deuteranopes, so l3, l5 and l6 are also dashed when a graph has more than one curve, and there is a legend.
+
+## D-051: A diagram is one JSON list of shapes and lines on its own block (decided 2026-12-22)
+- **What:** `diagramBlock` stores `items` (rect, ellipse, text, dot, line, arrow, curve), `height` in inches and `width` in px (the text width it was last drawn at). The list order is the drawing order. A line end can be glued to a shape and then touches its outline. All logic is pure in `src/diagram/`; every finished gesture is one step in the note's undo (attribute steps, so the block stays selected through undo).
+- **Why:** one list makes front/back, copy and tolerant reading simple, and one undo history means ⌘Z does what you expect.
+- **Trade-offs:** no groups, rotation or multi-shape resize.
+
+## D-052: Diagram labels are HTML over the SVG; exports use plain SVG text (decided 2026-12-22)
+- **What:** `DiagramView` draws shapes in SVG and lays labels over it as HTML typeset by MathLive. `diagramToSvg` turns LaTeX into Unicode and raised or lowered text.
+- **Why:** WebKit places MathLive's positioned markup wrongly inside `<foreignObject>`, and a canvas can't draw it at all.
+- **Trade-offs:** exported formulas are plainer (fractions become a/b).
+
+## D-053: Diagram keys (decided 2026-12-22)
+- **What:** V R O T D L A C pick tools; K color, H dashed, I fill, ] front, [ back, F force. With one item selected, any other character starts its label (Enter always does). With two shapes selected, L, A or C joins them. A plain word with `_` or `^` in a label (F_g, v^2) is math.
+- **Why:** single-key tools and type-to-label were both wanted.
+- **Trade-offs:** a label starting with a lowercase tool letter (r, o, t, f, …) needs Enter first or a capital.
+
+## D-054: Free-body forces (decided 2026-12-22)
+- **What:** F adds an arrow from the shape's edge: down, up, right, left, then diagonals, with its label open; Tab moves to the next. Forces follow their body; dragging or nudging one moves only its tip; ⌥+arrow aims it.
+- **Why:** a free-body diagram takes seconds without the mouse.
+- **Trade-offs:** to take a force off its body, drag its foot.
+
+## D-055: Word export is written by hand, and formulas become Word equations (decided 2026-12-22)
+File ▸ Export as Word writes the .docx itself (WordprocessingML zipped with fflate; no new dependency). Formulas go out as OMML, so they can be edited in Word. They are not pictures. horse reads the LaTeX with its own small reader (src/io/tex.ts) instead of going through MathLive's MathML, because Word needs things MathML doesn't say (what an integral or sum covers, where a unit group is) and our reader can't throw: an unknown command shows up as its own text.
+Trade-offs: the reader knows the LaTeX horse produces plus common extras, not all of TeX. What an integral covers is worked out (up to its dx, or the next =), and a sum or product covers up to the next + or =. Equations use Cambria Math, Word's own font, not STIX. Programs without Word equation support (macOS Quick Look, TextEdit) show the text but not the formulas.
+
+## D-056: Numbered equations are a tabbed line in Word (decided 2026-12-22)
+The formula sits on a centre tab and its number on a right tab, not in a borderless table or Word's equation-array "#" numbering. It is the simplest thing that other programs also open. Trade-off: the numbers and references are plain text; they don't renumber inside Word.
+
+## D-057: Pictures in Word exports are drawn from the screen (decided 2026-12-22)
+A graph or diagram is copied from the page, restyled with the light theme's colours, and painted to a PNG. SVG and WebP images are converted the same way. If that fails, the file gets a line like "[graph: y = x²]" and the export still succeeds. Trade-off: it depends on the block being an SVG on the page.
+
+## D-058: Markdown keeps LaTeX, and uses a little HTML (decided 2026-12-22)
+GitHub / Obsidian flavour: $ and $$ math with \tag for numbered equations, pipe tables, task lists. Underline, highlight, superscript and page breaks are small HTML tags; comments are <!-- -->. Fonts, colours, sizes and alignment are dropped, merged cells are split, graphs and diagrams become a line saying so, and pictures over 200 kB of data are named instead of embedded.
+
+## D-059: Your own commands are made in the Math deck, not in a JSON file (decided 2026-12-22)
+"Your commands" sits at the top of the Math deck. A command is a word (letters, 2 to 24), a name and a formula written in a real math field; its empty boxes are its slots, left to right. In that field `?` (or "Add a box") makes a box, over whatever is selected. "Make a command from this formula" fills the form with the formula you were last in (or the one selected). They act exactly like built-in ones: list, D-009, slots, ⌘Z, dictionary, recent list, equation search. They belong to the app (localStorage `horse.commands`); notes only hold the LaTeX, so they open anywhere.
+Why: editing JSON means writing LaTeX, which horse exists to avoid.
+Trade-offs: a longer word makes a built-in wait (`integral` makes `int` wait for Tab); the form says so but allows it. Commands don't sync or export yet. MathLive deletes a box when you type right after it, so the form puts an empty group behind each box while editing and strips it on save.
+
+## D-060: Templates are ordinary documents; yours live in templates.json (decided 2026-12-22)
+File ▸ New from Template… shows page miniatures (typeset from the template's own content); File ▸ Save as Template… keeps the current note with its symbols. Built-in ones are code (src/templates/). Yours are in `templates.json` in the app data folder (localStorage in the browser), because pictures would overflow localStorage.
+Why: a template needs no new file format, and everything it puts in a note is normal and editable.
+Trade-offs: previews are a small renderer of their own (first page only, no graphs or diagrams). A deleted template can be undone only until the dialog closes. A damaged templates.json is set aside as templates.damaged-<time>.json, never written over.
+
+## D-061: Saves are all-or-nothing, through a small Rust command (decided 2026-12-22)
+- **What:** Notes and exports (.horse, .docx, .md, .tex) are written to a hidden temporary file beside the target, flushed to disk, then swapped in (`replaceItemAtURL`, with a plain rename as fallback). The command only writes inside ~/Documents/horse or to files you picked in a dialog.
+- **Why:** The fs plugin writes over a file in place, so a crash or full disk mid-write destroyed the note. A temporary file beside a file picked outside the barn is out of the plugin's scope.
+- **Trade-offs:** More Rust. The folder needs room for a second copy while saving.
+
+## D-062: A note changed elsewhere gets a kept copy, not a question (decided 2026-12-22)
+- **What:** Before writing, horse compares the file with what it last read or wrote. If someone else changed it, theirs stays and yours is saved as "Name (kept copy)", which becomes the open note; a one-line notice says so. A note with no unsaved typing just reloads when the window comes back to the front.
+- **Why:** Autosave happens while you're thinking; a dialog then is the worst moment. Nothing is lost either way.
+- **Trade-offs:** You may have to merge two files by hand. Each autosave reads the file first.
+
+## D-063: Deleting in the barn goes to the Trash (decided 2026-12-22)
+- **What:** Horses and empty stalls move to the macOS Trash (only paths inside ~/Documents/horse). Undeletion is Finder's job. Untitled drafts that are empty or saved elsewhere are still removed outright.
+- **Why:** "This can't be undone" is a bad thing to get wrong once.
+
+## D-064: The barn draws pages, it doesn't store pictures (decided 2026-12-22)
+- **What:** A miniature is the note's first page laid out at full size (static HTML, MathLive markup) and scaled with CSS, only when near the screen. Cards are cached in memory by path and file time.
+- **Why:** Always crisp, right in both themes, nothing to go stale.
+- **Trade-offs:** Every note is read once per run so search can cover all stalls. Line breaks can differ slightly from the editor.
+
+## D-065: Where you were is remembered by the app, not the note (decided 2026-12-22)
+- **What:** Caret position and heading per note, in app storage (last 200 notes). Opening a note puts the caret back; the barn's top row returns to the last one with Return.
+- **Why:** Looking at a note shouldn't change its file.
+- **Trade-offs:** Doesn't follow a note to another Mac, or through a rename done in Finder.
+
+## D-066: `|` is horse's key, not MathLive's (decided 2026-12-22)
+`|` opens |□|, and typed again inside one it steps out, so `|x2|+1` is |x²|+1. Left to MathLive, that key switches into its raw-LaTeX mode, and the whole formula then saved as nothing.
+
+- **Trade-off:** a single bar, as in "such that", needs the command `mid`.
+
+## D-067: Every key checks that the formula can really hear it (decided 2026-12-22)
+Clicking a formula and pressing a key before the click settled left it looking focused while every letter was lost: the browser's own cursor had been cleared. `wakeKeyboard` (`mathInput.ts`) puts it back before each key.
+
+## D-068: Diagrams become TikZ in the LaTeX export (decided 2026-12-22)
+`src/diagram/tikz.ts` writes a diagram's shapes, lines and labels as a `tikzpicture`, so it can be edited in the .tex file and its formulas are typeset by LaTeX. Graphs stay a comment listing what they plot.
+
+- **Trade-off:** it needs the `tikz` package (part of every full TeX install). Never compiled on the machine it was written on.
+
+## D-069: Scratch would rather refuse than be wrong (decided 2026-12-22)
+A wrong number that looks right is the worst thing a calculator can do. So:
+
+- Integrals look closely near both ends and in between before they start, and an integral that finds nothing but zeros over a huge range is refused.
+- A slope is only given when two step sizes agree, and never at a corner.
+- `tan 90°`, `200!` and `10⁻⁴⁰⁰` say what's wrong.
+- Letters stuck together only make a product of units for common pairs (Nm, kWh); anything else is an unknown unit. Celsius is refused, because it isn't a multiple of kelvin.
+- **Trade-off:** some integrals that do have an answer (sin x / x to infinity) are refused.
+
+## D-070: A formula too long for its line is drawn smaller (decided 2026-12-22)
+`fitFormula.ts` shrinks it until it fits, down to 40%, and keeps it clear of its equation number. Before, it ran off the page and was cut off in print.
+
+- **Trade-off:** no automatic line breaks. For a long derivation, ⌘↵ onto the next line reads better.
+
+## D-071: Typing doesn't replace a selected graph or diagram (decided 2026-12-22)
+Selected text is replaced by what you type; a graph or diagram isn't, because one stray key would throw away a drawing. Backspace, Delete and Cut still remove it.
+
+## D-072: `$$` in a list goes under the bullet's line (decided 2026-12-22)
+The first thing in a list item has to be a line of text, so there the display formula goes right under that line instead of replacing it. Leaving it empty puts you back on the line.

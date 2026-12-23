@@ -1,5 +1,5 @@
 import type { JSONContent } from "@tiptap/core";
-import { strToU8, zipSync } from "fflate";
+import { strFromU8, strToU8, unzipSync, zipSync } from "fflate";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { DocumentSession, type EditorLike } from "./documentSession";
 import type { FileBackend, UnsavedChoice } from "./files";
@@ -38,6 +38,13 @@ function setup(options: { unsaved?: UnsavedChoice; autosave?: boolean } = {}) {
       return Promise.resolve(pathFor(n));
     },
     remove: (p) => (log.removed.push(p), disk.delete(p), Promise.resolve()),
+    trash: (p) => (disk.delete(p), Promise.resolve()),
+    saveKeptCopy: (p, b) => {
+      const copy = p.replace(/\.horse$/, " (kept copy).horse");
+      disk.set(copy, b);
+      return Promise.resolve(copy);
+    },
+    modified: () => Promise.resolve(0),
     exists: (p) => Promise.resolve(disk.has(p)),
     loadRecent: () => Promise.resolve(null),
     saveRecent: () => Promise.resolve(),
@@ -124,6 +131,29 @@ describe("Export as LaTeX", () => {
     const tex = new TextDecoder().decode(t.disk.get("/out/Untitled.tex"));
     expect(tex).toContain("\\begin{document}");
     expect(tex).toContain("Kepler's laws");
+  });
+});
+
+describe("Export as Word and Markdown", () => {
+  it("writes a .docx (a zip) and a .md, named after the note", async () => {
+    const t = setup();
+    t.type("Kepler's laws");
+    expect(await t.session.exportDocx()).toBe(true);
+    expect(await t.session.exportMarkdown()).toBe(true);
+    expect(t.log.dialogs).toEqual(["docx:Untitled", "md:Untitled"]);
+    expect(strFromU8(unzipSync(t.disk.get("/out/Untitled.docx")!)["word/document.xml"])).toContain("Kepler's laws");
+    expect(strFromU8(t.disk.get("/out/Untitled.md")!)).toBe("Kepler's laws\n");
+    // Exporting is not saving.
+    expect(t.session.getSnapshot()).toMatchObject({ path: null, dirty: true });
+  });
+
+  it("says what to do when the file can't be written", async () => {
+    const t = setup();
+    t.type("x");
+    t.failWrites();
+    expect(await t.session.exportDocx()).toBe(false);
+    expect(t.log.errors[0]).toContain("Couldn’t export “Untitled” as a Word document");
+    expect(t.log.errors[0]).toContain("disk full");
   });
 });
 

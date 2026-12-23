@@ -55,6 +55,18 @@ export type AppCommandId =
   | "math.dictionary"
   | "tools.wordCount"
   | "tools.spelling"
+  | "file.newFromTemplate"
+  | "file.saveAsTemplate"
+  | "file.exportDocx"
+  | "file.exportMarkdown"
+  | "view.structure"
+  | "view.scratch"
+  | "view.toolbar"
+  | "view.symbols"
+  | "insert.reference"
+  | "math.copyImage"
+  | "math.toScratch"
+  | "tools.focusTimer"
   | "help.guide"
   | "help.shortcuts";
 
@@ -86,12 +98,6 @@ const command = (id: AppCommandId, label: string, shortcut?: string): MenuEntry 
   label,
   shortcut,
 });
-const stub = (label: string, milestone: number, shortcut?: string): MenuEntry => ({
-  type: "stub",
-  label,
-  milestone,
-  shortcut,
-});
 
 export const MENU: TopMenu[] = [
   {
@@ -117,14 +123,24 @@ export const MENU: TopMenu[] = [
       command("file.startCenter", "Barn", "CmdOrCtrl+Shift+O"),
       sep,
       command("file.new", "New", "CmdOrCtrl+N"),
+      command("file.newFromTemplate", "New from Template…", "CmdOrCtrl+Alt+N"),
       command("file.open", "Open…", "CmdOrCtrl+O"),
       { type: "recent", label: "Recent Documents" },
       sep,
       command("file.save", "Save", "CmdOrCtrl+S"),
       command("file.saveAs", "Save As…", "CmdOrCtrl+Shift+S"),
+      command("file.saveAsTemplate", "Save as Template…"),
       sep,
-      command("file.exportPdf", "Export as PDF…"),
-      command("file.exportLatex", "Export as LaTeX…"),
+      {
+        type: "submenu",
+        label: "Export",
+        items: [
+          command("file.exportPdf", "PDF…", "CmdOrCtrl+Shift+D"),
+          command("file.exportDocx", "Word (.docx)…"),
+          command("file.exportLatex", "LaTeX (.tex)…"),
+          command("file.exportMarkdown", "Markdown (.md)…"),
+        ],
+      },
       command("file.print", "Print…", "CmdOrCtrl+P"),
       sep,
       { type: "native", item: "CloseWindow" },
@@ -159,8 +175,12 @@ export const MENU: TopMenu[] = [
         ],
       },
       sep,
+      command("view.structure", "Structure Pane", "CmdOrCtrl+Alt+1"),
+      command("view.scratch", "Scratch Pane", "CmdOrCtrl+Alt+2"),
       command("view.sidebar", "Sidebar", "CmdOrCtrl+Alt+S"),
       command("view.navigator", "Navigator", "F5"),
+      command("view.symbols", "Symbols"),
+      command("view.toolbar", "Formatting Toolbar", "CmdOrCtrl+Alt+T"),
       sep,
       command("view.zoomIn", "Zoom In", "CmdOrCtrl+Equal"),
       command("view.zoomOut", "Zoom Out", "CmdOrCtrl+Minus"),
@@ -175,15 +195,16 @@ export const MENU: TopMenu[] = [
       act("inlineFormula"),
       act("displayFormula"),
       act("graph"),
-      // Diagrams are a later milestone of their own (ROADMAP.md "Later").
-      stub("Diagram", 7),
+      act("diagram"),
       sep,
       command("insert.image", "Image…"),
       command("insert.table", "Table…"),
       command("insert.specialCharacter", "Special Character…"),
       command("insert.hyperlink", "Hyperlink…", "CmdOrCtrl+K"),
+      command("insert.reference", "Equation Reference…"),
       command("insert.comment", "Comment…", "CmdOrCtrl+Alt+C"),
       sep,
+      act("pageBreak"),
       act("horizontalRule"),
     ],
   },
@@ -211,7 +232,7 @@ export const MENU: TopMenu[] = [
       {
         type: "submenu",
         label: "Lists",
-        items: [act("bulletList"), act("orderedList"), sep, act("indent"), act("outdent")],
+        items: [act("bulletList"), act("orderedList"), act("checklist"), sep, act("indent"), act("outdent")],
       },
       {
         type: "submenu",
@@ -235,7 +256,12 @@ export const MENU: TopMenu[] = [
       act("inlineFormula"),
       act("displayFormula"),
       sep,
+      act("numberEquation"),
+      command("insert.reference", "Insert Equation Reference…"),
+      command("math.toScratch", "Work Out in Scratch", "CmdOrCtrl+Alt+Enter"),
+      sep,
       command("math.copyLatex", "Copy as LaTeX", "CmdOrCtrl+Shift+C"),
+      command("math.copyImage", "Copy as Image", "CmdOrCtrl+Alt+Shift+C"),
       sep,
       command("math.dictionary", "Math Dictionary"),
     ],
@@ -264,6 +290,7 @@ export const MENU: TopMenu[] = [
     items: [
       command("tools.wordCount", "Word and Character Count…"),
       command("tools.spelling", "Check Spelling While Typing"),
+      command("tools.focusTimer", "Focus Timer…"),
       sep,
       command("app.settings", "Options…"),
     ],

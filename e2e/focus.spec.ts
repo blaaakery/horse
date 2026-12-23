@@ -86,3 +86,15 @@ test("Export as LaTeX downloads a .tex file with the note in it", async ({ page 
   expect(text).toContain("Energy $E=mc^2$");
   expect(text).toContain("\\begin{document}");
 });
+
+test("Tools ▸ Focus Timer… can be used from the keyboard, and nothing lands in the note", async ({ page }) => {
+  await openNote(page);
+  await keys(page, "abc");
+  await page.evaluate(() => window.__horseRun!("tools.focusTimer"));
+  await expect(page.getByRole("menuitem", { name: "10 min" })).toBeFocused();
+  await page.keyboard.press("ArrowDown");
+  await page.keyboard.press("Enter");
+  await expect(page.getByRole("button", { name: /left\. Stop the timer/ })).toBeVisible();
+  await keys(page, "def");
+  await expect(page.locator(".note")).toHaveText("abcdef");
+});

@@ -10,6 +10,7 @@ This is the most important part of horse. Every rule here should have a test.
 | ⌘M | Toggles the mode. In Text Mode it creates an inline math field; in Math Mode it leaves the field, putting the cursor right after it. |
 | Esc or Enter in Math Mode (no suggestion open) | Leaves the field; the cursor goes after it. With a suggestion open, Enter inserts the command instead. |
 | → at the end of the field, or ← at the start | Leaves the field in that direction. |
+| Letters typed right after `$`, `$$` or ⌘M | Go into the formula, however fast you type (D-034). |
 | `\$` in Text Mode | Inserts a literal dollar sign. |
 | Backspace into a math field from the right | Selects it first; a second Backspace deletes it. |
 
@@ -43,7 +44,13 @@ This is the most important part of horse. Every rule here should have a test.
 - Empty slots are allowed when leaving. For example, an integral with empty bounds is an indefinite integral.
 - Empty slots render as faint boxes on screen and nothing in exports.
 
-**Display math** (D-017): a formula alone on a centered line. Everything in Math Mode works the same inside it. Leaving it puts the caret on the line **below** (Esc, Space at the end, → or ↓ at the end), or on the line **above** (← or ↑ at the start, or Backspace at the start). If there's no line there, an empty one is made. Backspace in an empty display formula turns it back into a normal paragraph. From a line above or below, ↓ / ↑ (or → / ←) walk into the formula. The equation number (the `numbered` attribute) has no screen yet.
+**Display math** (D-017): a formula alone on a centered line. Everything in Math Mode works the same inside it. Leaving it puts the caret on the line **below** (Esc, Space at the end, → or ↓ at the end), or on the line **above** (← or ↑ at the start, or Backspace at the start). If there's no line there, an empty one is made. Backspace in an empty display formula turns it back into a normal paragraph. From a line above or below, ↓ / ↑ (or → / ←) walk into the formula.
+
+**Equation numbers** (D-041): ⌘⇧N (Math ▸ Number This Equation), in the formula or with it selected, or a click at its right margin, turns the number on or off.
+
+**A derivation, line by line** (D-031): ⌘↵ in a formula makes a display formula below it that starts as a copy of this one, without a number.
+
+**Selecting outward:** ⌘↑ selects the structure the caret is in; pressed again, the one around it, up to the whole formula. It works on the page and in scratch.
 
 **Hopping over a formula** (D-016): **↓** leaves a formula to its end and **↑** to its start, when there's nothing lower or higher left inside it. In a fraction, ↓ goes from the numerator to the denominator first, and the next ↓ leaves. Together with → entering a formula from before it, that's the quick way from before a formula to after it.
 
@@ -86,8 +93,30 @@ Note: the mockups' suggestion list shows a separate "Definite integral" entry. T
 | `/` | Fraction. If there's a term right before the cursor (a number, variable, or bracketed group), it becomes the numerator and the cursor goes to the denominator. Otherwise both slots are empty and the cursor starts in the numerator. |
 | `^` | Superscript slot on the previous term. |
 | `_` | Subscript slot on the previous term. |
-| `(`, `[`, `{`, `\|` | Inserts the matching pair, which grows with its contents. |
+| `(`, `[`, `{` | Inserts the matching pair, which grows with its contents. |
+| `\|` | Opens an absolute value; typed again inside one, steps out of it: `\|x2\|+1` is \|x²\|+1 (D-066). |
+| `ee` | ×10 with a slot for the power. |
 | `->` | → |
+
+## References and pasting
+| Action | Result |
+|---|---|
+| `@` at the start of a word | Lists the display equations; type a number, letters or a word like `integral` to narrow it (D-042). |
+| ↑ ↓, Tab / Enter, Esc | Choose, insert the reference, or keep the `@` as text. A space also closes the list. |
+| ⌘-click, double-click, or Enter on a selected reference | Goes to the equation. |
+| Pasting text with `$…$`, `$$…$$`, `\(…\)` or `\[…\]` | Formulas. Money stays text (D-045). |
+
+## Your own commands (D-059)
+Commands made in the Math deck follow every autocomplete rule above and rank above the built-in ones. Empty boxes are slots, visited left to right. A code is two or more letters and not already taken. In the command form only, `?` makes an empty box.
+
+## The scratch pane (D-038 to D-040)
+Typing is the same as on the page, except:
+- `e` right after a number, then digits, means ×10ⁿ (`6.674e-11`). No automatic exponent there or right after `plot`.
+- Enter works the line out. ↑ / ↓, and ← / → past an edge, move between lines. Backspace on an empty line removes it.
+- ⌘↵ puts the line on the page, ⌥↵ copies the answer, and Esc or ⌘M goes back to the page.
+
+## In a diagram label (D-053)
+`$` opens a formula with the same rules as the page. Space at the end, Esc or `$` returns to text. A plain word with `_` or `^` (`F_g`, `v^2`) becomes math without `$`.
 
 ## Test cases (start here)
 1. `$` `T` `^` `2` → `T²` in an inline field, in Math Mode.

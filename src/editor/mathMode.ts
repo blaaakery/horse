@@ -8,12 +8,19 @@
 // ProseMirror node views, which live outside React.
 
 import type { Trigger } from "../math/commands";
+import type { MathfieldElement } from "../math/mathlive";
 
 export type Mode = "text" | "math";
 export type LeaveDirection = "forward" | "backward";
 
 /** What the store needs from the math field that currently has focus. */
 export interface ActiveMathField {
+  /** A formula in the note, or a line in the scratch pane. */
+  readonly kind: "inline" | "display" | "scratch";
+  /** The live field, for reading the caret (the structure pane). Change the formula through the methods below. */
+  readonly mf: MathfieldElement;
+  /** Where the formula is in the note; undefined for a scratch line. */
+  pos(): number | undefined;
   /** Leave the field; the caret goes after it ("forward") or before it. */
   leave(direction: LeaveDirection): void;
   /** Run an editing command inside the field (used by the Edit menu). */
@@ -30,6 +37,8 @@ export class ModeStore {
   private lockOn = false;
   private readonly listeners = new Set<() => void>();
   private readonly lockListeners = new Set<() => void>();
+  private readonly caretListeners = new Set<() => void>();
+  private caretVersion = 0;
 
   /**
    * The math lock (D-030): turned on and off only by the Math Mode button.
@@ -66,13 +75,37 @@ export class ModeStore {
   enter(field: ActiveMathField): void {
     this.field = field;
     this.set("math");
+    this.caretMoved(field);
   }
+
+  /**
+   * The caret moved inside the active field, the formula changed, or another
+   * field took over. Watched by the structure pane and the status bar.
+   */
+  caretMoved(field: ActiveMathField): void {
+    if (field !== this.field) return;
+    this.tellCaret();
+  }
+
+  private tellCaret(): void {
+    this.caretVersion++;
+    this.caretListeners.forEach((l) => l());
+  }
+
+  subscribeCaret = (listener: () => void): (() => void) => {
+    this.caretListeners.add(listener);
+    return () => this.caretListeners.delete(listener);
+  };
+
+  /** Changes every time the caret does, so React knows to look again. */
+  getCaretSnapshot = (): number => this.caretVersion;
 
   /** A math field lost focus. Ignored if another field already took over. */
   exit(field: ActiveMathField): void {
     if (this.field !== field) return;
     this.field = null;
     this.set("text");
+    this.tellCaret();
   }
 
   // For React's useSyncExternalStore: arrow functions keep `this` bound.

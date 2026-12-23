@@ -26,6 +26,15 @@ export interface FileBackend {
   newDraftPath(stall?: string): Promise<string>;
   /** Delete a file (used to clear an Untitled draft once you save it elsewhere). */
   remove(path: string): Promise<void>;
+  /** Move a note inside ~/Documents/horse to the macOS Trash. */
+  trash(path: string): Promise<void>;
+  /**
+   * Write `bytes` beside `path` as "Name (kept copy)", for when the file at
+   * `path` was changed by someone else. Returns the new file's path.
+   */
+  saveKeptCopy(path: string, bytes: Uint8Array): Promise<string>;
+  /** When the file was last changed, in ms since 1970 (0 if unknown). */
+  modified(path: string): Promise<number>;
   /** Does a file or folder exist at `path`? */
   exists(path: string): Promise<boolean>;
   /** The saved recent-documents list (recent.json in the app's data folder), or null if there isn't one yet. */
@@ -65,6 +74,7 @@ export interface FileBackend {
   /** Write the note on screen to `path` as a PDF (D-018). Rejects with a plain message if it can't. */
   exportPdf(path: string): Promise<void>;
   read(path: string): Promise<Uint8Array>;
+  /** Replace the file's contents. All or nothing: a crash never leaves half a note. */
   write(path: string, bytes: Uint8Array): Promise<void>;
   /** "Save changes to <name>?" with Save / Don't Save / Cancel. */
   askUnsaved(name: string): Promise<UnsavedChoice>;
@@ -81,8 +91,19 @@ export function baseName(path: string): string {
   return dot > 0 ? file.slice(0, dot) : file;
 }
 
+/** Is this the plain browser showing the made-up barn (`?demo`)? Never true in the app. */
+export function isDemo(): boolean {
+  return (
+    typeof window !== "undefined" &&
+    !("__TAURI_INTERNALS__" in window) &&
+    new URLSearchParams(window.location.search).has("demo")
+  );
+}
+
 /** The backend for where we're running. Loaded lazily so a browser never loads Tauri's code. */
 export async function getFileBackend(): Promise<FileBackend> {
   if ("__TAURI_INTERNALS__" in window) return (await import("./tauriFiles")).tauriFiles;
+  // `?demo` in the dev server: a made-up barn in memory, for tests and screenshots.
+  if (import.meta.env.DEV && isDemo()) return (await import("./demoFiles")).demoFiles;
   return (await import("./browserFiles")).browserFiles;
 }

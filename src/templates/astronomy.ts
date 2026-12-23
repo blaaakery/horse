@@ -1,0 +1,105 @@
+// The astronomy formula sheet (Science Olympiad). Constants are CODATA 2022 and
+// IAU 2012/2015 values. tests (templates.test.ts) check the numbers quoted in
+// the text against these constants.
+import { bullets, doc, formulas, h1, h2, p, sym, table } from "./blocks";
+import type { Template } from "./types";
+
+const R = String.raw;
+
+export const astronomy: Template = {
+  id: "astronomy",
+  name: "Astronomy formula sheet",
+  description: "Orbits, light, distances, stars and cosmology.",
+  symbols: [
+    sym("G", "G", "gravitational constant", 6.6743e-11, "N m^2/kg^2"),
+    sym("c", "c", "speed of light", 299792458, "m/s"),
+    sym("h", "h", "Planck constant", 6.62607015e-34, "J s"),
+    sym("k_B", "k_{B}", "Boltzmann constant", 1.380649e-23, "J/K"),
+    sym("sigma", R`\sigma`, "Stefan–Boltzmann constant", 5.670374419e-8, "W/(m^2 K^4)"),
+    sym("b", "b", "Wien displacement constant", 2.897771955e-3, "m K"),
+    sym("M_odot", R`M_{\odot}`, "mass of the Sun", 1.98841e30, "kg"),
+    sym("R_odot", R`R_{\odot}`, "radius of the Sun (IAU nominal)", 6.957e8, "m"),
+    sym("L_odot", R`L_{\odot}`, "luminosity of the Sun (IAU nominal)", 3.828e26, "W"),
+    sym("T_odot", R`T_{\odot}`, "effective temperature of the Sun (IAU nominal)", 5772, "K"),
+    sym("M_oplus", R`M_{\oplus}`, "mass of Earth", 5.9722e24, "kg"),
+    sym("R_oplus", R`R_{\oplus}`, "equatorial radius of Earth (IAU nominal)", 6.3781e6, "m"),
+  ],
+  content: doc(
+    h1("Astronomy formula sheet"),
+    h2("Orbits and gravity"),
+    p(R`The speed and energy lines take $m$ much smaller than $M$.`),
+    formulas(
+      ["Gravity between two masses", R`F=\frac{GMm}{r^2}`],
+      ["Kepler 3, any units (SI)", R`T^2=\frac{4\pi^2}{G\left(M+m\right)}a^3`],
+      [R`Kepler 3, solar units: $T$ in years, $a$ in AU, mass in $M_{\odot}$`, R`T^2=\frac{a^3}{M+m}`],
+      ["Speed in a circular orbit", R`v=\sqrt{\frac{GM}{r}}`],
+      ["Escape velocity", R`v_{esc}=\sqrt{\frac{2GM}{r}}`],
+      ["Vis-viva: speed anywhere in an orbit", R`v^2=GM\left(\frac{2}{r}-\frac{1}{a}\right)`],
+      ["Orbital energy of a bound orbit", R`E=-\frac{GMm}{2a}`],
+      ["Closest and farthest distance", R`r_p=a\left(1-e\right),\quad r_a=a\left(1+e\right)`],
+      [R`Two bodies about their center of mass, $a=a_1+a_2$`, R`M_1a_1=M_2a_2`],
+    ),
+    h2("Light and magnitudes"),
+    formulas(
+      ["Flux at distance d", R`F=\frac{L}{4\pi d^2}`],
+      ["Two magnitudes and two fluxes", R`m_1-m_2=-2.5\log_{10}\left(\frac{F_1}{F_2}\right)`],
+      [R`Distance modulus, $d$ in pc, no dust`, R`m-M=5\log_{10}\left(\frac{d}{10}\right)`],
+      [R`With dust: $A$ magnitudes of extinction`, R`m-M=5\log_{10}\left(\frac{d}{10}\right)+A`],
+      [R`Bolometric magnitude and luminosity ($M_{\odot,bol}=4.74$)`, R`M_{bol}-4.74=-2.5\log_{10}\left(\frac{L}{L_{\odot}}\right)`],
+      ["Luminosity of a star (Stefan–Boltzmann)", R`L=4\pi R^2\sigma T^4`],
+      ["The same, compared with the Sun", R`\frac{L}{L_{\odot}}=\left(\frac{R}{R_{\odot}}\right)^2\left(\frac{T}{T_{\odot}}\right)^4`],
+      ["Wien: the peak of a blackbody", R`\lambda_{max}=\frac{b}{T}`],
+      ["Energy of a photon", R`E=hf=\frac{hc}{\lambda}`],
+    ),
+    h2("Distances, angles and telescopes"),
+    formulas(
+      [R`Parallax: $p$ in arcseconds, $d$ in parsecs`, R`d=\frac{1}{p}`],
+      [R`Small angle, $\theta$ in radians`, R`\theta=\frac{D}{d}`],
+      [R`Small angle, $\theta$ in arcseconds`, R`\theta=206265\frac{D}{d}`],
+      [R`Rayleigh limit, radians ($D$: aperture)`, R`\theta=1.22\frac{\lambda}{D}`],
+    ),
+    h2("Motion, redshift and cosmology"),
+    formulas(
+      ["Redshift", R`z=\frac{\lambda_{obs}-\lambda_{rest}}{\lambda_{rest}}`],
+      [R`Radial velocity, only when $v_r\ll c$`, R`v_r=cz`],
+      [R`Tangential velocity in km/s: $\mu$ in arcsec/yr, $d$ in pc`, R`v_t=4.74\mu d`],
+      ["Space velocity", R`v=\sqrt{v_r^2+v_t^2}`],
+      [R`Hubble's law ($H_0$ about 70 km/s/Mpc)`, R`v_r=H_0d`],
+      [R`Hubble time (with $H_0=70$, about 14 billion years)`, R`t_H=\frac{1}{H_0}`],
+    ),
+    h2("Stars, black holes and planets"),
+    formulas(
+      ["Schwarzschild radius (about 2.95 km per solar mass)", R`R_s=\frac{2GM}{c^2}`],
+      ["Main sequence, rough: mass and luminosity", R`\frac{L}{L_{\odot}}\approx\left(\frac{M}{M_{\odot}}\right)^{3.5}`],
+      ["Main sequence, rough: lifetime in years", R`t\approx10^{10}\left(\frac{M}{M_{\odot}}\right)^{-2.5}`],
+      ["Depth of a transit (planet over star)", R`\frac{\Delta F}{F}=\left(\frac{R_p}{R_{*}}\right)^2`],
+    ),
+    h2("Units and constants"),
+    table(
+      ["Quantity", "Value"],
+      [
+        ["Astronomical unit", "$1.495978707\\times10^{11}$ m"],
+        ["Light year", "$9.4607\\times10^{15}$ m"],
+        ["Parsec", "$3.0857\\times10^{16}$ m = 3.2616 ly = 206265 AU"],
+        [R`Sun: mass $M_{\odot}$`, R`$1.988\times10^{30}$ kg`],
+        [R`Sun: radius $R_{\odot}$`, R`$6.957\times10^8$ m`],
+        [R`Sun: luminosity $L_{\odot}$`, R`$3.828\times10^{26}$ W`],
+        [R`Sun: temperature $T_{\odot}$`, "5772 K"],
+        ["Sun: apparent and absolute V magnitude", "−26.74 and 4.83"],
+        [R`Earth: mass $M_{\oplus}$`, R`$5.97\times10^{24}$ kg`],
+        [R`$G$`, R`$6.6743\times10^{-11}\ \text{N m}^2/\text{kg}^2$`],
+        [R`$c$`, R`$2.998\times10^8$ m/s`],
+        [R`$h$`, R`$6.626\times10^{-34}$ J s`],
+        [R`$\sigma$`, R`$5.670\times10^{-8}\ \text{W m}^{-2}\,\text{K}^{-4}$`],
+        [R`Wien $b$`, R`$2.898\times10^{-3}$ m K`],
+      ],
+      [290, 334],
+    ),
+    h2("Remember"),
+    bullets(
+      "A smaller magnitude is brighter. 5 magnitudes is a factor of 100 in flux.",
+      "In Kepler's laws, a is the semimajor axis of one body's orbit around the other.",
+    ),
+    p(),
+  ),
+};

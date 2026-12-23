@@ -70,6 +70,21 @@
   color: var(--horse-dim);
   font-size: 11px;
 }
+.gp-name {
+  flex: 1;
+  min-width: 0;
+  height: 20px;
+  box-sizing: border-box;
+  padding: 0 4px;
+  border: 1px solid var(--horse-field-border);
+  border-radius: var(--horse-radius-max);
+  background: var(--horse-field);
+  color: var(--horse-text);
+  font: inherit;
+  font-size: 11px;
+  user-select: text;
+  -webkit-user-select: text;
+}
 .gp-num {
   width: 58px;
   height: 20px;
@@ -91,16 +106,6 @@
   text-align: center;
   line-height: 0;
 }
-.note .graph-block.is-selected .graph__svg {
-  outline: 2px solid var(--horse-sel);
-  outline-offset: 2px;
-}
-@media print {
-  .note .graph-block.is-selected .graph__svg {
-    outline: none;
-  }
-}
-
 /* No on-screen keyboard or menu buttons in the panel's fields, like the note's. */
 .gp-expr__field math-field::part(virtual-keyboard-toggle),
 .gp-expr__field math-field::part(menu-toggle) {

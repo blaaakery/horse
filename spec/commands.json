@@ -162,6 +162,18 @@
       "priority": 5
     },
     {
+      "trigger": "ee",
+      "name": "Times ten to the power",
+      "latex": "\\times 10^{#0}",
+      "slots": [
+        "exponent"
+      ],
+      "slotOrder": [
+        0
+      ],
+      "priority": 3
+    },
+    {
       "trigger": "unit",
       "name": "Unit (upright text)",
       "latex": "\\left.#0\\right.",
@@ -388,6 +400,14 @@
       "trigger": "propto",
       "name": "Proportional to",
       "latex": "\\propto",
+      "slots": [],
+      "slotOrder": [],
+      "priority": 3
+    },
+    {
+      "trigger": "mid",
+      "name": "Such that (one bar)",
+      "latex": "\\mid",
       "slots": [],
       "slotOrder": [],
       "priority": 3

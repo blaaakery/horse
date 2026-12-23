@@ -18,8 +18,7 @@
   padding: 0 6px;
   color: var(--horse-dim);
 }
-.focusbar__btn,
-.focusbar__menu button {
+.focusbar__btn {
   height: 22px;
   padding: 0 7px;
   border: 1px solid transparent;
@@ -29,41 +28,18 @@
   font: inherit;
   cursor: default;
 }
-.focusbar__btn:hover,
-.focusbar__menu button:hover {
+.focusbar__btn:hover {
   border-color: var(--horse-border);
 }
 .focusbar__btn[aria-pressed="true"] {
   background: var(--horse-pressed);
   border-color: var(--horse-border);
 }
-.focusbar__btn--done {
-  color: var(--horse-brand);
-  font-weight: 600;
-}
 .focusbar__sep {
   width: 1px;
   height: 16px;
   margin: 0 3px;
   background: var(--horse-border);
-}
-.focusbar__timer {
-  position: relative;
-}
-.focusbar__menu {
-  position: absolute;
-  left: 0;
-  top: 26px;
-  display: flex;
-  flex-direction: column;
-  padding: 3px;
-  background: var(--horse-tool);
-  border: 1px solid var(--horse-border);
-  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
-}
-.focusbar__menu button {
-  text-align: left;
-  white-space: nowrap;
 }
 .focusbar__words {
   padding: 0 6px;
@@ -80,14 +56,12 @@
 .app--focus .brandbar,
 .app--focus .fmtbar,
 .app--focus .findbar,
-.app--focus .sidebar,
-.app--focus .app__panes,
+.app--focus .tabstrip,
+.app--focus .splitter,
+.app--focus .app__column,
 .app--focus .app__pagepane > .pane__head,
 .app--focus .statusbar {
   display: none;
-}
-.app--focus .app__pagepane {
-  border-right: 0;
 }
 .app--focus .app__document {
   padding-top: 56px; /* room for the floating toolbar */

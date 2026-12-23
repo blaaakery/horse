@@ -7,7 +7,8 @@
   display: flex;
   background: var(--horse-appbg);
   color: var(--horse-text);
-  font-size: var(--horse-ui-text);
+  font-family: var(--horse-mono);
+  font-size: var(--horse-toolbar-text);
 }
 
 .start__side {
@@ -184,8 +185,8 @@
   display: flex;
   align-items: center;
   gap: 4px;
-  width: 220px;
-  margin-left: auto;
+  flex: 0 1 220px;
+  min-width: 120px;
   padding: 0 5px;
 }
 .start__search svg {
@@ -204,20 +205,200 @@
   -webkit-user-select: text;
 }
 
+.start__total {
+  margin-left: auto;
+  color: var(--horse-muted);
+  white-space: nowrap;
+}
+.start__sort {
+  display: flex;
+}
+.start__sort button {
+  height: 22px;
+  padding: 0 8px;
+  border: 1px solid var(--horse-field-border);
+  background: transparent;
+  color: var(--horse-muted);
+  font: inherit;
+  cursor: default;
+}
+.start__sort button + button {
+  border-left: 0;
+}
+.start__sort button[aria-pressed="true"] {
+  background: var(--horse-pressed);
+  color: var(--horse-text);
+}
+
+/* The main area: sections under small monospace headers, like the panes. */
 .start__grid {
   flex: 1;
   min-height: 0;
   overflow: auto;
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(178px, 1fr));
-  gap: 12px;
-  align-content: start;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
   padding: 16px;
+  background: var(--horse-pane);
 }
-.start__empty {
-  grid-column: 1 / -1;
-  padding: 24px 0;
+.start__section {
+  flex: none;
+}
+.start__label {
+  margin: 0 0 8px;
+  padding-bottom: 3px;
+  border-bottom: 1px solid var(--horse-border);
   color: var(--horse-muted);
+  font-size: var(--horse-status-text);
+  font-weight: 400;
+}
+.start__cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+  gap: 8px;
+}
+.start__stalls {
+  flex: none;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+  gap: 8px;
+}
+.start__more {
+  margin: 0;
+  color: var(--horse-muted);
+}
+
+/* The one obvious way back in. */
+.pickup {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 8px 12px;
+  border: 1px solid var(--horse-border);
+  border-left: 2px solid var(--horse-brand);
+  border-radius: var(--horse-radius-max);
+  background: var(--horse-tool);
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: default;
+}
+.pickup:hover,
+.pickup:focus {
+  border-color: var(--horse-sel);
+  border-left-color: var(--horse-brand);
+}
+.pickup__label {
+  color: var(--horse-muted);
+  font-size: var(--horse-status-text);
+}
+.pickup__row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 16px;
+  min-width: 0;
+}
+.pickup__name {
+  font-size: 15px;
+}
+.pickup__facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 12px;
+  color: var(--horse-muted);
+}
+.pickup__facts > span + span::before {
+  content: "· ";
+}
+.pickup__key {
+  margin-left: auto;
+  color: var(--horse-muted);
+  font-size: var(--horse-status-text);
+}
+
+/* A search result: name, the line that matched, when. */
+.hit {
+  display: grid;
+  grid-template-columns: minmax(120px, 220px) 1fr auto;
+  align-items: baseline;
+  gap: 12px;
+  width: 100%;
+  padding: 4px 8px;
+  border: 1px solid transparent;
+  border-radius: var(--horse-radius-max);
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: default;
+}
+.hit:hover {
+  border-color: var(--horse-border);
+}
+.hit:focus {
+  border-color: var(--horse-sel);
+  background: color-mix(in srgb, var(--horse-sel) 18%, transparent);
+}
+.hit__name,
+.hit__line {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.hit__line {
+  /* Room for a fraction or an integral without clipping it. */
+  padding: 4px 0;
+  color: var(--horse-muted);
+  font-family: var(--horse-document);
+  font-size: 14px;
+}
+.hit__date {
+  color: var(--horse-dim);
+  font-size: var(--horse-status-text);
+  white-space: nowrap;
+}
+
+.start__empty {
+  margin: auto;
+  max-width: 340px;
+  color: var(--horse-muted);
+  text-align: center;
+  line-height: 1.6;
+}
+.start__empty p {
+  margin: 4px 0;
+}
+.start__empty-title {
+  color: var(--horse-text);
+}
+.start__empty-actions {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  padding-top: 8px;
+}
+.start__empty-actions button {
+  height: 26px;
+  padding: 0 12px;
+  border: 1px solid var(--horse-field-border);
+  border-radius: var(--horse-radius-max);
+  background: var(--horse-field);
+  color: var(--horse-text);
+  font: inherit;
+  cursor: default;
+}
+/* design/horse-symbol-mark.svg has its two colors written in: follow the theme instead. */
+.start__mark svg {
+  width: 96px;
+  height: auto;
+}
+.start__mark [fill="#141B34"] {
+  fill: var(--horse-ink);
+}
+.start__mark [fill="#F2662B"] {
+  fill: var(--horse-brand);
 }
 .start__footer {
   flex: none;
@@ -232,57 +413,26 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 6px;
-  padding: 8px;
+  gap: 4px;
+  padding: 6px;
   border: 1px solid transparent;
+  border-radius: var(--horse-radius-max);
   background: transparent;
   color: inherit;
   font: inherit;
   cursor: default;
 }
-.card--selected {
+.card:hover {
+  border-color: var(--horse-border);
+}
+.card--selected,
+.card--selected:hover,
+.card:focus-visible {
   border-color: var(--horse-sel);
   background: color-mix(in srgb, var(--horse-sel) 18%, transparent);
 }
-/* A tiny page: the same text lines the note starts with. */
-.card__page {
-  display: flex;
-  flex-direction: column;
-  gap: 5px;
-  width: 150px;
-  height: 194px;
-  box-sizing: border-box;
-  padding: 16px 14px;
-  overflow: hidden;
-  background: var(--horse-page);
-  color: var(--horse-page-text);
-  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.4);
-  font-family: Tinos, "Times New Roman", serif;
-  text-align: left;
-}
-.card__title {
-  font-size: 10px;
-  font-weight: 700;
-}
-.card__rule {
-  height: 3px;
-  background: var(--horse-marks);
-}
-.card__line {
-  font-size: 8px;
-  line-height: 1.25;
-  max-height: 2.5em;
-  overflow: hidden;
-  overflow-wrap: anywhere;
-}
-.card__math {
-  padding: 4px 0;
-  font-size: 9px;
-  text-align: center;
-  overflow-wrap: anywhere;
-}
 .card__name {
-  max-width: 160px;
+  max-width: 178px;
   padding: 1px 4px;
   font-size: 12px;
   text-align: center;
@@ -292,61 +442,45 @@
   background: var(--horse-sel);
   color: var(--horse-sel-text);
 }
+.card__date {
+  color: var(--horse-dim);
+  font-size: var(--horse-status-text);
+}
 
-/* A stall tile: a door with the brand-orange lintel, so it can't be mistaken for a horse (a page). */
+/* A stall: a flat box with the brand-orange lintel, so it can't be mistaken for a horse (a page). */
 .stall {
   display: flex;
-  flex-direction: column;
   align-items: center;
-  gap: 4px;
-  padding: 10px;
-  border: 1px solid transparent;
-  background: transparent;
+  gap: 8px;
+  min-height: 40px;
+  padding: 4px 10px;
+  border: 1px solid var(--horse-border);
+  border-top: 3px solid var(--horse-brand);
+  border-radius: var(--horse-radius-max);
+  background: var(--horse-tool);
   color: inherit;
   font: inherit;
+  text-align: left;
   cursor: default;
 }
-.stall:hover {
-  border-color: var(--horse-border);
-  background: var(--horse-tool);
+.stall:hover,
+.stall:focus-visible {
+  border-color: var(--horse-sel);
+  border-top-color: var(--horse-brand);
 }
-.stall__door {
-  position: relative;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 120px;
-  height: 130px;
-  box-sizing: border-box;
-  border: 2px solid var(--horse-border);
-  border-radius: 6px 6px 0 0;
-  background: var(--horse-tool);
-  color: var(--horse-muted);
-}
-.stall__door svg {
-  width: 44px;
-  height: 44px;
-}
-.stall__top {
-  position: absolute;
-  top: -2px;
-  left: -2px;
-  right: -2px;
-  height: 8px;
-  border-radius: 6px 6px 0 0;
-  background: var(--horse-brand);
+.stall svg {
+  flex: none;
 }
 .stall__name {
-  max-width: 150px;
-  font-size: 13px;
+  flex: 1;
+  min-width: 0;
   font-weight: 700;
-  text-align: center;
   overflow-wrap: anywhere;
 }
 .stall__count {
-  min-height: 1em;
-  font-size: 11px;
   color: var(--horse-muted);
+  font-size: var(--horse-status-text);
+  white-space: nowrap;
 }
 
 /* The name box that replaces a label while you rename. */
@@ -374,7 +508,7 @@
 .start--dragging * {
   cursor: grabbing;
 }
-.stall--drop {
+.stall.stall--drop {
   border-color: var(--horse-sel);
   background: color-mix(in srgb, var(--horse-sel) 25%, transparent);
 }
@@ -400,4 +534,8 @@
   display: flex;
   align-items: center;
   gap: 4px;
+}
+.start button:focus-visible {
+  outline: 1px solid var(--horse-sel);
+  outline-offset: 0;
 }

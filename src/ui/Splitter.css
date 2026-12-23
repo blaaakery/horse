@@ -1,0 +1,38 @@
+/* A 1px line with a wider invisible grip around it. */
+.splitter {
+  position: relative;
+  z-index: 5;
+  flex: none;
+  background: var(--horse-border);
+  outline: none;
+  touch-action: none;
+}
+.splitter--vertical {
+  width: 1px;
+  cursor: col-resize;
+}
+.splitter--horizontal {
+  height: 1px;
+  cursor: row-resize;
+}
+.splitter::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+.splitter--vertical::after {
+  inset: 0 -4px;
+}
+.splitter--horizontal::after {
+  inset: -4px 0;
+}
+.splitter:hover,
+.splitter:active,
+.splitter:focus-visible {
+  background: var(--horse-brand);
+}
+@media print {
+  .splitter {
+    display: none;
+  }
+}

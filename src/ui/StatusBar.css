@@ -2,18 +2,58 @@
   flex: none;
   display: flex;
   align-items: center;
+  gap: 18px;
   height: var(--horse-status-bar);
   box-sizing: border-box;
+  padding: 0 8px;
   background: var(--horse-pane-head);
   border-top: 1px solid var(--horse-border);
-  color: var(--horse-text);
+  color: var(--horse-muted);
   font-family: var(--horse-mono);
   font-size: var(--horse-status-text);
-  overflow: hidden;
   white-space: nowrap;
 }
 
 .statusbar__cell {
-  padding: 0 10px;
-  border-right: 1px solid var(--horse-border);
+  flex: none;
+}
+.statusbar__mode {
+  color: var(--horse-text);
+}
+/* The one word in the bar that's orange: you're in Math Mode. Mixed, so it reads in light too. */
+.statusbar__mode--math {
+  color: color-mix(in srgb, var(--horse-brand) 65%, var(--horse-text));
+}
+.statusbar__path {
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  /* Too long: cut the start, because the end is where you are. */
+  direction: rtl;
+}
+.statusbar__quiet {
+  color: var(--horse-muted);
+}
+.statusbar__spacer {
+  flex: 1;
+}
+
+.statusbar__zoom,
+.statusbar .timer__btn {
+  height: 18px;
+  padding: 0 2px;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: default;
+}
+.statusbar__zoom:hover,
+.statusbar__zoom:focus-visible,
+.statusbar .timer__btn:hover,
+.statusbar .timer__btn:focus-visible {
+  color: var(--horse-text);
+  text-decoration: underline;
+  outline: none;
 }

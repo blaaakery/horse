@@ -1,12 +1,14 @@
-import { useCallback, useEffect, useState, type CSSProperties } from "react";
+import { useCallback, useEffect, useRef, useState, type CSSProperties } from "react";
 import { EditorContent } from "@tiptap/react";
 import { useDocumentStats } from "../editor/useDocumentStats";
-import { useMathMode } from "../editor/useMathMode";
+import { useSelectedBlock } from "../editor/useSelectedBlock";
+import { useMathLock, useMathMode } from "../editor/useMathMode";
 import { SCROLL_PROPS, useNoteEditor } from "../editor/useNoteEditor";
 import { useOutline } from "../editor/useOutline";
 import { ACTIONS, type ActionId } from "../editor/actions";
 import { insertMath } from "../editor/insertMath";
 import { pickImage } from "../editor/image";
+import { openEquationReference } from "../editor/referenceList";
 import { setMathSettings } from "../math/mathSettings";
 import { useTheme } from "../theme/useTheme";
 import { BrandBar } from "../ui/BrandBar";
@@ -17,9 +19,14 @@ import { Page } from "../ui/Page";
 import { PageFacts } from "../ui/PageInfo";
 import { Pane } from "../ui/Pane";
 import type { JumpTarget } from "../ui/Navigator";
-import { Sidebar, type DeckId } from "../ui/Sidebar";
+import { Sidebar, TabStrip, type ColumnView } from "../ui/Sidebar";
+import { ScratchPane } from "../ui/ScratchPane";
+import { FileNotice } from "../ui/FileNotice";
+import { StructurePane } from "../ui/StructurePane";
 import { StartCenter } from "../ui/StartCenter";
+import { Splitter } from "../ui/Splitter";
 import { StatusBar } from "../ui/StatusBar";
+import { focusTimer } from "../ui/focusTimer";
 import { Modal } from "../ui/Modal";
 import { CharacterDialog } from "../ui/dialogs/CharacterDialog";
 import { CommentDialog } from "../ui/dialogs/CommentDialog";
@@ -30,15 +37,34 @@ import { ParagraphDialog } from "../ui/dialogs/ParagraphDialog";
 import { SettingsDialog } from "../ui/dialogs/SettingsDialog";
 import { ShortcutsDialog } from "../ui/dialogs/ShortcutsDialog";
 import { SpecialCharacterDialog } from "../ui/dialogs/SpecialCharacterDialog";
+import { TemplatesDialog, type TemplateContent } from "../ui/dialogs/TemplatesDialog";
+import { SaveTemplateDialog } from "../ui/dialogs/SaveTemplateDialog";
 import { TableDialog } from "../ui/dialogs/TableDialog";
 import { WordCountDialog } from "../ui/dialogs/WordCountDialog";
+import { copyPng, copyText } from "./clipboard";
+import { sendToScratch } from "../scratch/scratch";
+import { formulaToPng } from "../math/formulaImage";
+import { noteSymbols } from "../math/symbols";
 import { currentLatex, printNote, setWindowFullScreen } from "./commands";
 import { inTauri } from "./inTauri";
 import { PAPER, loadPrefs, savePrefs, stepZoom, type Prefs } from "./prefs";
-import { loadSidebarPrefs, saveSidebarPrefs } from "./sidebarPrefs";
+import {
+  COLUMN_MAX,
+  COLUMN_MIN,
+  DEFAULT_LAYOUT,
+  STRUCTURE_MAX,
+  STRUCTURE_MIN,
+  loadLayout,
+  pickTab,
+  saveLayout,
+  showView,
+  toggleBench,
+  type LayoutPrefs,
+} from "./layoutPrefs";
 import type { AppCommandId } from "./menuSpec";
 import { useAppMenu } from "./useAppMenu";
 import { useDocument } from "./useDocument";
+import { useOpenedFiles } from "./useOpenedFiles";
 import "../ui/Note.css";
 import "./App.css";
 
@@ -64,6 +90,8 @@ type DialogId =
   | "character"
   | "paragraph"
   | "pageStyle"
+  | "templates"
+  | "saveTemplate"
   | "notice";
 
 export function App() {
@@ -84,10 +112,25 @@ export function App() {
   const [startOpen, setStartOpen] = useState(
     () => (inTauri() && loadPrefs().openBarnOnLaunch) || new URLSearchParams(location.search).has("start"),
   );
-  // The sidebar is open at first, like Writer, and then stays how you left it.
-  const [sidebarOpen, setSidebarOpen] = useState(() => loadSidebarPrefs().open);
-  const [deck, setDeck] = useState<DeckId>(() => loadSidebarPrefs().deck);
-  useEffect(() => saveSidebarPrefs({ open: sidebarOpen, deck }), [sidebarOpen, deck]);
+  // The right column (structure and scratch, or a deck) stays how you left it.
+  const [layout, setLayout] = useState<LayoutPrefs>(loadLayout);
+  useEffect(() => saveLayout(layout), [layout]);
+  // While a graph or diagram is selected, the column shows its settings, then
+  // goes back to what it showed before. Picking a tab yourself wins.
+  const blockSelected = useSelectedBlock(editor);
+  const [peekOff, setPeekOff] = useState(false);
+  if (!blockSelected && peekOff) setPeekOff(false);
+  const shown = blockSelected && !peekOff ? "properties" : layout.view;
+  const pick = (view: ColumnView) => {
+    setPeekOff(true);
+    setLayout((l) => pickTab({ ...l, view: shown }, view));
+  };
+  const show = (change: (l: LayoutPrefs) => LayoutPrefs) => {
+    setPeekOff(true);
+    setLayout((l) => change({ ...l, view: shown }));
+  };
+  const locked = useMathLock(editor);
+  const structureBox = useRef<HTMLDivElement>(null);
   const [dialog, setDialog] = useState<DialogId | null>(null);
   const [notice, setNotice] = useState("");
   const [findOpen, setFindOpen] = useState(false);
@@ -157,9 +200,22 @@ export function App() {
     console.error(`${what} failed`, err);
     tell(`${what} didn’t work: ${err instanceof Error ? err.message : String(err)}`);
   };
-  const showMathDeck = () => {
-    setDeck("math");
-    setSidebarOpen(true);
+  const showMathDeck = () => show((l) => showView(l, "math"));
+
+  /** Start a new note from a template. It's an edit, so it's saved like anything you type. */
+  const startFromTemplate = (t: TemplateContent) => {
+    closeDialog();
+    thenLeaveStart(
+      note.newNote().then((ok) => {
+        if (!ok || !editor) return ok;
+        editor.chain().setMeta("addToHistory", false).setContent(t.content).run();
+        // Separately, so "start" means the start of the new content. Then show it from the top.
+        editor.commands.focus("start", { scrollIntoView: false });
+        editor.view.dom.closest(".pane__body")?.scrollTo(0, 0);
+        t.symbols.forEach((s) => noteSymbols.put(s));
+        return true;
+      }),
+    );
   };
 
   const run = (id: AppCommandId): void => {
@@ -173,11 +229,20 @@ export function App() {
       case "file.print":
         return void printNote(prefs).catch(failed("Printing"));
       case "view.sidebar":
-        return setSidebarOpen((open) => !open);
+        return setLayout((l) => ({ ...l, open: !l.open }));
       case "view.navigator":
-        // Like Writer's F5: show the Navigator deck, opening the sidebar if it was hidden.
-        setDeck("navigator");
-        return setSidebarOpen(true);
+        // Like Writer's F5: show the Navigator deck, opening the column if it was hidden.
+        return show((l) => showView(l, "navigator"));
+      case "view.symbols":
+        return show((l) => showView(l, "symbols"));
+      case "view.structure":
+        return show((l) => toggleBench(l, "structure"));
+      case "view.scratch":
+        return show((l) => toggleBench(l, "scratch"));
+      case "view.toolbar":
+        return setLayout((l) => ({ ...l, toolbar: !l.toolbar }));
+      case "tools.focusTimer":
+        return focusTimer.choose(true);
       case "view.formattingMarks":
         return setPrefs({ ...prefs, formattingMarks: !prefs.formattingMarks });
       case "view.zoomIn":
@@ -202,8 +267,28 @@ export function App() {
       case "math.copyLatex": {
         const latex = editor && currentLatex(editor);
         if (latex === null || latex === undefined) return tell("Put the cursor in a formula (or select one) first.");
-        return void navigator.clipboard.writeText(latex).catch(failed("Copying"));
+        return void copyText(latex).catch(failed("Copying"));
       }
+      case "insert.reference":
+        if (editor && !openEquationReference(editor)) tell("There are no equations yet. Type $$ on an empty line to make one.");
+        return;
+      case "math.copyImage": {
+        const latex = editor && currentLatex(editor);
+        if (!latex) return tell("Put the cursor in a formula (or select one) first.");
+        return void formulaToPng(latex)
+          .then((image) => copyPng(image.png))
+          .catch(failed("Copying"));
+      }
+      case "math.toScratch": {
+        const latex = editor && currentLatex(editor);
+        if (!latex) return tell("Put the cursor in a formula (or select one) first.");
+        show((l) => ({ ...showView(l, "bench"), scratch: true }));
+        return sendToScratch(latex);
+      }
+      case "file.newFromTemplate":
+        return setDialog("templates");
+      case "file.saveAsTemplate":
+        return setDialog("saveTemplate");
       case "math.dictionary":
         return showMathDeck();
       case "app.settings":
@@ -234,6 +319,7 @@ export function App() {
   };
   const recent = { ...note.recent, open: (path: string) => thenLeaveStart(note.openNote(path)) };
   useAppMenu(editor, theme, setTheme, run, recent);
+  useOpenedFiles(note.files !== null, recent.open);
   // Browser tests have no native menu: they run menu commands through this.
   // Never set inside the app.
   useEffect(() => {
@@ -278,7 +364,7 @@ export function App() {
           />
         )}
         <BrandBar onBarn={() => setStartOpen(true)} />
-        {editor && <FormattingToolbar editor={editor} />}
+        {editor && layout.toolbar && <FormattingToolbar editor={editor} />}
         {editor && findOpen && <FindBar editor={editor} onClose={() => setFindOpen(false)} />}
         <div className="app__body">
           {/* Direction c (D-029): the page on the left, structure over scratch on the right. */}
@@ -309,29 +395,76 @@ export function App() {
               </div>
             </main>
           </Pane>
-          <div className="app__panes">
-            <Pane name="structure" className="app__structure" end={<span>read only</span>}>
-              <p className="pane__empty">put the caret in a formula to see its parts here.</p>
-            </Pane>
-            <Pane name="scratch" className="app__scratch" end={<span>not saved</span>}>
-              <p className="pane__empty">a calculator that types like the page. coming next.</p>
-            </Pane>
-          </div>
-          {sidebarOpen && (
-            <Sidebar
-              deck={deck}
-              onDeck={setDeck}
-              outline={outline}
-              onJump={jump}
-              onInsertMath={(entry) => editor && insertMath(editor, entry.trigger)}
-              editor={editor}
-              mode={mode}
-              prefs={prefs}
-              onPrefs={setPrefs}
-            />
+          {editor && layout.open && (
+            <>
+              <Splitter
+                label="Right column width"
+                orientation="vertical"
+                size={() => layout.width}
+                min={COLUMN_MIN}
+                max={COLUMN_MAX}
+                grows={-1}
+                onSize={(width) => setLayout((l) => ({ ...l, width }))}
+                onReset={() => setLayout((l) => ({ ...l, width: DEFAULT_LAYOUT.width }))}
+              />
+              <div className="app__column" style={{ width: layout.width }}>
+                {shown === "bench" ? (
+                  <>
+                    {layout.structure && (
+                      <div
+                        ref={structureBox}
+                        className={[
+                          "app__structurebox",
+                          !layout.scratch && "app__structurebox--alone",
+                          layout.structureHeight !== null && "app__structurebox--sized",
+                        ]
+                          .filter(Boolean)
+                          .join(" ")}
+                        style={layout.scratch && layout.structureHeight !== null ? { height: layout.structureHeight } : undefined}
+                      >
+                        <StructurePane editor={editor} onSymbols={() => run("view.symbols")} />
+                      </div>
+                    )}
+                    {layout.structure && layout.scratch && (
+                      <Splitter
+                        label="Structure pane height"
+                        orientation="horizontal"
+                        size={() => structureBox.current?.offsetHeight ?? STRUCTURE_MIN}
+                        min={STRUCTURE_MIN}
+                        max={STRUCTURE_MAX}
+                        grows={1}
+                        onSize={(structureHeight) => setLayout((l) => ({ ...l, structureHeight }))}
+                        onReset={() => setLayout((l) => ({ ...l, structureHeight: null }))}
+                      />
+                    )}
+                    {layout.scratch && <ScratchPane editor={editor} />}
+                  </>
+                ) : (
+                  <Sidebar
+                    deck={shown}
+                    outline={outline}
+                    onJump={jump}
+                    onInsertMath={(entry) => insertMath(editor, entry.trigger)}
+                    editor={editor}
+                    mode={mode}
+                    prefs={prefs}
+                    onPrefs={setPrefs}
+                  />
+                )}
+              </div>
+            </>
           )}
+          <TabStrip view={layout.open ? shown : null} onPick={pick} />
         </div>
-        <StatusBar stats={stats} mode={mode} zoom={prefs.zoom} />
+        <StatusBar
+          stats={stats}
+          mode={mode}
+          locked={locked}
+          editor={editor}
+          saved={!note.state.dirty}
+          zoom={prefs.zoom}
+          onZoomReset={() => run("view.zoomReset")}
+        />
       </div>
       {startOpen && note.files && (
         <StartCenter
@@ -342,8 +475,11 @@ export function App() {
           onClose={closeStart}
           currentPath={note.state.path}
           onForget={note.recent.forget}
+          onTemplates={() => setDialog("templates")}
+          onSave={note.saveNow}
         />
       )}
+      {note.state.notice && <FileNotice text={note.state.notice} onClose={note.dismissNotice} />}
       {dialog === "settings" && (
         <SettingsDialog prefs={prefs} onPrefs={setPrefs} theme={theme} onTheme={setTheme} onClose={closeDialog} />
       )}
@@ -357,6 +493,10 @@ export function App() {
             showMathDeck();
           }}
         />
+      )}
+      {dialog === "templates" && <TemplatesDialog onPick={startFromTemplate} onClose={closeDialog} />}
+      {editor && dialog === "saveTemplate" && (
+        <SaveTemplateDialog content={editor.getJSON()} symbols={noteSymbols.getSnapshot()} noteName={note.state.name} onClose={closeDialog} />
       )}
       {dialog === "notice" && (
         <Modal title="horse" onClose={closeDialog}>

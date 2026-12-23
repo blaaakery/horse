@@ -24,6 +24,9 @@ export const browserFiles: FileBackend = {
   canAutosave: false,
   newDraftPath: () => Promise.reject(new Error("The browser stand-in has no draft folder.")),
   remove: () => Promise.resolve(),
+  trash: () => Promise.resolve(),
+  saveKeptCopy: () => Promise.reject(new Error("The browser stand-in can't write beside a file.")),
+  modified: () => Promise.resolve(0),
   // A browser can't reopen a file by path, so there's nothing to remember or list.
   exists: () => Promise.resolve(false),
   loadRecent: () => Promise.resolve(null),

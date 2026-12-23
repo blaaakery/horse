@@ -28,6 +28,17 @@
   "bundle": {
     "active": true,
     "targets": "all",
+    "fileAssociations": [
+      {
+        "ext": ["horse"],
+        "name": "horse note",
+        "description": "horse note",
+        "role": "Editor",
+        "rank": "Owner",
+        "mimeType": "application/x-horse",
+        "exportedType": { "identifier": "app.horse.note", "conformsTo": ["public.data"] }
+      }
+    ],
     "icon": [
       "icons/32x32.png",
       "icons/128x128.png",

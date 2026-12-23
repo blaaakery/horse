@@ -1,24 +1,13 @@
 .sidebar {
-  flex: none;
-  display: flex;
-  min-height: 0;
+  flex: 1;
 }
 
 .sidebar__deck {
-  width: var(--horse-sidebar);
   box-sizing: border-box;
+  min-height: 100%;
   padding: 8px 10px;
-  background: var(--horse-deck);
-  border-left: 1px solid var(--horse-border);
   color: var(--horse-text);
   font-size: var(--horse-toolbar-text);
-  overflow-y: auto;
-}
-
-.sidebar__title {
-  margin: 0 0 8px;
-  font-size: var(--horse-toolbar-text);
-  font-weight: 600;
 }
 
 .sidebar__empty {
@@ -26,19 +15,20 @@
   color: var(--horse-dim);
 }
 
-.sidebar__tabs {
+.tabstrip {
+  flex: none;
   width: var(--horse-tab-strip);
   box-sizing: border-box;
   display: flex;
   flex-direction: column;
   align-items: center;
   gap: 2px;
-  padding: 6px 0;
-  background: var(--horse-tool);
+  padding: 3px 0;
+  background: var(--horse-pane-head);
   border-left: 1px solid var(--horse-border);
 }
 
-/* The open deck's tab gets a small orange mark on the edge next to the deck. */
-.sidebar__tabs .tb[aria-pressed="true"] {
+/* The open tab gets a small orange mark on the edge next to the column. */
+.tabstrip .tb[aria-pressed="true"] {
   box-shadow: inset 2px 0 0 var(--horse-brand);
 }

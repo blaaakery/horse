@@ -1,0 +1,114 @@
+/* The formula tree: monospace lines, one row per part, like a terminal's `tree`. */
+.structure__tree {
+  padding: 8px 12px;
+  font-family: var(--horse-mono);
+  font-size: var(--horse-toolbar-text);
+}
+
+.structure__row {
+  display: flex;
+  align-items: center;
+  width: max-content;
+  min-width: 100%;
+  min-height: 19px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--horse-text);
+  font: inherit;
+  text-align: left;
+  white-space: pre;
+  cursor: default;
+}
+.structure__row:hover {
+  background: var(--horse-pane-head);
+}
+.structure__row:focus-visible,
+.structure__add:focus-visible {
+  outline: 1px solid var(--horse-sel);
+  outline-offset: -1px;
+}
+
+.structure__empty {
+  color: var(--horse-dim);
+}
+
+/* The box-drawing characters are there, but invisible: glyphs don't reach from
+   one row to the next, so the same lines are drawn as 1px borders. */
+.structure__lines {
+  align-self: stretch;
+  display: flex;
+  color: transparent;
+}
+.structure__lines > span {
+  position: relative;
+  width: 3ch;
+}
+.structure__lines > span::before,
+.structure__lines > span::after {
+  position: absolute;
+  left: 0.5ch;
+}
+.structure__lines .is-down::before,
+.structure__lines .is-tee::before,
+.structure__lines .is-end::before {
+  content: "";
+  top: 0;
+  bottom: 0;
+  border-left: 1px solid var(--horse-dim);
+}
+.structure__lines .is-end::before {
+  bottom: 50%;
+}
+.structure__lines .is-tee::after,
+.structure__lines .is-end::after {
+  content: "";
+  top: 50%;
+  width: 1.5ch;
+  border-top: 1px solid var(--horse-dim);
+}
+
+/* The mockup marks the caret's row in orange. A little of the text color mixed
+   in keeps it readable on the light theme's pale pane. */
+.structure__row[aria-current],
+.structure__row[aria-current] .structure__empty {
+  color: color-mix(in srgb, var(--horse-brand) 80%, var(--horse-text));
+}
+.structure__here {
+  margin-left: 2ch;
+}
+
+.structure__hint,
+.structure__undefined {
+  margin: 0;
+  padding: 4px 12px 8px;
+  font-family: var(--horse-mono);
+  font-size: var(--horse-status-text);
+  color: var(--horse-dim);
+}
+
+.structure__undefined {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 8px;
+  border-top: 1px solid var(--horse-border);
+  padding-top: 6px;
+  color: var(--horse-muted);
+}
+.structure__undefined .formula {
+  color: var(--horse-text);
+  font-size: var(--horse-toolbar-text);
+}
+.structure__add {
+  padding: 0 4px;
+  border: 1px solid var(--horse-border);
+  border-radius: var(--horse-radius-max);
+  background: transparent;
+  color: var(--horse-text);
+  font: inherit;
+  cursor: default;
+}
+.structure__add:hover {
+  background: var(--horse-pane-head);
+}

@@ -1,8 +1,9 @@
 // The math dictionary (the sidebar's Math deck): every way to type a symbol
 // or structure in Math Mode, grouped and searchable. It's all built from
-// spec/commands.json (through TRIGGERS and REPLACEMENTS), so it can never
-// list something the keyboard doesn't actually do.
-import { REPLACEMENTS, TRIGGERS, type Trigger } from "./commands";
+// the same words autocomplete uses (spec/commands.json, plus your own), so it
+// can never list something the keyboard doesn't actually do.
+import { REPLACEMENTS, type Trigger } from "./commands";
+import { liveTriggers } from "./userCommands";
 
 export interface DictionaryEntry {
   /** What you type, e.g. "int", "alpha", "->". */
@@ -22,6 +23,9 @@ export interface DictionarySection {
   entries: DictionaryEntry[];
 }
 
+/** The section with the commands you made. */
+export const OWN_SECTION = "yours";
+
 const entry = (t: Trigger): DictionaryEntry => ({ code: t.trigger, name: t.name, latex: t.latex, trigger: t });
 
 /** A replacement ("->" -> →) as an insertable entry. */
@@ -40,10 +44,17 @@ function replacementEntry(keys: string, latex: string): DictionaryEntry {
   return { code: keys, name: `typed as ${keys}`, latex, trigger };
 }
 
-export function buildDictionary(triggers: readonly Trigger[] = TRIGGERS, replacements = REPLACEMENTS): DictionarySection[] {
+export function buildDictionary(triggers: readonly Trigger[] = liveTriggers(), replacements = REPLACEMENTS): DictionarySection[] {
   const byName = (a: DictionaryEntry, b: DictionaryEntry) => a.code.localeCompare(b.code);
-  const commands = triggers.filter((t) => t.kind === "command");
+  const commands = triggers.filter((t) => t.kind === "command" && !t.own);
   return [
+    {
+      // Always first, and there even when empty: the deck has the "new command" buttons in it.
+      id: OWN_SECTION,
+      title: "Your commands",
+      hint: "Words that insert your own formulas.",
+      entries: triggers.filter((t) => t.own).map(entry),
+    },
     {
       id: "structures",
       title: "Structures",

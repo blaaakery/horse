@@ -2,7 +2,7 @@
 import { invoke } from "@tauri-apps/api/core";
 import { appDataDir, documentDir, join } from "@tauri-apps/api/path";
 import { message, open, save } from "@tauri-apps/plugin-dialog";
-import { exists, mkdir, readDir, readFile, readTextFile, remove, rename, writeFile, writeTextFile } from "@tauri-apps/plugin-fs";
+import { exists, mkdir, readDir, readFile, readTextFile, remove, rename, stat, writeFile, writeTextFile } from "@tauri-apps/plugin-fs";
 import { NOTE_EXTENSION, type FileBackend, type UnsavedChoice } from "./files";
 import { loadPrefs, pageSetup } from "../app/prefs";
 import { lowercaseOutsideQuotes } from "./lowercase";
@@ -30,6 +30,23 @@ async function notesIn(folder: string): Promise<string[]> {
   return Promise.all(names.map((name) => join(folder, name)));
 }
 
+/** Hand bytes to one of the Rust saving commands (src-tauri/src/files.rs). */
+function saveBytes<T>(command: string, path: string, bytes: Uint8Array): Promise<T> {
+  // The path goes in a header, which can only carry ASCII.
+  return invoke<T>(command, bytes, { headers: { path: encodeURIComponent(path) } });
+}
+
+/**
+ * Notes and exports are saved all-or-nothing by Rust, which only accepts those
+ * kinds of file; anything else (app data) is written directly.
+ */
+function write(path: string, bytes: Uint8Array): Promise<void> {
+  return /\.(horse|docx|md|tex)$/i.test(path) ? saveBytes("save_file", path, bytes) : writeFile(path, bytes);
+}
+
+/** iCloud's stand-in for a note that isn't downloaded: ".Name.horse.icloud". */
+const isEvictedNote = (name: string): boolean => name.startsWith(".") && name.endsWith(`.${NOTE_EXTENSION}.icloud`);
+
 export const tauriFiles: FileBackend = {
   canAutosave: true,
 
@@ -43,6 +60,14 @@ export const tauriFiles: FileBackend = {
   },
 
   remove: (path) => remove(path),
+
+  trash: (path) => invoke("trash_item", { path }),
+
+  saveKeptCopy: (path, bytes) => saveBytes<string>("save_kept_copy", path, bytes),
+
+  async modified(path) {
+    return (await stat(path)).mtime?.getTime() ?? 0;
+  },
 
   exists: (path) => exists(path),
 
@@ -112,8 +137,10 @@ export const tauriFiles: FileBackend = {
     const folder = await join(await stallsRoot(), name);
     // Only an empty stall can go: nothing is ever lost with this button.
     const entries = await readDir(folder);
-    if (entries.some((e) => !e.name.startsWith("."))) throw new Error("A stall can only be deleted when it is empty.");
-    await remove(folder, { recursive: true });
+    if (entries.some((e) => !e.name.startsWith(".") || isEvictedNote(e.name))) {
+      throw new Error("A stall can only be deleted when it is empty.");
+    }
+    await invoke("trash_item", { path: folder });
   },
 
   async renameNote(path, to) {
@@ -172,14 +199,14 @@ export const tauriFiles: FileBackend = {
     });
   },
 
-  writeText: (path, text) => writeTextFile(path, text),
+  writeText: (path, text) => write(path, new TextEncoder().encode(text)),
 
   // The Rust side (src-tauri/src/pdf.rs) prints the window's page into the file.
   exportPdf: (path) => invoke("export_pdf", { path, page: pageSetup(loadPrefs()) }),
 
   read: (path) => readFile(path),
 
-  write: (path, bytes) => writeFile(path, bytes),
+  write,
 
   async askUnsaved(name): Promise<UnsavedChoice> {
     const answer = await message(`do you want to save the changes you made to “${name}”?`, {

@@ -7,8 +7,11 @@ import { mathSettings, onMathSettings } from "./mathSettings";
 
 // Fonts come from the CSS import above, so MathLive shouldn't try to load
 // its own copy. Keypress sounds are off: clicks while typing are a distraction.
-MathfieldElement.fontsDirectory = null;
-MathfieldElement.soundsDirectory = null;
+// (The check is for unit tests in Node, where MathLive has no field to configure.)
+if (typeof MathfieldElement !== "undefined") {
+  MathfieldElement.fontsDirectory = null;
+  MathfieldElement.soundsDirectory = null;
+}
 
 export type { MathfieldElement };
 

@@ -1,7 +1,12 @@
 import { describe, expect, it } from "vitest";
 import { ModeStore, type ActiveMathField } from "./mathMode";
 
-const field = (): ActiveMathField => ({ leave: () => {}, command: () => {}, insert: () => {}, latex: () => "" });
+const field = (): ActiveMathField => ({
+  kind: "inline",
+  mf: {} as ActiveMathField["mf"], // never touched by the store
+  pos: () => 0,
+  leave: () => {}, command: () => {}, insert: () => {}, latex: () => "",
+});
 
 describe("ModeStore", () => {
   it("starts in Text Mode", () => {

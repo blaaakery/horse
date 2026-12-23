@@ -12,6 +12,11 @@ import { TableKit } from "@tiptap/extension-table";
 import { Comment } from "./comment";
 import { Find } from "./find";
 import { FocusDim } from "./focusDim";
+import { DiagramBlock } from "./nodes/DiagramBlock";
+import { EquationRef } from "./nodes/EquationRef";
+import { KeepBlocks } from "./keepBlocks";
+import { PageBreak } from "./pageBreak";
+import { TaskItem, TaskList } from "@tiptap/extension-list";
 import { GraphBlock } from "./nodes/GraphBlock";
 import { Image } from "./image";
 import { LineSpacing } from "./lineSpacing";
@@ -68,5 +73,12 @@ export function noteExtensions(): Extensions {
     Find,
     FocusDim,
     GraphBlock,
+    DiagramBlock,
+    EquationRef,
+    PageBreak,
+    KeepBlocks,
+    // Format ▸ Lists ▸ Checklist, or type "[ ] " at the start of a line.
+    TaskList,
+    TaskItem.configure({ nested: true }),
   ];
 }

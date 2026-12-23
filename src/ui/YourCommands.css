@@ -1,0 +1,176 @@
+/* "Your commands" in the Math deck, and the form for one. */
+.yc__button {
+  min-height: 22px;
+  padding: 1px 8px;
+  border: 1px solid var(--horse-border);
+  border-radius: var(--horse-radius-max);
+  background: var(--horse-pressed);
+  color: inherit;
+  font: inherit;
+  font-size: 12px;
+  cursor: default;
+}
+.yc__button:hover:not(:disabled) {
+  border-color: var(--horse-sel);
+}
+.yc__button--wide {
+  width: 100%;
+  margin-bottom: 4px;
+  text-align: left;
+}
+.yc__button--main {
+  border-color: var(--horse-sel);
+  background: var(--horse-sel);
+  color: var(--horse-sel-text);
+}
+.yc__button:disabled {
+  opacity: 0.5;
+}
+.yc button:focus-visible,
+.yc__field:focus-within {
+  outline: 1px solid var(--horse-sel);
+  outline-offset: 0;
+}
+
+.yc__form {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin: 2px 0 6px;
+  padding: 6px;
+  border: 1px solid var(--horse-border);
+}
+.yc__row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.yc__row > span:first-child:not(.yc__note) {
+  flex: none;
+  width: 34px;
+  color: var(--horse-muted);
+}
+.yc__row--end {
+  justify-content: flex-end;
+}
+.yc__row--box .yc__button {
+  flex: none;
+}
+.yc__input {
+  flex: 1;
+  min-width: 0;
+  height: 22px;
+  box-sizing: border-box;
+  padding: 0 5px;
+  border: 1px solid var(--horse-field-border);
+  border-radius: var(--horse-radius-max);
+  background: var(--horse-field);
+  color: var(--horse-text);
+  font: inherit;
+  font-size: 12px;
+  user-select: text;
+  -webkit-user-select: text;
+}
+.yc__input--code {
+  font-family: var(--horse-mono);
+}
+.yc__label {
+  color: var(--horse-muted);
+}
+.yc__note {
+  margin: 0;
+  font-size: 11px;
+  color: var(--horse-muted);
+}
+.yc__note:empty {
+  display: none;
+}
+.yc__note--problem {
+  color: var(--horse-text);
+  border-left: 2px solid var(--horse-brand);
+  padding-left: 5px;
+}
+.yc__field {
+  border: 1px solid var(--horse-field-border);
+  background: var(--horse-field);
+  overflow-x: auto;
+}
+.yc__field math-field {
+  display: block;
+  min-height: 34px;
+  border: 0;
+  outline: none;
+  background: transparent;
+  color: var(--horse-text);
+  font-size: 15px;
+  --caret-color: var(--horse-brand);
+  --selection-background-color: var(--horse-sel);
+  --selection-color: var(--horse-sel-text);
+  --contains-highlight-background-color: transparent;
+  --placeholder-color: var(--horse-marks);
+  --placeholder-opacity: 1;
+}
+.yc__field math-field::part(virtual-keyboard-toggle),
+.yc__field math-field::part(menu-toggle) {
+  display: none;
+}
+
+.yc__removed {
+  display: flex;
+  gap: 6px;
+  margin: 0 0 4px;
+  font-size: 11px;
+  color: var(--horse-muted);
+}
+.yc__link {
+  padding: 0 3px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--horse-muted);
+  font: inherit;
+  font-size: 11px;
+  text-decoration: underline;
+  cursor: default;
+}
+.yc__link:hover {
+  color: var(--horse-text);
+}
+
+.yc__item {
+  position: relative;
+  border: 1px solid transparent;
+}
+.yc__item:hover {
+  border-color: var(--horse-border);
+  background: var(--horse-pressed);
+}
+.yc__insert {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 1px 8px;
+  width: 100%;
+  padding: 2px 4px;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: 12px;
+  text-align: left;
+  cursor: default;
+}
+.yc__insert .dict__name {
+  /* Leaves room for Edit and Remove. */
+  padding-right: 84px;
+}
+.yc__formula {
+  grid-column: 1 / -1;
+  overflow: hidden;
+  font-size: 13px;
+}
+.yc__tools {
+  position: absolute;
+  top: 1px;
+  right: 2px;
+  display: flex;
+  gap: 2px;
+}

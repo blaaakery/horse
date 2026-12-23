@@ -6,6 +6,7 @@
 //   manifest.json   { format: "horse", version, app }
 //   content.json    the TipTap document
 //   meta.json       { title, stall, created, modified, tags }
+//   symbols.json    (optional) what the note's letters mean (src/math/symbols.ts)
 //   thumbnail.png   (optional) first page, for the Start Center
 //   assets/...      (optional) images
 //
@@ -16,7 +17,7 @@ import type { JSONContent } from "@tiptap/core";
 import { strFromU8, strToU8, unzipSync, zipSync, type Zippable } from "fflate";
 
 /** The version this build writes. Bump it when the content shape changes, and add a migration. */
-export const NOTE_VERSION = 1;
+export const NOTE_VERSION = 2;
 
 export interface HorseNoteMeta {
   title: string;
@@ -55,7 +56,12 @@ export class HorseNoteError extends Error {
   }
 }
 
-/** Upgrades the document from version N to N+1. Empty until the format first changes. */
+/**
+ * Upgrades the document from version N to N+1.
+ * 1 -> 2 only added things (diagrams, equation references, page breaks,
+ * checklists, symbols.json), so old notes need no change. The number still went
+ * up so that an older horse says "update horse" instead of dropping them.
+ */
 export type Migration = (content: JSONContent) => JSONContent;
 export const MIGRATIONS: Record<number, Migration> = {};
 

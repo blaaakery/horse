@@ -1,0 +1,39 @@
+/* A US Letter page (816 x 1056) shown 176 px wide. */
+.thumb {
+  display: block;
+  position: relative;
+  width: 176px;
+  height: 228px;
+  box-sizing: content-box;
+  overflow: hidden;
+  border: 1px solid var(--horse-border);
+  background: var(--horse-page);
+  pointer-events: none;
+  text-align: left;
+}
+.thumb .thumb__page {
+  width: 816px;
+  height: 1056px;
+  min-height: 0;
+  box-sizing: border-box;
+  padding: 80px 88px;
+  overflow: hidden;
+  transform: scale(0.2157);
+  transform-origin: top left;
+  color: var(--horse-page-text);
+  font-family: var(--horse-document);
+  font-size: var(--horse-body-px);
+  line-height: var(--horse-line-height);
+  user-select: none;
+  -webkit-user-select: none;
+}
+.thumb-math {
+  position: relative;
+  font-size: 1.15em;
+}
+.thumb-math__number {
+  position: absolute;
+  right: 0;
+  top: 0.2em;
+  font-size: var(--horse-body-px);
+}

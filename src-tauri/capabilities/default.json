@@ -26,6 +26,7 @@
     "fs:allow-read-text-file",
     "fs:allow-write-text-file",
     "fs:allow-read-dir",
+    "fs:allow-stat",
     {
       "identifier": "fs:scope",
       "allow": [

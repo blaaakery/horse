@@ -1,0 +1,177 @@
+.graph-live {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: stretch;
+  max-width: 100%;
+  font-family: var(--horse-mono);
+  font-size: 11px;
+  line-height: 1.4;
+}
+.graph-live__stage {
+  position: relative;
+  align-self: center;
+  max-width: 100%;
+}
+.graph-block.is-selected .graph__svg {
+  cursor: grab;
+  touch-action: none;
+  outline: 1px solid var(--horse-sel);
+}
+.graph-block.is-selected .graph__svg:active {
+  cursor: grabbing;
+}
+.graph__trace text {
+  fill: var(--horse-page-text);
+  stroke: var(--horse-chart-bg);
+  stroke-width: 4;
+  stroke-linejoin: round;
+  paint-order: stroke;
+  font-family: var(--horse-mono);
+  font-size: 11px;
+}
+
+/* LibreOffice's chart object: eight square handles. */
+.graph__handle {
+  position: absolute;
+  width: 7px;
+  height: 7px;
+  margin: -4.5px 0 0 -4.5px;
+  border: 1px solid var(--horse-sel-text);
+  background: var(--horse-sel);
+  touch-action: none;
+}
+.graph__size {
+  position: absolute;
+  right: 8px;
+  bottom: 8px;
+  padding: 0 4px;
+  border: 1px solid var(--horse-border);
+  background: var(--horse-field);
+  color: var(--horse-text);
+}
+
+.graph__tools {
+  position: absolute;
+  top: 6px;
+  left: 6px;
+  display: flex;
+  gap: 2px;
+  visibility: hidden;
+}
+.graph__tools button,
+.graph__slider button {
+  min-width: 18px;
+  height: 18px;
+  padding: 0 4px;
+  border: 1px solid var(--horse-border);
+  border-radius: var(--horse-radius-max);
+  background: var(--horse-field);
+  color: var(--horse-text);
+  font: inherit;
+  line-height: 1;
+  cursor: default;
+}
+.graph__tools button:hover,
+.graph__slider button:hover:enabled {
+  border-color: var(--horse-sel);
+}
+.graph__slider button:disabled {
+  color: var(--horse-dim);
+}
+
+/* Room for the sliders is always kept, so hovering never moves the text below. */
+.graph__sliders {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 2px 14px;
+  padding-top: 7px;
+  visibility: hidden;
+}
+.graph-block:hover .graph__tools,
+.graph-block.is-selected .graph__tools,
+.graph__tools:focus-within,
+.graph-block:hover .graph__sliders,
+.graph-block.is-selected .graph__sliders,
+.graph__sliders:focus-within {
+  visibility: visible;
+}
+.graph__slider {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+.graph__name {
+  font-family: var(--horse-document);
+  font-style: italic;
+  font-size: 14px;
+}
+.graph__slider input {
+  width: 110px;
+  accent-color: var(--horse-brand);
+}
+.graph__value {
+  min-width: 6ch;
+  text-align: left;
+  color: var(--horse-muted);
+}
+.graph-live button:focus-visible,
+.graph-live input:focus-visible {
+  outline: 2px solid var(--horse-sel);
+  outline-offset: 1px;
+}
+/* The note is the user's text and keeps its case; these are the app's words. */
+.graph__tools,
+.graph__entry,
+.graph-live .graph__errors {
+  text-transform: lowercase;
+}
+.graph__entry {
+  font-family: var(--horse-mono);
+  font-size: 11px;
+  line-height: 1.4;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  justify-content: center;
+  padding-top: 6px;
+  color: var(--horse-dim);
+}
+.graph__entry .gp-expr__field {
+  display: block;
+  width: 260px;
+  text-transform: none;
+}
+.graph__entry math-field {
+  display: block;
+  width: 100%;
+  padding: 2px 4px;
+  border: 1px solid var(--horse-field-border);
+  border-radius: var(--horse-radius-max);
+  background: var(--horse-field);
+  color: var(--horse-text);
+  font-size: 15px;
+  text-align: left;
+}
+.graph__entry math-field::part(virtual-keyboard-toggle),
+.graph__entry math-field::part(menu-toggle) {
+  display: none;
+}
+
+@media print {
+  .graph__handles,
+  .graph__tools,
+  .graph__sliders,
+  .graph__trace,
+  .graph__size,
+  .graph__entry {
+    display: none !important;
+  }
+  .note .graph-block {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+  .note .graph-block .graph__svg {
+    outline: none;
+  }
+}

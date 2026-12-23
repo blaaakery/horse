@@ -30,6 +30,8 @@ export interface Trigger {
   auto: boolean;
   /** Shown in the suggestion list. Function names never are. */
   listed: boolean;
+  /** One you made yourself (userCommands.ts), not from the JSON. */
+  own?: boolean;
 }
 
 interface CommandSpec {
@@ -113,7 +115,7 @@ export function buildTriggers(s: CommandsSpec = spec as CommandsSpec): Trigger[]
   return out;
 }
 
-/** Built once; the JSON doesn't change while the app runs. */
+/** The built-in words, built once: the JSON doesn't change while the app runs. With yours added: liveTriggers() in userCommands.ts. */
 export const TRIGGERS: readonly Trigger[] = buildTriggers();
 
 /** `*` -> \cdot and friends, from the JSON (minus its "$comment"). */

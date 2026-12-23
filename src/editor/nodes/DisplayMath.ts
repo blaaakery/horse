@@ -1,20 +1,23 @@
 // Display math: a formula on its own centered line (ARCHITECTURE.md "Document
-// model"). A block atom with `latex` and `numbered` (the equation number, like
-// "(2)" at the right margin, has no screen yet: the attribute is stored so
-// files written now still open later).
+// model"). A block atom with `latex` and `numbered`: a numbered one shows "(2)"
+// at the right margin (the number is counted, never stored; equationPlugin.ts).
 //
 // It shares the field itself with inline math (mathView.ts) and the same
 // ModeStore, so the status bar and the toolbar button work the same way.
 // Made by typing `$$` at the start of an empty paragraph (see mathView.ts).
 import { Node, mergeAttributes } from "@tiptap/core";
 import { NodeSelection } from "@tiptap/pm/state";
-import { createMathNodeView, enterFieldAt } from "./mathView";
+import { pasteMathPlugin } from "../pasteMath";
+import { isKeyRepeat, toggleNumber } from "../toggleNumber";
+import { createMathNodeView, enterFieldAt, paragraphToDisplay } from "./mathView";
 
 declare module "@tiptap/core" {
   interface Commands<ReturnType> {
     displayMath: {
       /** Insert ▸ Display Formula: an empty display formula on its own line, with the caret in it. */
       insertDisplayMath: () => ReturnType;
+      /** Math ▸ Number This Equation: number the display formula you're in or have selected, or stop numbering it. */
+      toggleEquationNumber: () => ReturnType;
     };
   }
 }
@@ -58,6 +61,17 @@ export const DisplayMath = Node.create({
 
   addCommands() {
     return {
+      toggleEquationNumber:
+        () =>
+        ({ state, tr, dispatch, editor }) => {
+          const { selection } = state;
+          const field = editor.storage.inlineMath.modes.active;
+          // The formula you're typing in, else the one selected as a whole.
+          const at = field ? (field.pos() ?? -1) : selection instanceof NodeSelection ? selection.from : -1;
+          if (at < 0 || state.doc.nodeAt(at)?.type !== this.type) return false;
+          if (dispatch && !isKeyRepeat()) toggleNumber(tr, at);
+          return true;
+        },
       insertDisplayMath:
         () =>
         ({ state, tr, dispatch, editor }) => {
@@ -67,8 +81,7 @@ export const DisplayMath = Node.create({
             let at: number;
             if ($from.parent.isTextblock && $from.parent.content.size === 0) {
               // An empty line becomes the formula.
-              at = $from.before();
-              tr.replaceWith(at, $from.after(), this.type.create());
+              at = paragraphToDisplay(tr, $from.before());
             } else {
               // Otherwise it goes on a new line after this one.
               at = $from.after();
@@ -80,6 +93,15 @@ export const DisplayMath = Node.create({
           return true;
         },
     };
+  },
+
+  // The plain-text clipboard gets the formula as LaTeX.
+  renderText({ node }) {
+    return `$$${String(node.attrs.latex ?? "")}$$`;
+  },
+
+  addProseMirrorPlugins() {
+    return [pasteMathPlugin()];
   },
 
   addKeyboardShortcuts() {

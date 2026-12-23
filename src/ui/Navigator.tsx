@@ -1,5 +1,5 @@
 // The Navigator deck (mockup Navigator.dc.html): the note's headings and
-// equations, graphs and comments as a tree. Click an item to jump to it. Diagrams, tables,
+// equations, graphs, diagrams and comments as a tree. Click an item to jump to it. Tables,
 // images, the search box and the promote/demote buttons come in later steps.
 import { useState, type MouseEvent } from "react";
 import { adjacentEquation } from "../editor/outline";
@@ -14,9 +14,10 @@ export type JumpTarget =
   | { kind: "heading"; pos: number }
   | { kind: "equation"; pos: number }
   | { kind: "graph"; pos: number }
+  | { kind: "diagram"; pos: number }
   | { kind: "comment"; from: number; to: number };
 
-type Category = "headings" | "equations" | "graphs" | "comments";
+type Category = "headings" | "equations" | "graphs" | "diagrams" | "comments";
 
 // Clicking a row must not take the cursor out of the page.
 const keepEditorFocus = (e: MouseEvent) => e.preventDefault();
@@ -30,6 +31,7 @@ export function Navigator(props: { live: LiveOutline; onJump: (target: JumpTarge
     headings: props.live.outline.headings.filter((h) => h.text.toLowerCase().includes(words)),
     equations: props.live.outline.equations.filter((q) => equationMatches(q.latex, query)),
     graphs: props.live.outline.graphs.filter((g) => !query || equationMatches(g.latex, query)),
+    diagrams: props.live.outline.diagrams.filter((d) => d.text.toLowerCase().includes(words)),
     comments: props.live.outline.comments.filter(
       (c) => c.text.toLowerCase().includes(words) || c.quote.toLowerCase().includes(words),
     ),
@@ -151,6 +153,24 @@ export function Navigator(props: { live: LiveOutline; onJump: (target: JumpTarge
                 onClick={() => props.onJump({ kind: "graph", pos: g.pos })}
               >
                 {g.latex ? <Formula latex={g.latex} /> : "Graph"}
+              </button>
+            ))
+          ))}
+        {header("diagrams", "Diagrams", outline.diagrams.length)}
+        {!closed.has("diagrams") &&
+          (outline.diagrams.length === 0 ? (
+            <p className="nav__none">{query ? "No diagrams match." : "No diagrams yet. Insert ▸ Diagram draws one."}</p>
+          ) : (
+            outline.diagrams.map((d) => (
+              <button
+                key={d.pos}
+                type="button"
+                role="treeitem"
+                className="nav__row nav__item user-text"
+                onMouseDown={keepEditorFocus}
+                onClick={() => props.onJump({ kind: "diagram", pos: d.pos })}
+              >
+                {d.text || "Diagram"}
               </button>
             ))
           ))}

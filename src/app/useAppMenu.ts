@@ -52,7 +52,13 @@ export function useAppMenu(
             const field = e.storage.inlineMath.modes.active;
             if (field) {
               if (id === "undo" || id === "redo") field.command(id);
-              else if (id === "mathMode" || id === "mathLock") ACTIONS[id].run(e);
+              else if (id === "mathMode" || id === "mathLock" || id === "numberEquation") ACTIONS[id].run(e);
+              return;
+            }
+            // A math field outside the page (the command form) keeps its own Undo too.
+            const other = document.activeElement;
+            if ((id === "undo" || id === "redo") && other?.tagName === "MATH-FIELD") {
+              (other as HTMLElement & { executeCommand(c: string): void }).executeCommand(id);
               return;
             }
             ACTIONS[id].run(e);

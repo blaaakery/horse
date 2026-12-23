@@ -1,11 +1,6 @@
 # horse — instructions for Claude Code
 
-horse is a desktop note-taking app for macOS. Its core feature is math you can type without writing LaTeX: in Math Mode, typing `int` offers ∫, Tab inserts it with empty slots, and Space moves between slots (like Desmos, but under your thumb). The look copies LibreOffice Writer, and it is dark by default with a light theme.
-
-The owner is a high school senior and a solo developer who is learning as he builds. He has ADHD, so:
-- Work in small, finished steps that run. After each step, say what changed and how to see it working.
-- Explain *why* a design choice was made, not just what, when it isn't obvious.
-- Don't start large refactors or add dependencies without saying so first.
+horse is a desktop note-taking app for macOS. Its core feature is math you can type without writing LaTeX: in Math Mode, typing `int` offers ∫, Tab inserts it with empty slots, and Space moves between slots (like Desmos, but under your thumb). The look takes some inspiration from LibreOffice Writer, and it is dark by default with a light theme.
 
 ## Read these first
 1. `docs/PRODUCT.md`: what the app is and what matters most

@@ -1,11 +1,14 @@
 // The Math deck: a dictionary of every symbol and structure you can type in
 // Math Mode, with the code to type for each. Click one to put it in the note
-// (in the formula you're in, or a new one). Built from spec/commands.json.
-import { useMemo, useState, type MouseEvent } from "react";
-import { buildDictionary, searchDictionary, type DictionaryEntry } from "../math/dictionary";
+// (in the formula you're in, or a new one). Built from spec/commands.json,
+// with your own commands on top (YourCommands.tsx).
+import { useMemo, useState, useSyncExternalStore, type MouseEvent } from "react";
+import { buildDictionary, OWN_SECTION, searchDictionary, type DictionaryEntry } from "../math/dictionary";
+import { userCommands } from "../math/userCommands";
 import { Formula } from "./Formula";
 import { Icon } from "./icons";
 import "./MathDictionary.css";
+import { YourCommands } from "./YourCommands";
 
 // Pressing a row mustn't take focus from the formula you're typing in.
 const keepEditorFocus = (e: MouseEvent) => e.preventDefault();
@@ -22,7 +25,9 @@ const RULES: { keys: string; does: string }[] = [
 ];
 
 export function MathDictionary({ onInsert }: { onInsert: (entry: DictionaryEntry) => void }) {
-  const all = useMemo(() => buildDictionary(), []);
+  const own = useSyncExternalStore(userCommands.subscribe, userCommands.getSnapshot);
+  // Rebuilt when your commands change (buildDictionary reads them).
+  const all = useMemo(() => buildDictionary(), [own]); // eslint-disable-line react-hooks/exhaustive-deps
   const [query, setQuery] = useState("");
   const sections = useMemo(() => searchDictionary(all, query), [all, query]);
 
@@ -32,6 +37,7 @@ export function MathDictionary({ onInsert }: { onInsert: (entry: DictionaryEntry
         <Icon name="search" />
         <input aria-label="Search math symbols" placeholder="search symbols" value={query} onChange={(e) => setQuery(e.target.value)} />
       </label>
+      <YourCommands entries={sections.find((s) => s.id === OWN_SECTION)?.entries ?? []} searching={query.trim() !== ""} onInsert={onInsert} />
       {!query && (
         <section className="dict__section" aria-label="Typing rules">
           <h3 className="dict__heading">Typing rules</h3>
@@ -43,7 +49,7 @@ export function MathDictionary({ onInsert }: { onInsert: (entry: DictionaryEntry
           ))}
         </section>
       )}
-      {sections.map((s) => (
+      {sections.filter((s) => s.id !== OWN_SECTION).map((s) => (
         <section key={s.id} className="dict__section" aria-label={s.title}>
           <h3 className="dict__heading">
             {s.title} <span className="dict__count">{s.entries.length}</span>

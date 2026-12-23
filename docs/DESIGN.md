@@ -1,8 +1,6 @@
 # Design
 
-**Being replaced (D-029, ROADMAP Milestone 7):** the window is moving to direction "c · panes" from the redesign canvas (https://claude.ai/artifact/VRZnELR9JtrnoTMcofwqiH, `Bench.dc.html`): page | structure / scratch. Where this file and that artboard disagree, the artboard wins. Done so far: panes, fonts, flat page.
-
-**Look (before D-029):** copy LibreOffice Writer (Colibre icon style) on macOS. It should be dense, flat and practical: square corners (2 px at most), 1 px borders, small 16 px stroke icons, and no gradients, glows, pills or soft colored cards. If unsure, open Writer and match it.
+**Look (D-029, panes):** a window made of flat panes: the page on the left, one column on the right. Square corners (2 px at most), 1 px borders, small 16 px stroke icons, monospace headers and status bar, lowercase interface text (D-024). No gradients, glows, pills or soft colored cards. Dense and practical, in the spirit of LibreOffice Writer. The design is direction "c · panes" on the redesign canvas (https://claude.ai/artifact/VRZnELR9JtrnoTMcofwqiH, `Bench.dc.html`).
 
 **Theme:** dark by default, light available (View ▸ Appearance, plus a setting). Colors are in `design/tokens.json`. Never hard-code a hex value.
 
@@ -19,10 +17,9 @@ Live design canvas: https://claude.ai/artifact/23n3Jo64e5WYYV4HAR6xNV. The sourc
 2. **Title bar**, 28 px: traffic lights, centered document name
 3. **Standard toolbar**, 32 px: New, Open, Save | Export PDF, Print | Cut, Copy, Paste, Clone Formatting | Undo, Redo | Find & Replace, Spelling, Formatting Marks | Table, Image, Chart, **Graph**, Formula, **Diagram**, Special Character, Hyperlink, Comment | Full Screen
 4. **Formatting toolbar**, 32 px: Paragraph Style box (170 px), Font box (140 px), Size box (60 px) | B I U S, superscript, subscript | Font Color, Highlight | Align ×4 | Lists, Indent ×2 | **Math Mode** toggle (pressed when on)
-5. **Ruler**, 20 px, over the page only
-6. **Document area**: gray app background, US Letter page (816 × 1056 px at 100%), 1-inch margins, Writer's corner marks at the text-area corners
-7. **Sidebar**, 250 px, with a **tab strip** (30 px) at the far right: Properties, Styles, Gallery, Navigator, Math. Panels collapse with ▼/▶ headers.
-8. **Status bar**, 22 px: Page X of Y | words, characters | Page Style | Language | Mode | zoom slider and %
+5. **The page pane**: a 20 px header (page, ¶ style, font, mode), then the page
+6. **The right column** (D-032), 380 px and resizable: *bench* (structure over scratch) or one deck: Properties, Symbols, Styles, Navigator, Math. A tab strip at the far right picks; clicking the open tab hides the column.
+7. **Status bar**, 22 px: page, words · mode · where the caret is in the formula, like `(2) › integral › lower` (D-033) · focus time · zoom
 
 Buttons are 26 × 26 px, transparent with a 1 px border on hover; pressed buttons get a darker fill and a border. Combo boxes are 22 px tall with a separate ▼ section.
 
@@ -32,7 +29,16 @@ Buttons are 26 × 26 px, transparent with a 1 px border on hover; pressed button
 - Empty slots are 1 px dashed boxes. The active slot gets a `sel` dashed border and `shade` fill.
 - Display equations are centered with an optional number, like (2), at the right margin.
 
+## Panes and blocks
+- **Structure**: the formula as a tree with 1 px connector lines; the caret's row is `brand` mixed 80/20 with `text`, so it reads in light too. Under it, the letters not defined yet.
+- **Symbols deck**: a row per letter (meaning, value, unit), a box to add one, then the searchable constants.
+- **Graph**: 8 handles when selected; fit / + / − at the top left on hover or selection; sliders underneath, with space kept so nothing jumps; a legend from two expressions up.
+- **Diagram**: a slim tool strip above it while you draw, and a height grip below.
+- **Barn**: the pick-up row (orange left edge), stalls as flat boxes with an orange lintel, notes as page miniatures 176 px wide. Search replaces these with rows grouped by stall.
+
 ## Screens
+These are the original mockups. D-029 and D-032 replaced their window layout; they are still right about what each part holds.
+
 | Mockup | Screen | Notes |
 |---|---|---|
 | Main.dc.html | Editor | Math Mode on, autocomplete open on `int`, Properties deck |

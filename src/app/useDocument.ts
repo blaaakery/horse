@@ -3,10 +3,12 @@
 import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
 import type { Editor } from "@tiptap/react";
 import { DocumentSession, type SessionState } from "../io/documentSession";
-import { getFileBackend, type FileBackend } from "../io/files";
+import { getFileBackend, isDemo, type FileBackend } from "../io/files";
 import { RecentStore, recentLabels, type RecentEntry } from "../io/recent";
 import { version as APP_VERSION } from "../../package.json";
+import { noteSymbols } from "../math/symbols";
 import { inTauri } from "./inTauri";
+import { noteBridge, trackPlace } from "./noteBridge";
 import type { AppCommandId } from "./menuSpec";
 
 const NO_RECENT: RecentEntry[] = [];
@@ -40,6 +42,9 @@ export interface DocumentApi {
   openNote: (path: string | null) => Promise<boolean>;
   /** Start a blank note. False if cancelled. */
   newNote: (stall?: string) => Promise<boolean>;
+  /** Save unsaved typing now, without dialogs (before the barn reads the files). */
+  saveNow: () => Promise<void>;
+  dismissNotice: () => void;
   /** Run a File-menu command. Does nothing until the session is ready. */
   run: (id: AppCommandId) => void;
 }
@@ -54,19 +59,17 @@ export function useDocument(editor: Editor | null): DocumentApi {
     if (!editor) return;
     let cancelled = false;
     let made: DocumentSession | null = null;
+    let offSymbols = () => {};
+    let stopTracking = () => {};
     const markChanged = () => made?.markChanged();
     getFileBackend()
       .then((files) => {
         if (cancelled) return;
-        // The recent list only means something where files have paths (the app).
-        const recent = inTauri() ? new RecentStore(files) : undefined;
+        // The recent list only means something where files have paths (the app,
+        // and the made-up barn in the browser).
+        const recent = inTauri() || isDemo() ? new RecentStore(files) : undefined;
         made = new DocumentSession(
-          {
-            getJSON: () => editor.getJSON(),
-            // Not an edit: no "changed" mark, and Undo can't take it back.
-            loadContent: (content) =>
-              editor.chain().setMeta("addToHistory", false).setContent(content, { emitUpdate: false }).run(),
-          },
+          noteBridge(editor),
           files,
           `horse ${APP_VERSION}`,
           undefined,
@@ -79,6 +82,8 @@ export function useDocument(editor: Editor | null): DocumentApi {
           setRecentStore(recent);
         }
         editor.on("update", markChanged);
+        offSymbols = noteSymbols.onEdit(markChanged);
+        stopTracking = trackPlace(editor, made);
         setBackend(files);
         setSession(made);
       })
@@ -86,6 +91,8 @@ export function useDocument(editor: Editor | null): DocumentApi {
     return () => {
       cancelled = true;
       editor.off("update", markChanged);
+      offSymbols();
+      stopTracking();
       made?.dispose();
     };
   }, [editor]);
@@ -122,6 +129,20 @@ export function useDocument(editor: Editor | null): DocumentApi {
       .catch((err: unknown) => console.warn("Could not set the window title", err));
   }, [state]);
 
+  // Leaving the window saves at once (quitting from the Dock doesn't ask us);
+  // coming back shows a note that was changed somewhere else meanwhile.
+  useEffect(() => {
+    if (!session) return;
+    const away = () => void session.saveNow().catch((err: unknown) => console.error("Saving failed", err));
+    const back = () => void session.refresh().catch((err: unknown) => console.error("Reloading failed", err));
+    window.addEventListener("blur", away);
+    window.addEventListener("focus", back);
+    return () => {
+      window.removeEventListener("blur", away);
+      window.removeEventListener("focus", back);
+    };
+  }, [session]);
+
   // Closing the window (red button, ⌘W, Quit) asks first if there are unsaved changes.
   useEffect(() => {
     if (!session) return;
@@ -137,10 +158,17 @@ export function useDocument(editor: Editor | null): DocumentApi {
     import("@tauri-apps/api/window")
       .then(async ({ getCurrentWindow }) => {
         const win = getCurrentWindow();
+        let closing = false; // ⌘Q twice must not ask twice
         const off = await win.onCloseRequested(async (event) => {
           // Always hold the close, ask, then close for real with destroy().
           event.preventDefault();
-          if (await session.confirmDiscard()) await win.destroy();
+          if (closing) return;
+          closing = true;
+          try {
+            if (await session.confirmDiscard()) await win.destroy();
+          } finally {
+            closing = false;
+          }
         });
         if (gone) off();
         else unlisten = off;
@@ -169,6 +197,10 @@ export function useDocument(editor: Editor | null): DocumentApi {
         return void done(session.exportPdf());
       case "file.exportLatex":
         return void done(session.exportLatex());
+      case "file.exportDocx":
+        return void done(session.exportDocx());
+      case "file.exportMarkdown":
+        return void done(session.exportMarkdown());
       case "app.quit":
         // Closing the window asks about unsaved changes; the app ends with its last window.
         return void done(import("@tauri-apps/api/window").then(({ getCurrentWindow }) => getCurrentWindow().close()));
@@ -185,7 +217,7 @@ export function useDocument(editor: Editor | null): DocumentApi {
       if (!(e.metaKey || e.ctrlKey) || e.altKey) return;
       const key = e.key.toLowerCase();
       const id: AppCommandId | null =
-        key === "s" ? (e.shiftKey ? "file.saveAs" : "file.save") : key === "o" ? "file.open" : key === "n" ? "file.new" : null;
+        key === "s" ? (e.shiftKey ? "file.saveAs" : "file.save") : key === "o" ? "file.open" : key === "n" && !e.shiftKey ? "file.new" : null; // ⌘⇧N numbers an equation
       if (!id) return;
       e.preventDefault();
       run(id);
@@ -199,6 +231,8 @@ export function useDocument(editor: Editor | null): DocumentApi {
     run,
     recent,
     files: backend,
+    saveNow: () => session?.saveNow() ?? Promise.resolve(),
+    dismissNotice: () => session?.dismissNotice(),
     openNote: (path) => (session ? session.open(path ?? undefined) : Promise.resolve(false)),
     newNote: (stall) => (session ? session.newNote(stall) : Promise.resolve(false)),
   };

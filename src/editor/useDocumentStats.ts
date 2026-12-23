@@ -1,5 +1,5 @@
 import { useEditorState, type Editor } from "@tiptap/react";
-import { countCharacters, countWords, estimatePages, pageAt } from "./stats";
+import { TEXT_AREA_HEIGHT, countCharacters, countWords, pageAtWithBreaks, pagesWithBreaks } from "./stats";
 
 export interface DocumentStats {
   page: number;
@@ -20,10 +20,16 @@ function measure(editor: Editor): DocumentStats {
   let pages = 1;
   if (editor.isInitialized && !editor.isDestroyed) {
     const dom = editor.view.dom;
-    pages = estimatePages(dom.scrollHeight);
+    // The note is at least one page's text area tall (Note.css), so its
+    // min-height *is* that height, whatever the paper and margins.
+    const perPage = parseFloat(getComputedStyle(dom).minHeight) || TEXT_AREA_HEIGHT;
+    const breaks = Array.from(dom.querySelectorAll<HTMLElement>(":scope > .page-break"), (b) => b.offsetTop - dom.offsetTop);
+    pages = pagesWithBreaks(dom.scrollHeight, breaks, perPage);
     try {
+      const box = dom.getBoundingClientRect();
+      const zoom = box.height / dom.offsetHeight || 1; // screen px per page px (View ▸ Zoom)
       const caretTop = editor.view.coordsAtPos(selection.head).top;
-      page = pageAt(caretTop - dom.getBoundingClientRect().top, pages);
+      page = pageAtWithBreaks((caretTop - box.top) / zoom, pages, breaks, perPage);
     } catch {
       // coordsAtPos can throw while the view is mid-update; keep page 1.
     }

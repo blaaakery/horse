@@ -1,0 +1,172 @@
+/* The Symbols deck, inside the 250px sidebar. */
+.symbols__none {
+  margin: 0 0 8px;
+  color: var(--horse-dim);
+}
+
+.symbols__list,
+.symbols__shelf {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+/* Letter, meaning, remove on the first line; value and unit under the meaning. */
+.symbols__row {
+  display: grid;
+  grid-template-columns: 40px minmax(0, 1fr) 68px 18px;
+  gap: 3px 4px;
+  padding: 6px 0;
+  border-bottom: 1px solid var(--horse-border);
+}
+.symbols__letter {
+  grid-column: 1;
+  grid-row: 1 / span 2;
+  align-self: stretch;
+  overflow: hidden;
+}
+.symbols__meaning {
+  grid-column: 2 / span 2;
+}
+.symbols__remove {
+  grid-column: 4;
+  grid-row: 1;
+}
+.symbols__value {
+  grid-column: 2;
+  font-family: var(--horse-mono);
+}
+.symbols__unit {
+  grid-column: 3 / span 2;
+  font-family: var(--horse-mono);
+}
+.symbols__row .symbols__error {
+  grid-column: 2 / -1;
+  grid-row: 3; /* under both boxes, so the unit stays beside the value */
+}
+
+.symbols__input {
+  width: 100%;
+  min-width: 0;
+  height: var(--horse-combo-height);
+  box-sizing: border-box;
+  padding: 0 5px;
+  border: 1px solid var(--horse-field-border);
+  border-radius: var(--horse-radius-max);
+  background: var(--horse-field);
+  color: var(--horse-text);
+  font: inherit;
+  user-select: text;
+  -webkit-user-select: text;
+}
+.symbols__value,
+.symbols__unit {
+  font-family: var(--horse-mono);
+  font-size: var(--horse-status-text);
+}
+.symbols__input[aria-invalid="true"] {
+  border-color: var(--horse-brand);
+}
+
+.symbols__letter,
+.symbols__remove,
+.symbols__button,
+.symbols__constant {
+  padding: 0;
+  border: 1px solid var(--horse-border);
+  border-radius: var(--horse-radius-max);
+  background: transparent;
+  color: var(--horse-text);
+  font: inherit;
+  cursor: default;
+}
+.symbols__button {
+  flex: none;
+  padding: 0 8px;
+  height: var(--horse-combo-height);
+}
+.symbols__remove {
+  border-color: transparent;
+  color: var(--horse-muted);
+}
+.symbols__letter:hover,
+.symbols__remove:hover,
+.symbols__button:hover,
+.symbols__constant:hover:not(:disabled) {
+  background: var(--horse-pressed);
+}
+.symbols__letter:focus-visible,
+.symbols__remove:focus-visible,
+.symbols__button:focus-visible,
+.symbols__constant:focus-visible,
+.symbols__input:focus-visible {
+  outline: 1px solid var(--horse-sel);
+  outline-offset: -1px;
+}
+
+.symbols__removed {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 6px 0 0;
+  color: var(--horse-muted);
+}
+
+.symbols__add {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-top: 8px;
+}
+.symbols__add .symbols__input {
+  flex: 1;
+  width: auto;
+}
+.symbols__error {
+  color: var(--horse-muted);
+}
+
+.symbols__heading {
+  margin: 14px 0 6px;
+  padding-top: 8px;
+  border-top: 1px solid var(--horse-border);
+  font-size: var(--horse-toolbar-text);
+  font-weight: 600;
+}
+.symbols__shelf {
+  margin-top: 4px;
+}
+.symbols__constant {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  padding: 3px 4px;
+  border-width: 0 0 1px;
+  border-radius: 0;
+  text-align: left;
+}
+.symbols__constant:disabled {
+  color: var(--horse-dim);
+}
+.symbols__symbol {
+  flex: none;
+  width: 34px;
+}
+.symbols__about {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+.symbols__number {
+  overflow-wrap: anywhere;
+  font-family: var(--horse-mono);
+  font-size: var(--horse-status-text);
+  color: var(--horse-muted);
+}
+.symbols__state {
+  flex: none;
+  color: var(--horse-muted);
+  font-size: var(--horse-status-text);
+}

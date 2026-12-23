@@ -1,6 +1,7 @@
 // Edit ▸ Find & Replace (⌘F): highlights every match in the note's text and
 // steps through them. Formulas are skipped (their LaTeX isn't text you read),
 // and a match never runs across a formula or from one paragraph into the next.
+import { closeHistory } from "@tiptap/pm/history";
 import { Extension, type Editor } from "@tiptap/core";
 import type { Node as PMNode } from "@tiptap/pm/model";
 import { Plugin, PluginKey, TextSelection, type EditorState } from "@tiptap/pm/state";
@@ -121,7 +122,7 @@ export function replaceCurrent(editor: Editor, text: string): void {
   const f = getFind(editor.state);
   const m = f.matches[f.current];
   if (!m) return;
-  editor.view.dispatch(editor.state.tr.insertText(text, m.from, m.to).setMeta(findKey, { current: f.current }));
+  editor.view.dispatch(closeHistory(editor.state.tr).insertText(text, m.from, m.to).setMeta(findKey, { current: f.current }));
   if (getFind(editor.state).matches.length > 0) selectMatch(editor, getFind(editor.state).current);
 }
 
@@ -129,7 +130,7 @@ export function replaceCurrent(editor: Editor, text: string): void {
 export function replaceAll(editor: Editor, text: string): number {
   const { matches } = getFind(editor.state);
   if (matches.length === 0) return 0;
-  const tr = editor.state.tr;
+  const tr = closeHistory(editor.state.tr); // its own Undo step
   // From the end backwards, so earlier positions stay right.
   for (const m of [...matches].reverse()) tr.insertText(text, m.from, m.to);
   editor.view.dispatch(tr);

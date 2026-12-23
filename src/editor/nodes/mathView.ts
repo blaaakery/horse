@@ -1,5 +1,8 @@
 // The math field inside a math node, shared by inline and display math.
 //
+// What the keys do inside the field is src/math/mathInput.ts; this file is
+// about the formula's place in the note.
+//
 // Both kinds are *atoms* in the document: ProseMirror treats the whole formula
 // as one unit and never looks inside. On screen it's a MathLive <math-field>,
 // which owns every key while it has focus. That split keeps the two editors
@@ -7,16 +10,15 @@
 // the caret goes when you leave (leaveInline / leaveDisplay below).
 //
 // Behavior follows docs/MATH_INPUT.md, "Entering and leaving Math Mode".
-import { afterAutoExponent, isDigitKey, isVariableAtom } from "../../math/exponent";
+import { fitFormula } from "./fitFormula";
 import type { Editor, NodeViewRenderer } from "@tiptap/core";
 import type { Node as PMNode } from "@tiptap/pm/model";
-import { TextSelection } from "@tiptap/pm/state";
+import { TextSelection, type Transaction } from "@tiptap/pm/state";
 import type { EditorView } from "@tiptap/pm/view";
-import { MathAutocomplete } from "../../math/mathAutocomplete";
-import { MathSlots } from "../../math/mathSlots";
+import { attachMathInput } from "../../math/mathInput";
 import { createMathField, focusMathField, type MathfieldElement } from "../../math/mathlive";
-import { suggestionList } from "../../ui/SuggestionList";
 import type { ActiveMathField, LeaveDirection, ModeStore } from "../mathMode";
+import { numberButton } from "./numberButton";
 
 export type MathKind = "inline" | "display";
 
@@ -27,36 +29,135 @@ export function mathFieldAt(view: EditorView, pos: number): MathfieldElement | n
 }
 
 /**
+ * Keys typed while a formula is still opening. Making the node and focusing
+ * its field takes up to a tenth of a second, and a fast typist's next letter would
+ * land in the paragraph instead (`$W=` came out as `=` in the formula and a
+ * stray W after it). They're held here and typed into the field once it's
+ * ready. Only one formula opens at a time, so there's only one.
+ */
+interface Hold {
+  keys: string[];
+  release(): string[];
+}
+let held: Hold | null = null;
+
+function holdKeys(editor: Editor): Hold {
+  // Another formula was still opening: its keys come along.
+  const waiting = held?.release() ?? [];
+  const page = editor.view.dom;
+  const onKey = (e: KeyboardEvent) => {
+    if (e.isComposing || e.metaKey || e.ctrlKey || e.altKey) return;
+    // Swapping one formula for another (`$$`) leaves the keyboard with nobody
+    // for a moment, so the keys go to the body.
+    const lost = e.target === document.body;
+    if (!lost && !(e.target instanceof globalThis.Node && page.contains(e.target))) return;
+    if (e.key === "Backspace" && hold.keys.length > 0) hold.keys.pop();
+    else if (e.key.length === 1 || (e.key === "Enter" && !e.shiftKey)) hold.keys.push(e.key);
+    else return;
+    e.preventDefault();
+    e.stopImmediatePropagation();
+  };
+  const hold: Hold = {
+    keys: waiting,
+    release() {
+      document.removeEventListener("keydown", onKey, true);
+      if (held === hold) held = null;
+      return hold.keys;
+    },
+  };
+  document.addEventListener("keydown", onKey, true);
+  held = hold;
+  return hold;
+}
+
+/** The formula being opened now, if any. (A function, so TypeScript doesn't assume it hasn't changed.) */
+const opening = (): Hold | null => held;
+
+/** Type held keys on the page, as the keyboard would. */
+function typeOnPage(editor: Editor, keys: string[]): void {
+  const { view } = editor;
+  for (let i = 0; i < keys.length; i++) {
+    const key = keys[i]!;
+    if (key === "Enter") editor.commands.keyboardShortcut("Enter");
+    else {
+      const { from, to } = view.state.selection;
+      const insert = () => view.state.tr.insertText(key, from, to);
+      if (!view.someProp("handleTextInput", (f) => f(view, from, to, key, insert))) view.dispatch(insert());
+    }
+    // A `$` started a formula: the rest belongs to it.
+    const next = opening();
+    if (next) return void next.keys.push(...keys.slice(i + 1));
+  }
+}
+
+/** Type held keys into a field the way the keyboard would: the special keys first, then as text. */
+function replay(editor: Editor, mf: MathfieldElement, keys: string[]): void {
+  for (let i = 0; i < keys.length; i++) {
+    const key = keys[i]!;
+    const e = new KeyboardEvent("keydown", { key, bubbles: true, cancelable: true });
+    if (mf.dispatchEvent(e) && key.length === 1) mf.executeCommand(["typedText", key]);
+    // The second `$` of `$$` swaps this formula for a display one, and Enter
+    // can start the next line: that one is now opening, and gets the rest.
+    const next = opening();
+    if (next) return void next.keys.push(...keys.slice(i + 1));
+    // That key left the formula: carry on after it.
+    if (document.activeElement !== mf) return typeOnPage(editor, keys.slice(i + 1));
+  }
+}
+
+/**
  * Move the keyboard into the field at `pos`. Waits for the node view to
  * mount, then keeps trying for a few frames: right after a native menu click
  * the window isn't active yet, and a single focus() is silently dropped
  * (Math ▸ Math Mode inserted a field but never entered it).
  */
 export function enterFieldAt(editor: Editor, pos: number, where: "start" | "end", typed = ""): void {
+  const hold = holdKeys(editor);
   let tries = 0;
   const attempt = () => {
-    if (editor.isDestroyed) return;
+    // Another formula started opening after this one, and took the keys.
+    if (held !== hold) return;
+    if (editor.isDestroyed) return void hold.release();
     const mf = mathFieldAt(editor.view, pos);
     if (mf) {
-      if (mf.hasFocus()) return;
-      focusMathField(mf, where);
-      if (mf.hasFocus()) {
+      if (!mf.hasFocus()) focusMathField(mf, where);
+      // Ask the browser, not the field: MathLive says "focused" some 60 ms
+      // before keys really go there.
+      if (document.activeElement === mf) {
+        const next = hold.release();
         // The key that started this formula (math lock, D-030), typed as if
         // into the field, so autocomplete and the special keys see it.
         if (typed) mf.executeCommand(["typedText", typed]);
+        replay(editor, mf, next);
         return;
       }
     }
-    if (++tries < 30) requestAnimationFrame(attempt);
+    if (++tries < 60) return void requestAnimationFrame(attempt);
+    // It never got the keyboard: what was typed goes on the page, not away.
+    const keys = hold.release();
+    editor.view.focus();
+    typeOnPage(editor, keys);
   };
   setTimeout(attempt);
 }
 
-/** Is the caret right after a variable, with nothing selected? Then a digit is its exponent. */
-function startsExponent(mf: MathfieldElement): boolean {
-  const p = mf.position;
-  if (p < 1 || !mf.selection.ranges.every(([a, b]) => a === b)) return false;
-  return isVariableAtom(mf.getValue(p - 1, p, "latex"));
+/**
+ * Turn the paragraph at `start` into a display formula; returns where the
+ * formula is. The first line of a list item has to stay a paragraph, so there
+ * the formula goes right under it.
+ */
+export function paragraphToDisplay(tr: Transaction, start: number, latex = ""): number {
+  const $start = tr.doc.resolve(start);
+  const line = $start.nodeAfter!;
+  const formula = tr.doc.type.schema.nodes.displayMath!.create({ latex });
+  const index = $start.index();
+  if ($start.parent.canReplaceWith(index, index + 1, formula.type)) {
+    tr.replaceWith(start, start + line.nodeSize, formula);
+    return start;
+  }
+  if (line.content.size > 0) tr.delete(start + 1, start + 1 + line.content.size);
+  tr.insert(start + 2, formula);
+  return start + 2;
 }
 
 /**
@@ -87,6 +188,15 @@ function leaveDisplay(view: EditorView, at: number, node: PMNode, direction: Lea
   const tr = state.tr;
   if (empty) {
     const next = tr.doc.resolve(at + node.nodeSize).nodeAfter;
+    const $at = tr.doc.resolve(at);
+    const above = $at.nodeBefore;
+    if ($at.depth > 0 && above?.isTextblock && above.childCount === 0) {
+      // `$$` in a list item left its empty line above (paragraphToDisplay): back to that.
+      tr.delete(at, at + node.nodeSize);
+      tr.setSelection(TextSelection.create(tr.doc, at - 1));
+      view.dispatch(tr.scrollIntoView());
+      return;
+    }
     if (next?.isTextblock && next.childCount === 0) {
       // An empty line is already right below (the document always keeps one
       // at the end): use it instead of leaving two.
@@ -137,7 +247,7 @@ function neighborFormula(view: EditorView, at: number, node: PMNode, kind: MathK
 }
 
 export function createMathNodeView(kind: MathKind, modes: ModeStore): NodeViewRenderer {
-  return ({ node, getPos, editor }) => {
+  return ({ node, getPos, editor, decorations }) => {
     let current: PMNode = node;
     const pos = (): number | undefined => (typeof getPos === "function" ? getPos() : undefined);
 
@@ -146,8 +256,17 @@ export function createMathNodeView(kind: MathKind, modes: ModeStore): NodeViewRe
     dom.contentEditable = "false";
     const mf = createMathField(current.attrs.latex as string);
     dom.append(mf);
+    // A display formula has its equation number beside it.
+    const number = kind === "display" ? numberButton(editor, pos) : null;
+    if (number) {
+      number.show(decorations);
+      dom.append(number.dom);
+    }
 
     const field: ActiveMathField = {
+      kind,
+      mf,
+      pos,
       leave(direction: LeaveDirection) {
         const at = pos();
         if (at === undefined) return;
@@ -161,7 +280,7 @@ export function createMathNodeView(kind: MathKind, modes: ModeStore): NodeViewRe
         mf.executeCommand(name);
       },
       insert(trigger) {
-        autocomplete.insertAtCaret(trigger);
+        input.autocomplete.insertAtCaret(trigger);
       },
       latex() {
         return mf.getValue("latex");
@@ -179,14 +298,14 @@ export function createMathNodeView(kind: MathKind, modes: ModeStore): NodeViewRe
       enterFieldAt(editor, target, dir === "forward" ? "start" : "end");
       return true;
     };
-    /** Enter with the lock on: a new formula line under this one. */
-    const newLine = (): void => {
+    /** A new formula line under this one: empty (Enter with the lock on) or starting from `latex` (⌘↵). */
+    const newLine = (latex = ""): void => {
       const at = pos();
       if (at === undefined) return;
       const { state, view } = editor;
       const after = kind === "display" ? at + current.nodeSize : state.doc.resolve(at).after();
-      view.dispatch(state.tr.insert(after, state.schema.nodes.displayMath.create({ latex: "" })).scrollIntoView());
-      enterFieldAt(editor, after, "start");
+      view.dispatch(state.tr.insert(after, state.schema.nodes.displayMath.create({ latex })).scrollIntoView());
+      enterFieldAt(editor, after, latex ? "end" : "start");
     };
     /** Backspace at the start with the lock on: back to the formula line above (an empty line is removed). */
     const backToAbove = (): boolean => {
@@ -209,11 +328,11 @@ export function createMathNodeView(kind: MathKind, modes: ModeStore): NodeViewRe
       if (at === undefined) return false;
       const { state, view } = editor;
       const $at = state.doc.resolve(at);
-      const type = state.schema.nodes.displayMath;
-      if (!type || $at.parent.type.name !== "paragraph" || $at.parent.childCount !== 1) return false;
-      const start = $at.before();
-      view.dispatch(state.tr.replaceWith(start, $at.after(), type.create({ latex: "" })));
-      enterFieldAt(editor, start, "start");
+      if ($at.parent.type.name !== "paragraph" || $at.parent.childCount !== 1) return false;
+      const { tr } = state;
+      const formula = paragraphToDisplay(tr, $at.before());
+      view.dispatch(tr);
+      enterFieldAt(editor, formula, "start");
       return true;
     };
 
@@ -223,140 +342,56 @@ export function createMathNodeView(kind: MathKind, modes: ModeStore): NodeViewRe
       if (at === undefined || mf.value === current.attrs.latex) return;
       editor.view.dispatch(editor.state.tr.setNodeMarkup(at, undefined, { ...current.attrs, latex: mf.value }));
     };
-    const slots = new MathSlots(mf);
-    const autocomplete = new MathAutocomplete(mf, suggestionList(), save, slots);
-    // Sent by MathLive right before each change, so slots can follow edits.
-    mf.addEventListener("beforeinput", () => slots.beforeEdit());
-    mf.addEventListener("input", (e) => {
-      autocomplete.onInput(e as InputEvent);
-      slots.restyle();
-      save();
-    });
-
-    // → past the end or ← before the start leaves in that direction. ↓ and ↑
-    // fire when there's no lower or upper part left to move to (a fraction's
-    // denominator, an integral's lower bound, or a plain formula): they're
-    // the quick hop over a formula, ↓ to its end and ↑ to its start (D-016).
-    mf.addEventListener("move-out", (e) => {
-      const dir = e.detail.direction;
-      e.preventDefault();
-      const way = dir === "forward" || dir === "downward" ? "forward" : "backward";
-      // With the lock on, a formula line right below or above is where you go (D-030).
-      if (locked() && toNeighbor(way)) return;
-      field.leave(way);
-    });
-
-    // True while an exponent opened by the digit shortcut is waiting for its digits.
-    let autoExponent = false;
-    mf.addEventListener("pointerdown", () => (autoExponent = false));
-    mf.addEventListener("blur", () => (autoExponent = false));
-
-    // Capture phase: runs before MathLive's own key handling.
-    mf.addEventListener(
-      "keydown",
-      (e) => {
-        // First, act on any letters typed a moment ago that MathLive hasn't
-        // reported yet (a fast `int` + Tab must insert ∫ before Tab runs).
-        autocomplete.flush();
-        // Before MathLive changes anything, so slots can follow the edit.
-        slots.beforeKey();
-        // The suggestion list gets first pick (Tab, Enter, ↑↓, Esc while open).
-        if (autocomplete.onKeyDown(e)) {
-          e.preventDefault();
-          e.stopPropagation();
-          return;
-        }
+    const input = attachMathInput(mf, {
+      changed: save,
+      caretMoved: () => modes.caretMoved(field),
+      leave: (way) => field.leave(way),
+      moveOut(way) {
+        // With the lock on, a formula line right below or above is where you go (D-030).
+        if (locked() && toNeighbor(way)) return;
+        field.leave(way);
+      },
+      enter() {
+        // With the lock on, Enter starts the next formula line (D-030).
+        // On an empty line it does nothing, so blank formulas don't pile up.
+        if (!locked()) return field.leave("forward");
+        if (mf.value.trim() !== "") newLine();
+      },
+      toggleMode() {
+        // ⌘M always gets you out, so it also turns the lock off.
+        modes.setLocked(false);
+        field.leave("forward");
+      },
+      backspaceAtStart() {
+        // An empty formula is removed; otherwise the cursor lands just before the formula (D-012).
+        if (locked() && backToAbove()) return;
+        field.leave("backward");
+      },
+      spaceAtEnd() {
+        // Back to Text Mode with the cursor right after the formula, no space typed (D-011).
+        // With the lock on it stays in the formula, like Space in the middle (D-030).
+        if (locked()) return false;
+        field.leave("forward");
+        return true;
+      },
+      key(e) {
         // `$` typed again in a just-opened, empty inline formula that's alone in
         // its paragraph makes it a display formula: `$$` (MATH_INPUT.md).
-        if (kind === "inline" && e.key === "$" && !e.metaKey && !e.ctrlKey && !e.altKey && mf.value === "" && toDisplay()) {
-          e.preventDefault();
-          e.stopPropagation();
-          return;
+        const bare = !e.metaKey && !e.ctrlKey && !e.altKey;
+        if (kind === "inline" && e.key === "$" && bare && mf.value === "") return toDisplay();
+        // ⌘⇧N numbers this equation (ProseMirror's keymap never sees keys typed here).
+        if (e.key.toLowerCase() === "n" && e.metaKey && e.shiftKey && !e.ctrlKey && !e.altKey) {
+          editor.commands.toggleEquationNumber();
+          return true;
         }
-        // A backslash would drop into MathLive's raw-LaTeX mode, where commands
-        // are pasted in as text. horse has no LaTeX typing (PRODUCT.md), so ignore it.
-        if (e.key === "\\" && !e.metaKey && !e.ctrlKey && !e.altKey) {
-          e.preventDefault();
-          e.stopPropagation();
-          return;
+        // ⌘↵: the next line of a derivation, starting from a copy of this one (D-031).
+        if (e.key === "Enter" && e.metaKey && !e.shiftKey && !e.altKey) {
+          if (mf.value.trim() !== "") newLine(mf.value);
+          return true;
         }
-        // MathLive's default Esc switches to raw-LaTeX typing; horse's Esc leaves.
-        // Enter leaves too (the suggestion list already took its Enter above, so
-        // this one only runs when no list is open). Shift/⌘-Enter are left alone.
-        const isEsc =
-          e.key === "Escape" || (e.key === "Enter" && !e.shiftKey && !e.metaKey && !e.ctrlKey && !e.altKey);
-        const isCmdM = e.metaKey && !e.shiftKey && !e.altKey && e.key.toLowerCase() === "m";
-        if (isEsc || isCmdM) {
-          e.preventDefault();
-          e.stopPropagation();
-          if (locked() && e.key === "Enter") {
-            // With the lock on, Enter starts the next formula line (D-030).
-            // On an empty line it does nothing, so blank formulas don't pile up.
-            if (mf.value.trim() !== "") newLine();
-            return;
-          }
-          // ⌘M always gets you out, so it also turns the lock off.
-          if (isCmdM) modes.setLocked(false);
-          field.leave("forward");
-          return;
-        }
-        // Space / Shift-Space (or Tab / Shift-Tab) move between slots
-        // (MATH_INPUT.md "Structures and slots", D-010). Outside any slot,
-        // Space falls through and still separates words ("r theta").
-        const isNext = e.key === " " || e.key === "Tab";
-        if (isNext && !e.metaKey && !e.ctrlKey && !e.altKey && slots.tab(e.shiftKey ? -1 : 1)) {
-          e.preventDefault();
-          e.stopPropagation();
-          return;
-        }
-        // An exponent opened by a digit after a variable (x2) takes only
-        // digits and closes on the next key: x2+1 is x²+1 (D-013).
-        if (autoExponent) {
-          const step = afterAutoExponent(e);
-          if (step === "exit" || step === "exit-consume") {
-            mf.executeCommand("moveAfterParent");
-            slots.beforeKey(); // the caret moved; the key's edit starts from here
-          }
-          if (step !== "stay" && step !== "ignore") autoExponent = false;
-          if (step === "exit-consume") {
-            e.preventDefault();
-            e.stopPropagation();
-            return;
-          }
-        }
-        // A digit right after a variable is its exponent (x2 -> x²). The
-        // command opens the exponent; the key itself then types into it.
-        if (isDigitKey(e.key) && !e.shiftKey && !e.metaKey && !e.ctrlKey && !e.altKey && startsExponent(mf)) {
-          mf.executeCommand("moveToSuperscript");
-          autoExponent = true;
-        }
-        // Backspace with nothing left to delete before the cursor (the very
-        // start of the formula, or a formula you just opened) backs out of
-        // Math Mode. An empty formula is removed; otherwise the cursor lands
-        // just before the formula (D-012).
-        if (
-          e.key === "Backspace" &&
-          !e.shiftKey && !e.metaKey && !e.ctrlKey && !e.altKey &&
-          mf.position === 0 &&
-          mf.selection.ranges.every(([a, b]) => a === b)
-        ) {
-          e.preventDefault();
-          e.stopPropagation();
-          if (locked() && backToAbove()) return;
-          field.leave("backward");
-          return;
-        }
-        // Space at the very end of the formula (not in any slot) is "done":
-        // back to Text Mode with the cursor right after it, no space typed (D-011).
-        // With the lock on it stays in the formula, like Space in the middle (D-030).
-        if (e.key === " " && !e.shiftKey && !e.metaKey && !e.ctrlKey && !e.altKey && mf.position === mf.lastOffset && !locked()) {
-          e.preventDefault();
-          e.stopPropagation();
-          field.leave("forward");
-        }
+        return false;
       },
-      { capture: true },
-    );
+    });
 
     mf.addEventListener("focus", () => {
       // Being edited isn't "selected as a whole" (the solid blue look): that
@@ -364,24 +399,20 @@ export function createMathNodeView(kind: MathKind, modes: ModeStore): NodeViewRe
       dom.classList.remove("is-selected");
       modes.enter(field);
     });
-    mf.addEventListener("blur", () => {
-      autocomplete.close();
-      // Positions can change while we're away (undo in the document), so
-      // start fresh next time.
-      slots.reset();
-      modes.exit(field);
-    });
+    mf.addEventListener("blur", () => modes.exit(field));
+    // The same sizes as Note.css: display formulas are a little larger than text.
+    const stopFitting = fitFormula(mf, dom, kind === "display" ? 1.15 : 1);
 
     return {
       dom,
-      update(next) {
+      update(next, decos) {
         if (next.type !== current.type) return false;
         current = next;
+        number?.show(decos);
         // Undo/redo changes the attribute; show it in the field.
         if (mf.value !== next.attrs.latex) {
           mf.setValue(next.attrs.latex as string, { silenceNotifications: true });
-          slots.reset();
-          autocomplete.markSeen();
+          input.replaced();
         }
         return true;
       },
@@ -392,11 +423,13 @@ export function createMathNodeView(kind: MathKind, modes: ModeStore): NodeViewRe
         dom.classList.remove("is-selected");
       },
       // Events inside the field belong to MathLive, not ProseMirror.
-      stopEvent: (event) => event.target === mf || mf.contains(event.target as globalThis.Node),
+      stopEvent: (event) =>
+        event.target === mf || mf.contains(event.target as globalThis.Node) || event.target === number?.dom,
       // MathLive manages its own DOM.
       ignoreMutation: () => true,
       destroy() {
-        autocomplete.close();
+        stopFitting();
+        input.destroy();
         modes.exit(field);
       },
     };

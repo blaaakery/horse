@@ -1,11 +1,16 @@
 // The Properties deck while a graph is selected (design/mockups/Graphs.dc.html):
 // Expressions, Variables, Axes and Grid, Position and Size. Editing a linked
 // expression edits the formula in the note too, so the link works both ways.
-import { useEffect, useRef, useState, type MouseEvent, type ReactNode } from "react";
+import { useState, useSyncExternalStore, type MouseEvent, type ReactNode } from "react";
 import type { Editor } from "@tiptap/core";
-import { MathfieldElement } from "mathlive";
-import { toPlottable } from "../graph/evaluate";
-import { SERIES, currentLatex, defaultVariable, findMath, newId, type GraphAttrs, type GraphExpression, type GraphVariable } from "../graph/graphModel";
+import { NodeSelection } from "@tiptap/pm/state";
+import { fitted } from "../graph/act";
+import { commitPreview, getPreview, setPreview, subscribePreview, typingStep, updateGraph, withVariables } from "../graph/change";
+import { SIZE_LIMITS, currentLatex, findMath, newId, nextColor, type GraphAttrs, type GraphExpression, type GraphVariable } from "../graph/graphModel";
+import { isPolar, parameterNames, parseAll } from "../graph/expression";
+import { isPiRange } from "../graph/plot";
+import { buildScene, variablesOf } from "../graph/scene";
+import { ExpressionField } from "./GraphField";
 import "./GraphPanels.css";
 
 const keepEditorFocus = (e: MouseEvent) => e.preventDefault();
@@ -25,45 +30,19 @@ function Panel({ title, children }: { title: string; children: ReactNode }) {
   );
 }
 
-/** A small MathLive field for one expression. */
-function ExpressionField({ latex, label, onChange }: { latex: string; label: string; onChange: (latex: string) => void }) {
-  const box = useRef<HTMLSpanElement>(null);
-  const field = useRef<MathfieldElement | null>(null);
-  // The latest onChange, for the field's listener (set after each render, not during it).
-  const changed = useRef(onChange);
-  useEffect(() => {
-    changed.current = onChange;
-  });
-  useEffect(() => {
-    const mf = new MathfieldElement();
-    mf.smartMode = false;
-    mf.mathVirtualKeyboardPolicy = "manual";
-    mf.popoverPolicy = "off";
-    mf.value = latex;
-    mf.setAttribute("aria-label", label);
-    mf.addEventListener("input", () => changed.current(mf.value));
-    box.current?.append(mf);
-    field.current = mf;
-    return () => mf.remove();
-    // Made once; later values are pushed in below.
-  }, []); // eslint-disable-line react-hooks/exhaustive-deps
-  // Follow edits made elsewhere (in the note), but never while you're typing here.
-  useEffect(() => {
-    const mf = field.current;
-    if (mf && !mf.hasFocus() && mf.value !== latex) mf.setValue(latex, { silenceNotifications: true });
-  }, [latex]);
-  return <span ref={box} className="gp-expr__field" />;
-}
-
+/** A number field that lets you type "-" or "1." without rewriting it under you. */
 function NumberBox(props: { label: string; value: number; step?: number; onChange: (v: number) => void }) {
+  const [draft, setDraft] = useState<string | null>(null);
   return (
     <input
       type="number"
       className="gp-num"
       aria-label={props.label}
       step={props.step ?? "any"}
-      value={Number(props.value.toPrecision(6))}
+      value={draft ?? Number(props.value.toPrecision(6))}
+      onBlur={() => setDraft(null)}
       onChange={(e) => {
+        setDraft(e.target.value);
         const v = Number(e.target.value);
         if (e.target.value !== "" && Number.isFinite(v)) props.onChange(v);
       }}
@@ -71,13 +50,19 @@ function NumberBox(props: { label: string; value: number; step?: number; onChang
   );
 }
 
-export function GraphPanels({ editor, pos, graph }: { editor: Editor; pos: number; graph: GraphAttrs }) {
-  /** Change the graph's attributes (one undo step each). */
-  const update = (patch: Partial<GraphAttrs>) => {
-    const node = editor.state.doc.nodeAt(pos);
-    if (!node || node.type.name !== "graphBlock") return;
-    editor.view.dispatch(editor.state.tr.setNodeMarkup(pos, undefined, { ...node.attrs, ...patch }));
-  };
+export function GraphPanels({ editor, pos, graph: stored }: { editor: Editor; pos: number; graph: GraphAttrs }) {
+  // While a slider or the graph itself is moving, show where it is now.
+  const preview = useSyncExternalStore(
+    (l) => subscribePreview(editor, l),
+    () => getPreview(editor),
+  );
+  const graph = preview && preview.pos === pos ? { ...stored, ...preview.patch } : stored;
+
+  /** The expression just added: its field takes the keyboard. */
+  const [added, setAdded] = useState<string | null>(null);
+
+  const update = (patch: Partial<GraphAttrs>) => updateGraph(editor, pos, patch);
+  const type = (patch: Partial<GraphAttrs>) => updateGraph(editor, pos, patch, true);
 
   const exprs = currentLatex(editor.state.doc, graph.expressions);
 
@@ -93,34 +78,29 @@ export function GraphPanels({ editor, pos, graph }: { editor: Editor; pos: numbe
     if (node) {
       const expressions = graph.expressions.map((x) => (x.id === e.id ? { ...x, latex } : x));
       tr.setNodeMarkup(pos, undefined, { ...node.attrs, expressions });
+      if (editor.state.selection instanceof NodeSelection) tr.setSelection(NodeSelection.create(tr.doc, pos));
     }
+    typingStep(editor, tr);
     editor.view.dispatch(tr);
   };
 
   // The sliders: every free letter in any expression, with stored values where there are some.
-  const names = new Set<string>();
-  let kind: "cartesian" | "polar" | null = null;
-  for (const e of exprs) {
-    try {
-      const p = toPlottable(e.latex);
-      p.parameters.forEach((n) => names.add(n));
-      kind = kind && kind !== p.kind ? "cartesian" : p.kind;
-    } catch {
-      // shown under the graph itself
-    }
-  }
-  const variables: GraphVariable[] = [...names].sort().map((n) => graph.variables.find((v) => v.name === n) ?? defaultVariable(n));
-  const setVariable = (next: GraphVariable) =>
-    update({ variables: [...graph.variables.filter((v) => v.name !== next.name), next] });
+  const parsed = parseAll(exprs.map((e) => e.latex));
+  const variables = variablesOf(parameterNames(parsed), graph.variables);
+  const polar = isPolar(parsed);
+  const setVariable = (next: GraphVariable) => type({ variables: withVariables(graph.variables, [next]) });
+  const slide = (next: GraphVariable) => setPreview(editor, pos, { variables: withVariables(graph.variables, [next]) });
 
   const view = graph.view;
+  const setView = (patch: Partial<GraphAttrs["view"]>) => update({ view: { ...view, ...patch } });
+  const typeView = (patch: Partial<GraphAttrs["view"]>) => type({ view: { ...view, ...patch } });
   return (
     <div className="props graph-panels">
       <Panel title="Expressions">
         {exprs.map((e) => (
           <div key={e.id} className="gp-expr">
             <span className="gp-expr__swatch" style={{ background: `var(--horse-${e.color})` }} aria-hidden="true" />
-            <ExpressionField latex={e.latex} label={`Expression ${exprs.indexOf(e) + 1}`} onChange={(l) => setLatex(e, l)} />
+            <ExpressionField latex={e.latex} label={`Expression ${exprs.indexOf(e) + 1}`} focus={e.id === added} onChange={(l) => setLatex(e, l)} />
             <button
               type="button"
               className="gp-x"
@@ -138,14 +118,11 @@ export function GraphPanels({ editor, pos, graph }: { editor: Editor; pos: numbe
           type="button"
           className="gp-add"
           onMouseDown={keepEditorFocus}
-          onClick={() =>
-            update({
-              expressions: [
-                ...graph.expressions,
-                { id: newId(), latex: "", color: SERIES[graph.expressions.length % SERIES.length]!, source: null },
-              ],
-            })
-          }
+          onClick={() => {
+            const id = newId();
+            setAdded(id);
+            update({ expressions: [...graph.expressions, { id, latex: "", color: nextColor(graph.expressions), source: null }] });
+          }}
         >
           Add Expression…
         </button>
@@ -163,7 +140,10 @@ export function GraphPanels({ editor, pos, graph }: { editor: Editor; pos: numbe
                 max={v.max}
                 step="any"
                 value={v.value}
-                onChange={(e) => setVariable({ ...v, value: Number(e.target.value) })}
+                onChange={(e) => slide({ ...v, value: Number(Number(e.target.value).toPrecision(4)) })}
+                onPointerUp={() => commitPreview(editor)}
+                onKeyUp={() => commitPreview(editor)}
+                onBlur={() => commitPreview(editor)}
               />
               <NumberBox label={`${v.name} value`} value={v.value} onChange={(value) => setVariable({ ...v, value })} />
               <span className="gp-var__range">
@@ -179,38 +159,66 @@ export function GraphPanels({ editor, pos, graph }: { editor: Editor; pos: numbe
       <Panel title="Axes and Grid">
         <div className="panel__row">
           <span className="panel__label">Type</span>
-          <span>{kind === "polar" ? "Polar (fits itself)" : "Cartesian"}</span>
+          <span>{polar ? "Polar (fits itself)" : "Cartesian"}</span>
         </div>
-        {kind !== "polar" && (
+        {!polar && (
           <>
             <div className="panel__row">
               <span className="panel__label">x</span>
-              <NumberBox label="x from" value={view.xmin} onChange={(xmin) => xmin < view.xmax && update({ view: { ...view, xmin } })} />
+              <NumberBox label="x from" value={view.xmin} onChange={(xmin) => xmin < view.xmax && typeView({ xmin })} />
               to
-              <NumberBox label="x to" value={view.xmax} onChange={(xmax) => xmax > view.xmin && update({ view: { ...view, xmax } })} />
+              <NumberBox label="x to" value={view.xmax} onChange={(xmax) => xmax > view.xmin && typeView({ xmax })} />
             </div>
             <div className="panel__row">
               <span className="panel__label">y</span>
-              <NumberBox label="y from" value={view.ymin} onChange={(ymin) => ymin < view.ymax && update({ view: { ...view, ymin } })} />
+              <NumberBox label="y from" value={view.ymin} onChange={(ymin) => ymin < view.ymax && typeView({ ymin })} />
               to
-              <NumberBox label="y to" value={view.ymax} onChange={(ymax) => ymax > view.ymin && update({ view: { ...view, ymax } })} />
+              <NumberBox label="y to" value={view.ymax} onChange={(ymax) => ymax > view.ymin && typeView({ ymax })} />
             </div>
           </>
         )}
+        <button
+          type="button"
+          className="gp-add"
+          onMouseDown={keepEditorFocus}
+          onClick={() => update({ view: fitted(graph, buildScene(graph, exprs)) })}
+        >
+          {polar ? "Fit again" : "Fit height to curves"}
+        </button>
         <label className="panel__check" onMouseDown={keepEditorFocus}>
-          <input type="checkbox" checked={view.grid} onChange={(e) => update({ view: { ...view, grid: e.target.checked } })} />
+          <input type="checkbox" checked={view.grid} onChange={(e) => setView({ grid: e.target.checked })} />
           Show grid
+        </label>
+        {!polar && (
+          <>
+            <label className="panel__check" onMouseDown={keepEditorFocus}>
+              <input type="checkbox" checked={view.equal ?? false} onChange={(e) => setView({ equal: e.target.checked })} />
+              Equal scale on x and y
+            </label>
+            <label className="panel__check" onMouseDown={keepEditorFocus}>
+              <input type="checkbox" checked={view.pi ?? isPiRange(view.xmin, view.xmax)} onChange={(e) => setView({ pi: e.target.checked })} />
+              Number x in π
+            </label>
+          </>
+        )}
+        <label className="panel__row">
+          <span className="panel__label">x name</span>
+          <input className="gp-name user-text" aria-label="x axis name" value={view.xlabel ?? ""} onChange={(e) => typeView({ xlabel: e.target.value })} />
+        </label>
+        <label className="panel__row">
+          <span className="panel__label">y name</span>
+          <input className="gp-name user-text" aria-label="y axis name" value={view.ylabel ?? ""} onChange={(e) => typeView({ ylabel: e.target.value })} />
         </label>
       </Panel>
 
       <Panel title="Position and Size">
         <div className="panel__row">
           <span className="panel__label">Width</span>
-          <NumberBox label="Width (inches)" value={graph.width} step={0.25} onChange={(w) => w >= 1 && w <= 8 && update({ width: w })} />″
+          <NumberBox label="Width (inches)" value={graph.width} step={0.25} onChange={(w) => w >= SIZE_LIMITS.width[0] && w <= SIZE_LIMITS.width[1] && type({ width: w })} />″
         </div>
         <div className="panel__row">
           <span className="panel__label">Height</span>
-          <NumberBox label="Height (inches)" value={graph.height} step={0.25} onChange={(h) => h >= 1 && h <= 9 && update({ height: h })} />″
+          <NumberBox label="Height (inches)" value={graph.height} step={0.25} onChange={(h) => h >= SIZE_LIMITS.height[0] && h <= SIZE_LIMITS.height[1] && type({ height: h })} />″
         </div>
       </Panel>
     </div>

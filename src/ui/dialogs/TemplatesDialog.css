@@ -1,0 +1,160 @@
+/* File ▸ New from Template…: a grid of page miniatures. */
+.modal:has(.tpl__scroll) {
+  width: 880px;
+  height: 640px;
+}
+.modal:has(.tpl__scroll) .modal__body {
+  flex: 1;
+  overflow: hidden;
+}
+.tpl__filter {
+  flex: none;
+  height: 24px;
+  box-sizing: border-box;
+  padding: 0 6px;
+  border: 1px solid var(--horse-field-border);
+  border-radius: var(--horse-radius-max);
+  background: var(--horse-field);
+  color: var(--horse-text);
+  font: inherit;
+  user-select: text;
+  -webkit-user-select: text;
+}
+.tpl__scroll {
+  position: relative; /* card positions are measured from here */
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+}
+.tpl__grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, 196px);
+  justify-content: start;
+  gap: 8px;
+}
+.tpl__heading {
+  margin: 14px 0 6px;
+  font-size: 12px;
+}
+.tpl__card {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 3px;
+  border: 1px solid transparent;
+  cursor: default;
+}
+.tpl__card[aria-selected="true"] {
+  border-color: var(--horse-sel);
+  background: var(--horse-sel);
+  color: var(--horse-sel-text);
+}
+.tpl__name {
+  margin-top: 2px;
+  font-weight: 600;
+  font-size: 12px;
+}
+.tpl__about {
+  font-size: 11px;
+  line-height: 1.3;
+  color: var(--horse-muted);
+}
+.tpl__card[aria-selected="true"] .tpl__about {
+  color: var(--horse-sel-text);
+}
+.tpl__rename {
+  height: 20px;
+  margin-top: 2px;
+  box-sizing: border-box;
+  border: 1px solid var(--horse-field-border);
+  background: var(--horse-field);
+  color: var(--horse-text);
+  font: inherit;
+  font-size: 12px;
+  user-select: text;
+  -webkit-user-select: text;
+}
+.tpl__bar {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  min-height: 24px;
+}
+.tpl__status {
+  flex: 1;
+  font-size: 12px;
+  color: var(--horse-muted);
+}
+
+/* The miniature: a real page (816 px wide, 48 px margins here), scaled down. */
+.mini {
+  display: block;
+  height: 232px;
+  overflow: hidden;
+  border: 1px solid var(--horse-border);
+  background: var(--horse-page);
+  color: var(--horse-page-text);
+}
+.mini__page {
+  width: 656px;
+  padding: 30px 18px;
+  zoom: var(--mini-scale);
+  font-family: var(--horse-document);
+  font-size: 18px;
+  line-height: 1.4;
+  text-align: left;
+  font-weight: 400;
+  pointer-events: none;
+}
+.mini__h1 {
+  margin-bottom: 10px;
+  font-size: 36px;
+  font-weight: 700;
+  line-height: 1.2;
+}
+.mini__h2,
+.mini__h3 {
+  margin: 14px 0 6px;
+  font-size: 25px;
+  font-weight: 700;
+}
+.mini__p {
+  min-height: 1.4em;
+}
+.mini__math {
+  text-align: center;
+  margin: 4px 0;
+}
+.mini table {
+  width: 100%;
+  table-layout: fixed;
+  border-collapse: collapse;
+}
+.mini th,
+.mini td {
+  padding: 3px 6px;
+  border: 2px solid var(--horse-marks);
+  vertical-align: top;
+  text-align: left;
+}
+.mini ul,
+.mini ol {
+  margin: 0;
+  padding-left: 30px;
+}
+.mini img {
+  max-width: 100%;
+}
+.mini__task {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.mini__box {
+  flex: none;
+  width: 13px;
+  height: 13px;
+  border: 2px solid var(--horse-marks);
+}

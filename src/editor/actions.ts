@@ -61,6 +61,11 @@ export const ACTIONS = {
     shortcut: "CmdOrCtrl+Shift+Digit7",
     run: (e) => e.chain().focus().toggleOrderedList().run(),
   },
+  checklist: {
+    label: "Checklist",
+    shortcut: "CmdOrCtrl+Shift+Digit9",
+    run: (e) => e.chain().focus().toggleTaskList().run(),
+  },
   indent: { label: "Increase Indent", shortcut: "CmdOrCtrl+BracketRight", run: (e) => e.chain().focus().indent().run() },
   outdent: { label: "Decrease Indent", shortcut: "CmdOrCtrl+BracketLeft", run: (e) => e.chain().focus().outdent().run() },
 
@@ -80,6 +85,10 @@ export const ACTIONS = {
   inlineFormula: { label: "Inline Formula", run: (e) => e.chain().focus().insertInlineMath().run() },
   displayFormula: { label: "Display Formula", run: (e) => e.chain().focus().insertDisplayMath().run() },
   graph: { label: "Graph", run: (e) => e.chain().focus().insertGraph().run() },
+
+  diagram: { label: "Diagram", run: (e) => e.chain().focus().insertDiagram().run() },
+  numberEquation: { label: "Number This Equation", shortcut: "CmdOrCtrl+Shift+N", run: (e) => e.commands.toggleEquationNumber() },
+  pageBreak: { label: "Page Break", shortcut: "CmdOrCtrl+Shift+Enter", run: (e) => e.chain().focus().insertPageBreak().run() },
 
   // Table menu (TipTap's table extension). Each does nothing outside a table.
   tableRowAbove: { label: "Insert Row Above", run: (e) => e.chain().focus().addRowBefore().run() },

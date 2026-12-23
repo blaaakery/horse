@@ -15,11 +15,15 @@ export const ICON_PATHS = {
   document: "M4 1.5h5l3 3v10H4z M9 1.5v3h3 M6 8.5h4 M6 11h4",
   stall: "M3.5 1.5h9v13h-9z M6 1.5v13",
   search: "M7 2.5a4.5 4.5 0 1 0 .01 0 M10.3 10.3L14 14",
+  // The bench: structure over scratch.
+  bench: "M2 2.5h12v11H2z M2 7.5h12 M4.5 5h4 M4.5 10.5l1.5 1-1.5 1",
   // Sidebar decks (from design/mockups/Main.dc.html)
   properties: "M3 4h10M3 8h10M3 12h10M6 2.5v3M10 6.5v3M5 10.5v3",
   styles: "M3 13l2-7 3 3-5 4z M8 9l5-6",
   navigator: "M8 1.5a6.5 6.5 0 1 0 .01 0 M10.5 5.5L9 9l-3.5 1.5L7 7z",
   math: "M12 3H4l5 5-5 5h8",
+  // A tag with a letter on it: what a symbol means.
+  symbols: "M2 3h7l5 5-5 5H2z M4.5 6.5h3 M6 6.5v3.5",
   back: "M10 3L5 8l5 5",
   forward: "M6 3l5 5-5 5",
   up: "M4 10l4-4 4 4",

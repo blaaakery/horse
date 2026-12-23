@@ -30,7 +30,14 @@ export async function press(page: Page, key: string): Promise<void> {
 
 /** "Math Mode" or "Text Mode", read from the status bar. */
 export async function mode(page: Page): Promise<string> {
-  return (await page.locator('[aria-live="polite"]').textContent()) ?? "";
+  return (await page.locator(".statusbar__mode").textContent()) === "math" ? "Math Mode" : "Text Mode";
+}
+
+/** Show one of the decks in the right column (a new window starts on the bench). */
+export async function openDeck(page: Page, name: "Navigator" | "Math" | "Symbols" | "Styles" | "Properties"): Promise<void> {
+  const tab = page.getByRole("navigation", { name: "Sidebar decks" }).getByRole("button", { name, exact: true });
+  if ((await tab.getAttribute("aria-pressed")) !== "true") await tab.click();
+  await expect(page.getByRole("complementary", { name: `${name} deck` })).toBeVisible();
 }
 
 /** The LaTeX of the nth math field in the note. */

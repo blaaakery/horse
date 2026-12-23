@@ -12,6 +12,9 @@ const MATH_KEYS: [string, string][] = [
   ["⇧Space / ⇧Tab", "previous slot"],
   ["Enter / Esc", "leave the formula"],
   ["← / → at an edge", "leave the formula that way"],
+  ["⌘↵", "copy the formula to a new line below"],
+  ["⌘↑", "select the structure around the caret"],
+  ["@", "in text: point at an equation"],
 ];
 
 function rows(items: MenuEntry[]): [string, string][] {

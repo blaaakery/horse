@@ -1,0 +1,135 @@
+.app__scratch .pane__head {
+  gap: 10px;
+}
+
+/* The scratch pane: rows like a terminal's, in the mono font, separated by 1px lines. */
+.scratch {
+  font-family: var(--horse-mono);
+  font-size: 13px;
+}
+.scratch__line {
+  position: relative;
+  border-bottom: 1px solid var(--horse-border);
+}
+.scratch__row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 34px;
+  padding: 2px 8px;
+}
+.scratch__mark {
+  flex: none;
+  color: var(--horse-muted);
+}
+.scratch__line:focus-within .scratch__mark {
+  color: var(--horse-brand);
+}
+.scratch__field {
+  flex: 1;
+  min-width: 0;
+}
+.scratch__field math-field {
+  display: block;
+  width: 100%;
+  font-size: 15px;
+  border: none;
+  outline: none;
+  background: transparent;
+  color: var(--horse-text);
+  --caret-color: var(--horse-brand);
+  --selection-background-color: var(--horse-sel);
+  --selection-color: white;
+  --contains-highlight-background-color: transparent;
+  --placeholder-color: var(--horse-marks);
+  --placeholder-opacity: 1;
+}
+.scratch__field math-field::part(container) {
+  padding: 0;
+}
+.scratch__field math-field::part(content) {
+  padding: 4px 0;
+}
+.scratch__field math-field::part(virtual-keyboard-toggle),
+.scratch__field math-field::part(menu-toggle) {
+  display: none;
+}
+
+.scratch__answer {
+  flex: none;
+  max-width: 55%;
+  text-align: right;
+  color: var(--horse-result);
+  user-select: text;
+  -webkit-user-select: text;
+  overflow-wrap: anywhere;
+}
+.scratch__answer--preview {
+  color: var(--horse-muted);
+}
+.scratch__note {
+  color: var(--horse-dim);
+}
+.scratch__error {
+  margin: 0;
+  padding: 0 8px 6px 24px;
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--horse-muted);
+}
+
+/* copy / put on page: there when you point at the line or Tab to them. They sit
+   on the line's lower edge, so nothing moves when they appear. */
+.scratch__tools {
+  position: absolute;
+  right: 6px;
+  bottom: -9px;
+  z-index: 2;
+  display: flex;
+  gap: 2px;
+  opacity: 0;
+  pointer-events: none;
+}
+.scratch__line:hover .scratch__tools,
+.scratch__tools:focus-within {
+  opacity: 1;
+  pointer-events: auto;
+}
+.scratch__button {
+  height: 17px;
+  padding: 0 5px;
+  border: 1px solid var(--horse-field-border);
+  border-radius: 2px;
+  background: var(--horse-field);
+  color: var(--horse-text);
+  font-family: var(--horse-mono);
+  font-size: 11px;
+  line-height: 15px;
+  cursor: default;
+}
+.scratch__button:hover {
+  background: var(--horse-pressed);
+}
+.scratch__button:focus-visible {
+  outline: 1px solid var(--horse-sel);
+  outline-offset: 1px;
+}
+
+.scratch__plot {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  padding: 2px 8px 8px 24px;
+}
+.scratch__graph {
+  border: 1px solid var(--horse-border);
+}
+
+.scratch__hint {
+  margin: 0;
+  padding: 8px;
+  color: var(--horse-dim);
+  font-size: 11px;
+  line-height: 1.6;
+}

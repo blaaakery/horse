@@ -63,15 +63,23 @@ All file access goes through `src/io/files.ts`, with a stand-in for the plain br
 - Graph deck: expressions, sliders for free variables, axes and grid options. (Done as the Properties deck's Graph panels, shown when a graph is selected: Expressions (editable, add, remove), Variables (slider, value, range per free letter), Axes and Grid (x and y ranges, grid), Position and Size.)
 - Two-way link: editing the note's equation updates the graph. (Done: the graph follows its formula as you type; editing the expression in the Graph panel edits the formula in the note.)
 
-## Milestone 7: Panes redesign (D-029)
+## Milestone 7: Panes redesign (D-029) ✅ Done 2026-12-22
 The window from `Bench.dc.html` in the redesign canvas: the page on the left, the structure pane over the scratch pane on the right, monospace pane headers and status bar.
 - Step 1: the pane layout and fonts. (Done 2026-12-17: STIX Two page, IBM Plex Mono headers and status bar, page pane header with page, ¶ style, font and mode; structure and scratch panes show what they will hold.)
-- Step 2: the structure pane. With the caret in a formula it shows the formula as a tree (equation › integral › lower…), marks the slot you're in, and lists letters not defined yet. Read only.
-- Step 3: the scratch pane. Lines typed with the same math input as the page; Return works one out with the graph evaluator; `G = 6.674e-11` sets a value for later lines; `plot …` draws a small graph with a link to put it on the page. Not saved with the note.
-- Step 4: the status bar as in the mockup (words · mode · where the caret is, like `(2) › integral › lower` · focus time left · zoom).
-- Step 5: decide what happens to the formatting toolbar and the old sidebar decks (Properties, Styles, Navigator, Math, the Graph panels), then update DESIGN.md's screens table and the mockups.
+- Step 2: the structure pane. With the caret in a formula it shows the formula as a tree (equation › integral › lower…), marks the slot you're in, and lists letters not defined yet. Read only. (Done 2026-12-22: with a Symbols deck, a shelf of constants, and ⌘↑ to select the structure around the caret. D-035 to D-037.)
+- Step 3: the scratch pane. Lines typed with the same math input as the page; Return works one out with the graph evaluator; `G = 6.674e-11` sets a value for later lines; `plot …` draws a small graph with a link to put it on the page. Not saved with the note. (Done 2026-12-22: with live answers, units, functions, sums, integrals and answers you can put on the page. D-038 to D-040.)
+- Step 4: the status bar as in the mockup (words · mode · where the caret is, like `(2) › integral › lower` · focus time left · zoom). (Done 2026-12-22, D-033.)
+- Step 5: decide what happens to the formatting toolbar and the old sidebar decks (Properties, Styles, Navigator, Math, the Graph panels), then update DESIGN.md's screens table and the mockups. (Done 2026-12-22, D-032: the decks share the right column with structure and scratch, one tab at a time. The mockup files are unchanged.)
 
 **Done when:** typing a formula shows its structure on the right as you go, and a number can be worked out in scratch without touching the note.
 
+## Milestone 8: The "later" list ✅ Done 2026-12-22
+- **Equations** (D-041 to D-045): numbers (⌘⇧N), `@` references that stay right as you edit, Copy as Image, and pasted `$…$` turned into formulas.
+- **Graphs** (D-046 to D-050): pan, zoom, trace, sliders that play, several expressions, points, parametric curves, ranges, shading and f(x).
+- **Diagrams** (D-051 to D-054): shapes and arrows drawn on the page, math labels, and free-body forces with F.
+- **Exports** (D-055 to D-058): Word with real equations, Markdown, and a fuller LaTeX export.
+- **Templates and your own commands** (D-059, D-060).
+- **Files and the barn** (D-061 to D-065): saves that can't destroy a note, deleting to the Trash, page miniatures, search, "pick up where you left off", and opening .horse files from Finder.
+
 ## Later
-Diagrams, custom commands, equation numbering and cross-references, templates, `.docx` export, sync.
+Sync (or simply pointing horse at an iCloud Drive folder), logarithmic axes on graphs, grouping and rotating shapes in diagrams, true pagination.

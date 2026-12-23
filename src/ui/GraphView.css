@@ -8,35 +8,32 @@
   height: auto;
   font-family: var(--horse-ui);
   font-size: 10px;
+  user-select: none;
+  -webkit-user-select: none;
 }
-.graph__bg {
+/* The scratch pane's small graph (ScratchGraph.tsx); the page's sets its own colors (svg.ts). */
+.scratch__graph .graph__bg {
   fill: var(--horse-chart-bg);
 }
-.graph__grid line {
+.scratch__graph .graph__grid {
   stroke: var(--horse-grid);
-  stroke-width: 1;
 }
-.graph__axes line {
+.scratch__graph .graph__axes {
   stroke: var(--horse-page-text);
-  stroke-width: 1;
-  opacity: 0.7;
+  stroke-opacity: 0.7;
 }
-.graph__labels text {
-  fill: var(--horse-page-text);
-  opacity: 0.75;
-}
-.graph__curve {
+.scratch__graph .graph__curve {
   fill: none;
   stroke-width: 2;
   stroke-linejoin: round;
-  stroke-linecap: round;
 }
-.graph__focus {
-  fill: var(--horse-page-text);
+.scratch__graph .graph__labels {
+  fill: var(--horse-muted);
 }
 .graph__errors {
   padding: 2px 4px;
   color: var(--horse-muted);
   font-family: var(--horse-ui);
   font-size: 11px;
+  line-height: 1.4;
 }

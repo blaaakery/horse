@@ -1,6 +1,7 @@
-// What the Start Center shows for each note: a "card" with the title, a few
-// lines of text and the first formula. Built from the note's own content, so
-// it needs no stored thumbnail yet (real page thumbnails come later).
+// What the barn knows about each note: its name, stall, text lines (for
+// search) and content (for the page miniature). Built from the note itself, so
+// there is no stored thumbnail or index that could go stale. Reading is cached
+// by path and file time.
 import type { JSONContent } from "@tiptap/core";
 import { baseName, type FileBackend } from "./files";
 import { readHorseNote } from "./horseNote";
@@ -9,7 +10,7 @@ export interface NoteCard {
   path: string;
   /** File name without ".horse". */
   name: string;
-  /** The folder it lives in (its stall), or "" if unknown. */
+  /** Its stall as a path ("Astronomy/Moons"), "" if loose; the folder name if the barn didn't say. */
   stall: string;
   /** ISO date-time of the last save. */
   modified: string;
@@ -19,6 +20,9 @@ export interface NoteCard {
   math: string;
   /** All the note's text and formulas, lower-cased, for searching. */
   searchText: string;
+  /** Every line of text and every formula line, in order (for the line a search matched). */
+  text: CardLine[];
+  content: JSONContent;
 }
 
 /** A piece of a preview line: plain text, or a formula to typeset. */
@@ -93,6 +97,20 @@ export function previewOf(doc: JSONContent): { lines: CardLine[]; math: string; 
   };
 }
 
+/** Every line of the note: blocks of text, and each display formula as a line of its own. */
+export function linesOf(doc: JSONContent): CardLine[] {
+  const lines: CardLine[] = [];
+  const scratch: Collected = { lines: [], math: [] };
+  const visit = (node: JSONContent): void => {
+    if (node.type === "paragraph" || node.type === "heading" || node.type === "displayMath") {
+      const line = tidy(walk(node, scratch));
+      if (line.length > 0) lines.push(line);
+    } else (node.content ?? []).forEach(visit);
+  };
+  visit(doc);
+  return lines;
+}
+
 function folderOf(path: string): string {
   const parts = path.split(/[\\/]/);
   return parts.length > 1 ? parts[parts.length - 2] : "";
@@ -119,6 +137,8 @@ export async function loadCards(
           stall: folderOf(path),
           modified: note.meta.modified,
           ...previewOf(note.content),
+          text: linesOf(note.content),
+          content: note.content,
         });
       } catch {
         failed.push(path);
@@ -145,4 +165,66 @@ export function filterCards(cards: NoteCard[], query: string): NoteCard[] {
     const haystack = `${c.name.toLowerCase()}\n${c.searchText}`;
     return words.every((w) => haystack.includes(w));
   });
+}
+
+// Cards already read, so reopening the barn only reads what changed.
+const cache = new Map<string, { modified: number; card: NoteCard }>();
+
+/** `loadCards` for one note, skipping the read when the file hasn't changed. Null if unreadable. */
+export async function cachedCard(
+  files: Pick<FileBackend, "read" | "modified">,
+  path: string,
+  stall: string,
+): Promise<NoteCard | null> {
+  // No time (0 or an error) means we can't tell, so read it again.
+  const modified = await files.modified(path).catch(() => 0);
+  const known = cache.get(path);
+  if (known && modified !== 0 && known.modified === modified) return { ...known.card, stall };
+  const [card] = (await loadCards(files, [path])).cards;
+  if (!card) return null;
+  cache.set(path, { modified, card });
+  return { ...card, stall };
+}
+
+export interface SearchHit {
+  card: NoteCard;
+  /** The first line that matched, or the note's first line if only its name did. */
+  line: CardLine;
+}
+export interface SearchGroup {
+  /** "" is the top level. */
+  stall: string;
+  hits: SearchHit[];
+}
+
+/** Every note that has all the words, grouped by stall (top level first, then A to Z). */
+export function searchCards(cards: NoteCard[], query: string): SearchGroup[] {
+  const words = query.toLowerCase().split(/\s+/).filter(Boolean);
+  if (words.length === 0) return [];
+  const groups = new Map<string, SearchHit[]>();
+  for (const card of sortCards(filterCards(cards, query), "modified")) {
+    // Prefer a line with all the words, then any of them.
+    const lower = (line: CardLine) => plain(line).toLowerCase();
+    const line =
+      card.text.find((l) => words.every((w) => lower(l).includes(w))) ??
+      card.text.find((l) => words.some((w) => lower(l).includes(w))) ??
+      card.text[0] ??
+      [];
+    groups.set(card.stall, [...(groups.get(card.stall) ?? []), { card, line }]);
+  }
+  return [...groups].sort(([a], [b]) => a.localeCompare(b)).map(([stall, hits]) => ({ stall, hits }));
+}
+
+/** "just now", "5 min ago", "yesterday", "3 days ago", or the date. */
+export function ago(then: number, now: number = Date.now()): string {
+  const minutes = Math.floor((now - then) / 60_000);
+  if (!Number.isFinite(minutes)) return "";
+  if (minutes < 1) return "just now";
+  if (minutes < 60) return `${minutes} min ago`;
+  const hours = Math.floor(minutes / 60);
+  if (hours < 24) return hours === 1 ? "1 hour ago" : `${hours} hours ago`;
+  const days = Math.floor(hours / 24);
+  if (days === 1) return "yesterday";
+  if (days < 30) return `${days} days ago`;
+  return new Date(then).toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" });
 }

@@ -142,6 +142,57 @@
   color: white;
 }
 
+/* Insert ▸ Page Break: a labelled dashed line on screen, a real break on paper. */
+.note .page-break {
+  position: relative;
+  height: 0;
+  margin: 18px 0;
+  border-top: 1px dashed var(--horse-marks);
+}
+.note .page-break::after {
+  content: "page break";
+  position: absolute;
+  top: -8px;
+  right: 0;
+  padding-left: 8px;
+  background: var(--horse-page);
+  color: var(--horse-dim);
+  font: var(--horse-status-text) / 16px var(--horse-mono);
+}
+.note .page-break.ProseMirror-selectednode {
+  border-top-color: var(--horse-brand);
+}
+
+/* Format ▸ Lists ▸ Checklist. */
+.note ul[data-type="taskList"] {
+  padding-left: 0;
+  list-style: none;
+}
+.note ul[data-type="taskList"] li {
+  display: flex;
+  gap: 8px;
+}
+.note ul[data-type="taskList"] li > label {
+  flex: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.note ul[data-type="taskList"] li > label input {
+  margin: 0;
+  width: 13px;
+  height: 13px;
+  vertical-align: -1px;
+  accent-color: var(--horse-sel);
+}
+.note ul[data-type="taskList"] li > div {
+  flex: 1;
+  min-width: 0;
+}
+.note ul[data-type="taskList"] li[data-checked="true"] > div > p {
+  color: var(--horse-dim);
+  text-decoration: line-through;
+}
+
 /* View ▸ Formatting Marks: a ¶ at the end of every paragraph and heading. */
 .app--marks .note p::after,
 .app--marks .note h1::after,
@@ -222,9 +273,18 @@
 }
 .note .tableWrapper {
   overflow-x: auto;
+  margin-right: -1px; /* room for the table's right border, which sticks out half a pixel */
 }
 
 @media print {
+  .note .page-break {
+    break-after: page;
+    margin: 0;
+    border: 0;
+  }
+  .note .page-break::after {
+    content: none;
+  }
   .app--marks .note p::after,
   .app--marks .note h1::after,
   .app--marks .note h2::after,

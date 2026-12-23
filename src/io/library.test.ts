@@ -1,6 +1,6 @@
 import type { JSONContent } from "@tiptap/core";
 import { describe, expect, it } from "vitest";
-import { filterCards, loadCards, previewOf, sortCards, type NoteCard } from "./library";
+import { ago, cachedCard, filterCards, linesOf, loadCards, previewOf, searchCards, sortCards, type NoteCard } from "./library";
 import { newMeta, writeHorseNote } from "./horseNote";
 
 const p = (...content: JSONContent[]): JSONContent => ({ type: "paragraph", content });
@@ -64,6 +64,8 @@ const card = (name: string, modified: string, searchText = ""): NoteCard => ({
   lines: [],
   math: "",
   searchText,
+  text: searchText ? [[searchText]] : [],
+  content: { type: "doc" },
 });
 
 describe("sortCards", () => {
@@ -129,5 +131,58 @@ describe("loadCards", () => {
     );
     expect(cards.map((c) => c.name)).toEqual(["Good"]);
     expect(failed.sort()).toEqual(["/a/Bad.horse", "/a/Missing.horse"]);
+  });
+});
+
+describe("searching the whole barn", () => {
+  const note = (name: string, stall: string, ...lines: string[]): NoteCard => ({
+    ...card(name, "1", lines.join("\n").toLowerCase()),
+    stall,
+    text: lines.map((l) => [l]),
+  });
+  const all = [note("Orbits", "Astronomy/Moons", "Intro", "Kepler's third law"), note("Kepler", "", "A man"), note("Glaciers", "Planet", "ice")];
+
+  it("finds notes in every stall, grouped, with the line that matched", () => {
+    const groups = searchCards(all, "kepler");
+    expect(groups.map((g) => g.stall)).toEqual(["", "Astronomy/Moons"]);
+    expect(groups[0].hits[0].line).toEqual(["A man"]); // only the name matched: the first line
+    expect(groups[1].hits[0].line).toEqual(["Kepler's third law"]);
+  });
+
+  it("is empty for an empty search or no match", () => {
+    expect(searchCards(all, " ")).toEqual([]);
+    expect(searchCards(all, "zzz")).toEqual([]);
+  });
+
+  it("includes display formulas among the lines", () => {
+    expect(linesOf(doc(p(t("a")), { type: "displayMath", attrs: { latex: "x^2" } }))).toEqual([["a"], [{ latex: "x^2" }]]);
+  });
+});
+
+describe("cachedCard", () => {
+  it("reads a note again only when its file time changes", async () => {
+    let reads = 0;
+    let time = 5;
+    const files = {
+      read: () => (reads++, Promise.resolve(writeHorseNote({ content: doc(p(t("hi"))), meta: newMeta(), extras: {} }, "x"))),
+      modified: () => Promise.resolve(time),
+    };
+    await cachedCard(files, "/cache/a.horse", "S");
+    expect((await cachedCard(files, "/cache/a.horse", "T"))?.stall).toBe("T");
+    expect(reads).toBe(1);
+    time = 6;
+    await cachedCard(files, "/cache/a.horse", "S");
+    expect(reads).toBe(2);
+  });
+});
+
+describe("ago", () => {
+  it("says how long ago in plain words", () => {
+    const now = new Date("2026-12-20T12:00:00Z").getTime();
+    expect(ago(now - 10_000, now)).toBe("just now");
+    expect(ago(now - 5 * 60_000, now)).toBe("5 min ago");
+    expect(ago(now - 3 * 3_600_000, now)).toBe("3 hours ago");
+    expect(ago(now - 26 * 3_600_000, now)).toBe("yesterday");
+    expect(ago(now - 4 * 86_400_000, now)).toBe("4 days ago");
   });
 });

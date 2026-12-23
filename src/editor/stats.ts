@@ -25,6 +25,28 @@ export function countCharacters(text: string): number {
   return Array.from(text.replace(/\n/g, "")).length;
 }
 
+/**
+ * How many pages a note fills, with page breaks. `breaks` are how far down
+ * (px) each break is, in order: whatever is after one starts a new page.
+ */
+export function pagesWithBreaks(contentHeight: number, breaks: readonly number[], pageTextHeight = TEXT_AREA_HEIGHT): number {
+  let pages = 0;
+  let from = 0;
+  for (const b of breaks) {
+    pages += estimatePages(b - from, pageTextHeight);
+    from = b;
+  }
+  return pages + estimatePages(contentHeight - from, pageTextHeight);
+}
+
+/** Which page (1-based) a point falls on, with page breaks. */
+export function pageAtWithBreaks(offsetY: number, totalPages: number, breaks: readonly number[], pageTextHeight = TEXT_AREA_HEIGHT): number {
+  const above = breaks.filter((b) => b <= offsetY);
+  const from = above[above.length - 1] ?? 0;
+  const before = above.length === 0 ? 0 : pagesWithBreaks(from, above.slice(0, -1), pageTextHeight);
+  return Math.min(before + pageAt(offsetY - from, Infinity, pageTextHeight), totalPages);
+}
+
 /** How many pages a continuous document of this height would fill. */
 export function estimatePages(contentHeight: number, pageTextHeight = TEXT_AREA_HEIGHT): number {
   return Math.max(1, Math.ceil(contentHeight / pageTextHeight - 0.001));

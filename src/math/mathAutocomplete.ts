@@ -4,8 +4,9 @@ import type { MathfieldElement } from "mathlive";
 import { decide, functionAtEnd, replacementAt } from "./autocomplete";
 import { mathSettings } from "./mathSettings";
 import { noteRecentMath } from "./recentMath";
-import { REPLACEMENTS, TRIGGERS, type Trigger } from "./commands";
+import { REPLACEMENTS, type Trigger } from "./commands";
 import type { MathSlots } from "./mathSlots";
+import { liveTriggers } from "./userCommands";
 
 /** What the controller needs from the on-screen list (src/ui/SuggestionList.ts). */
 export interface SuggestionView {
@@ -67,7 +68,8 @@ export class MathAutocomplete {
     private readonly onChange: () => void,
     /** Tracks the slots of what we insert, for Tab. */
     private readonly slots: MathSlots,
-    private readonly allTriggers: readonly Trigger[] = TRIGGERS,
+    /** Asked on each key, so a command you just made works in fields that are already open. */
+    private readonly allTriggers: () => readonly Trigger[] = liveTriggers,
     private readonly replacements: Readonly<Record<string, string>> = REPLACEMENTS,
   ) {
     this.seen = mf.value;
@@ -78,7 +80,8 @@ export class MathAutocomplete {
 
   /** The words that count right now: function names drop out when the Math panel turns them off. */
   private get triggers(): readonly Trigger[] {
-    return mathSettings().uprightFunctions ? this.allTriggers : this.allTriggers.filter((t) => t.kind !== "function");
+    const all = this.allTriggers();
+    return mathSettings().uprightFunctions ? all : all.filter((t) => t.kind !== "function");
   }
 
   get isOpen(): boolean {

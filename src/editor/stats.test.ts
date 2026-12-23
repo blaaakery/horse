@@ -6,6 +6,8 @@ import {
   estimatePages,
   formatCount,
   pageAt,
+  pageAtWithBreaks,
+  pagesWithBreaks,
 } from "./stats";
 
 describe("countWords", () => {
@@ -62,6 +64,21 @@ describe("pages", () => {
     expect(pageAt(900, 3)).toBe(2);
     expect(pageAt(99999, 3)).toBe(3);
     expect(pageAt(-5, 3)).toBe(1);
+  });
+});
+
+describe("page breaks", () => {
+  it("starts a new page at each break, however short the one before it is", () => {
+    expect(pagesWithBreaks(500, [])).toBe(1);
+    expect(pagesWithBreaks(500, [100])).toBe(2);
+    expect(pagesWithBreaks(1200, [100, 1000])).toBe(4); // 100 | 900 (2 pages) | 200
+  });
+
+  it("finds the caret's page", () => {
+    expect(pageAtWithBreaks(50, 4, [100, 1000])).toBe(1);
+    expect(pageAtWithBreaks(150, 4, [100, 1000])).toBe(2);
+    expect(pageAtWithBreaks(990, 4, [100, 1000])).toBe(3);
+    expect(pageAtWithBreaks(1100, 4, [100, 1000])).toBe(4);
   });
 });
 

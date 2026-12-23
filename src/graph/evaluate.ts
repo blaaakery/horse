@@ -1,367 +1,189 @@
 // Turns a formula's LaTeX (as MathLive writes it) into something a graph can
-// evaluate. horse only plots what its own math fields produce, so this reads
-// that subset, not all of LaTeX (D-028):
-//   numbers, letters and Greek letters (variables), \pi, e (Euler's number
-//   unless it's one of the graph's variables), + − · × / ^ _, \frac, \sqrt,
-//   \sqrt[n], ( ) [ ] { } |…|, \left \right, functions (\sin … \ln \log \exp),
-//   degrees (^\circ), and implicit multiplication (2x, 2\pi r, a(1−e^2)).
-// A function's argument without brackets runs to the next + or − (TeX's own
-// habit): \cos\theta and \sin 2x work as you'd expect.
+// evaluate: tokens.ts cuts it up, parse.ts makes a tree, and this file turns
+// the tree into closures. Nothing is ever passed to eval(), and a closure is
+// cheap enough to call for every point of every curve.
 //
-// The result is a tree of closures, not generated code, so nothing is ever
-// passed to eval().
+// Units in a graph are just their factor to SI (30 unit deg is π/6); the
+// scratch pane checks them properly (src/scratch/quantity.ts).
+import { binomial, derivative, doubleFactorial, factorial, gcd, integrate } from "./numerics";
+import { freeNames, parse, type Node } from "./parse";
+import { GraphParseError, tokenize } from "./tokens";
+
+export { GraphParseError, tokenize };
 
 export type Env = Readonly<Record<string, number>>;
 export type Fn = (env: Env) => number;
 
-export class GraphParseError extends Error {}
-
-// ---------- Tokens ----------
-
-type Token =
-  | { k: "num"; v: number }
-  | { k: "name"; v: string } // a variable: x, \theta -> "theta", v_0 -> "v_0"
-  | { k: "fn"; v: string } // \sin, \log …
-  | { k: "op"; v: string } // + - * / ^ _ = ! |
-  | { k: "open"; v: string } // ( [ {
-  | { k: "close"; v: string } // ) ] }
-  | { k: "cmd"; v: string }; // \frac \sqrt \pi \circ \infty …
-
-const GREEK = new Set([
-  "alpha", "beta", "gamma", "delta", "epsilon", "varepsilon", "zeta", "eta", "theta", "vartheta", "iota", "kappa",
-  "lambda", "mu", "nu", "xi", "rho", "varrho", "sigma", "varsigma", "tau", "upsilon", "phi", "varphi", "chi", "psi",
-  "omega", "Gamma", "Delta", "Theta", "Lambda", "Xi", "Sigma", "Upsilon", "Phi", "Psi", "Omega",
-]);
-
-const FUNCTIONS: Record<string, (x: number) => number> = {
-  sin: Math.sin,
-  cos: Math.cos,
-  tan: Math.tan,
-  sec: (x) => 1 / Math.cos(x),
-  csc: (x) => 1 / Math.sin(x),
-  cot: (x) => 1 / Math.tan(x),
-  arcsin: Math.asin,
-  arccos: Math.acos,
-  arctan: Math.atan,
-  sinh: Math.sinh,
-  cosh: Math.cosh,
-  tanh: Math.tanh,
-  ln: Math.log,
-  log: Math.log10,
-  lg: Math.log10,
-  exp: Math.exp,
-  abs: Math.abs,
+export const FUNCTIONS: Record<string, (...x: number[]) => number> = {
+  sin: (x) => sin(x!),
+  cos: (x) => cos(x!),
+  // Where the bottom is 0 these have no value: Infinity, which both graphs and scratch know what to do with.
+  tan: (x) => sin(x!) / Math.abs(cos(x!)) * Math.sign(cos(x!) || 1),
+  sec: (x) => 1 / cos(x!),
+  csc: (x) => 1 / sin(x!),
+  cot: (x) => cos(x!) / sin(x!),
+  arcsin: (x) => Math.asin(x!),
+  arccos: (x) => Math.acos(x!),
+  arctan: (x) => Math.atan(x!),
+  arcsec: (x) => Math.acos(1 / x!),
+  arccsc: (x) => Math.asin(1 / x!),
+  arccot: (x) => Math.PI / 2 - Math.atan(x!),
+  sinh: (x) => Math.sinh(x!),
+  cosh: (x) => Math.cosh(x!),
+  tanh: (x) => Math.tanh(x!),
+  arsinh: (x) => Math.asinh(x!),
+  arcosh: (x) => Math.acosh(x!),
+  artanh: (x) => Math.atanh(x!),
+  ln: (x) => Math.log(x!),
+  log: (x) => Math.log10(x!),
+  lg: (x) => Math.log10(x!),
+  exp: (x) => Math.exp(x!),
+  abs: (x) => Math.abs(x!),
+  max: (...x) => Math.max(...x),
+  min: (...x) => Math.min(...x),
+  gcd: (...x) => x.reduce(gcd),
 };
 
-/** Spacing and invisible commands that mean nothing for the value. */
-const IGNORED = new Set([",", ";", ":", "!", " ", "quad", "qquad", "displaystyle", "textstyle", "mathrm", "operatorname", "limits"]);
+/** sin(π) should be 0, not 1.2e-16. How far off a multiple of π is grows with x; a tiny x is left alone. */
+function clean(v: number, x: number): number {
+  return Math.abs(x) > 1 && Math.abs(v) < 2.5e-16 * Math.max(4, Math.abs(x)) ? 0 : v;
+}
+const sin = (x: number) => clean(Math.sin(x), x);
+const cos = (x: number) => clean(Math.cos(x), x);
 
-export function tokenize(latex: string): Token[] {
-  const out: Token[] = [];
-  let i = 0;
-  const s = latex;
-  while (i < s.length) {
-    const c = s[i]!;
-    if (/\s/.test(c)) {
-      i++;
-    } else if (/[0-9.]/.test(c)) {
-      let j = i;
-      while (j < s.length && /[0-9.]/.test(s[j]!)) j++;
-      const v = Number(s.slice(i, j));
-      if (!Number.isFinite(v)) throw new GraphParseError(`“${s.slice(i, j)}” isn't a number.`);
-      out.push({ k: "num", v });
-      i = j;
-    } else if (/[A-Za-z]/.test(c)) {
-      out.push({ k: "name", v: c });
-      i++;
-    } else if (c === "\\") {
-      let j = i + 1;
-      if (/[A-Za-z]/.test(s[j] ?? "")) {
-        while (j < s.length && /[A-Za-z]/.test(s[j]!)) j++;
-      } else {
-        j++; // \, \; \{ \| …
-      }
-      const name = s.slice(i + 1, j);
-      i = j;
-      if (IGNORED.has(name)) continue;
-      if (name === "left" || name === "right" || name === "bigl" || name === "bigr") continue; // the bracket that follows does the work
-      if (name === "{" || name === "}") out.push({ k: name === "{" ? "open" : "close", v: name === "{" ? "(" : ")" });
-      else if (name === "|" ) out.push({ k: "op", v: "|" });
-      else if (name === "cdot" || name === "times") out.push({ k: "op", v: "*" });
-      else if (name === "div") out.push({ k: "op", v: "/" });
-      else if (name === "lvert" || name === "rvert" || name === "vert") out.push({ k: "op", v: "|" });
-      else if (name in FUNCTIONS) out.push({ k: "fn", v: name });
-      else if (GREEK.has(name)) out.push({ k: "name", v: name });
-      else if (name === "lbrack" || name === "lparen") out.push({ k: "open", v: "(" });
-      else if (name === "rbrack" || name === "rparen") out.push({ k: "close", v: ")" });
-      else out.push({ k: "cmd", v: name });
-    } else if ("([{".includes(c)) {
-      out.push({ k: "open", v: c });
-      i++;
-    } else if (")]}".includes(c)) {
-      out.push({ k: "close", v: c });
-      i++;
-    } else if ("+-*/^_=|".includes(c)) {
-      out.push({ k: "op", v: c });
-      i++;
-    } else if (c === "−") {
-      out.push({ k: "op", v: "-" });
-      i++;
-    } else if (c === "·" || c === "×") {
-      out.push({ k: "op", v: "*" });
-      i++;
-    } else if (c === "." || c === "'") {
-      i++;
-    } else {
-      throw new GraphParseError(`horse can't graph “${c}” yet.`);
-    }
-  }
-  return out;
+/** A root that keeps odd roots of negative numbers real (∛−8 = −2). */
+export function root(x: number, n: number): number {
+  if (n === 2) return Math.sqrt(x);
+  if (x < 0 && Number.isInteger(n) && Math.abs(n % 2) === 1) return -Math.pow(-x, 1 / n);
+  return Math.pow(x, 1 / n);
 }
 
-// ---------- Parser (recursive descent) ----------
+export const MAX_TERMS = 100_000;
+
+export function toClosure(n: Node): Fn {
+  switch (n.t) {
+    case "num": {
+      const v = n.v;
+      return () => v;
+    }
+    case "var": {
+      const name = n.name;
+      if (name === "pi") return () => Math.PI;
+      return (e) => e[name] ?? (name === "e" ? Math.E : NaN);
+    }
+    case "neg": {
+      const a = toClosure(n.a);
+      return (e) => -a(e);
+    }
+    case "bin": {
+      const a = toClosure(n.a);
+      const b = toClosure(n.b);
+      switch (n.op) {
+        case "+":
+          return (e) => a(e) + b(e);
+        case "-":
+          return (e) => a(e) - b(e);
+        case "*":
+          return (e) => a(e) * b(e);
+        case "/":
+          return (e) => a(e) / b(e);
+        case "^":
+          return (e) => Math.pow(a(e), b(e));
+      }
+      break;
+    }
+    case "fn": {
+      const f = FUNCTIONS[n.name]!;
+      const args = n.args.map(toClosure);
+      const one = args[0]!;
+      const call: Fn = args.length === 1 ? (e) => f(one(e)) : (e) => f(...args.map((a) => a(e)));
+      if (!n.pow) return call;
+      const pow = toClosure(n.pow);
+      return (e) => Math.pow(call(e), pow(e));
+    }
+    case "log": {
+      const base = toClosure(n.base);
+      const arg = toClosure(n.arg);
+      return (e) => Math.log(arg(e)) / Math.log(base(e));
+    }
+    case "root": {
+      const x = toClosure(n.x);
+      const k = toClosure(n.n);
+      return (e) => root(x(e), k(e));
+    }
+    case "wrap": {
+      const a = toClosure(n.a);
+      const f = n.kind === "abs" ? Math.abs : n.kind === "floor" ? Math.floor : Math.ceil;
+      return (e) => f(a(e));
+    }
+    case "fact": {
+      const a = toClosure(n.a);
+      const f = n.double ? doubleFactorial : factorial;
+      return (e) => f(a(e));
+    }
+    case "degrees": {
+      const a = toClosure(n.a);
+      return (e) => (a(e) * Math.PI) / 180;
+    }
+    case "binom": {
+      const top = toClosure(n.n);
+      const k = toClosure(n.k);
+      return (e) => binomial(top(e), k(e));
+    }
+    case "repeat": {
+      const from = toClosure(n.from);
+      const to = toClosure(n.to);
+      const body = toClosure(n.body);
+      const product = n.kind === "prod";
+      return (e) => {
+        const a = from(e);
+        const b = to(e);
+        if (!Number.isInteger(a) || !Number.isInteger(b) || b - a > MAX_TERMS) return NaN;
+        const local: Record<string, number> = { ...e };
+        let out = product ? 1 : 0;
+        for (let i = a; i <= b; i++) {
+          local[n.v] = i;
+          out = product ? out * body(local) : out + body(local);
+        }
+        return out;
+      };
+    }
+    case "int":
+    case "deriv": {
+      const body = toClosure(n.body);
+      const v = n.v;
+      const from = n.t === "int" ? toClosure(n.from) : null;
+      const to = n.t === "int" ? toClosure(n.to) : null;
+      return (e) => {
+        const local: Record<string, number> = { ...e };
+        const f = (x: number) => {
+          local[v] = x;
+          return body(local);
+        };
+        return from && to ? integrate(f, from(e), to(e)) : derivative(f, e[v] ?? NaN);
+      };
+    }
+    case "unit": {
+      const k = n.unit.factor;
+      return () => k;
+    }
+    case "call":
+      break;
+  }
+  return () => NaN;
+}
 
 /** What a compiled expression needs and does. */
 export interface Compiled {
   fn: Fn;
-  /** Every variable name it reads (not counting \pi or e when e isn't a variable). */
+  /** Every variable name it reads (not counting \pi). */
   names: Set<string>;
-}
-
-class Parser {
-  private i = 0;
-  readonly names = new Set<string>();
-
-  constructor(private readonly t: Token[]) {}
-
-  private peek(): Token | undefined {
-    return this.t[this.i];
-  }
-  private next(): Token | undefined {
-    return this.t[this.i++];
-  }
-  private isOp(v: string): boolean {
-    const p = this.peek();
-    return p?.k === "op" && p.v === v;
-  }
-  done(): boolean {
-    return this.i >= this.t.length;
-  }
-
-  /** sum := term (("+" | "-") term)* */
-  sum(stopAtBar = false): Fn {
-    let left = this.term(stopAtBar);
-    for (;;) {
-      if (this.isOp("+")) {
-        this.i++;
-        const l = left;
-        const r = this.term(stopAtBar);
-        left = (e) => l(e) + r(e);
-      } else if (this.isOp("-")) {
-        this.i++;
-        const l = left;
-        const r = this.term(stopAtBar);
-        left = (e) => l(e) - r(e);
-      } else return left;
-    }
-  }
-
-  /** term := unary (("*" | "/" | implicit) unary)* */
-  term(stopAtBar: boolean, stopAtFunction = false): Fn {
-    let left = this.unary(stopAtBar);
-    for (;;) {
-      const p = this.peek();
-      if (!p) return left;
-      if (p.k === "op" && (p.v === "*" || p.v === "/")) {
-        this.i++;
-        const l = left;
-        const r = this.unary(stopAtBar);
-        left = p.v === "*" ? (e) => l(e) * r(e) : (e) => l(e) / r(e);
-      } else if (this.startsFactor(p, stopAtBar) && !(stopAtFunction && p.k === "fn")) {
-        // Implicit multiplication: 2x, 2\pi r, a(1-e^2)
-        const l = left;
-        const r = this.unary(stopAtBar);
-        left = (e) => l(e) * r(e);
-      } else return left;
-    }
-  }
-
-  private startsFactor(p: Token, stopAtBar: boolean): boolean {
-    if (p.k === "num" || p.k === "name" || p.k === "fn" || p.k === "open") return true;
-    if (p.k === "cmd") return p.v !== "circ";
-    if (p.k === "op" && p.v === "|") return !stopAtBar;
-    return false;
-  }
-
-  /** unary := "-" unary | power */
-  unary(stopAtBar: boolean): Fn {
-    if (this.isOp("-")) {
-      this.i++;
-      const f = this.unary(stopAtBar);
-      return (e) => -f(e);
-    }
-    if (this.isOp("+")) {
-      this.i++;
-      return this.unary(stopAtBar);
-    }
-    return this.power(stopAtBar);
-  }
-
-  /** power := atom ("^" exponent)* ; also x! is not supported. */
-  power(stopAtBar: boolean): Fn {
-    const base = this.atom(stopAtBar);
-    if (this.isOp("^")) {
-      this.i++;
-      const p = this.peek();
-      // x^\circ: degrees
-      if (p?.k === "cmd" && p.v === "circ") {
-        this.i++;
-        return (e) => (base(e) * Math.PI) / 180;
-      }
-      if (p?.k === "open" && this.t[this.i + 1]?.k === "cmd" && this.t[this.i + 1]?.v === "circ") {
-        this.i += 3;
-        return (e) => (base(e) * Math.PI) / 180;
-      }
-      const exp = this.exponent();
-      return (e) => Math.pow(base(e), exp(e));
-    }
-    return base;
-  }
-
-  /** What follows ^: a group, or a single atom (x^2, e^x, x^-1 is read as x^{-1}). */
-  private exponent(): Fn {
-    if (this.isOp("-")) {
-      this.i++;
-      const f = this.exponent();
-      return (e) => -f(e);
-    }
-    return this.power(false);
-  }
-
-  private group(): Fn {
-    const open = this.next();
-    if (open?.k !== "open") throw new GraphParseError("A { or ( is missing.");
-    const f = this.sum();
-    const close = this.next();
-    if (close?.k !== "close") throw new GraphParseError("A } or ) is missing.");
-    return f;
-  }
-
-  atom(stopAtBar: boolean): Fn {
-    const t = this.next();
-    if (!t) throw new GraphParseError("The formula ends too early.");
-    switch (t.k) {
-      case "num":
-        return () => t.v;
-      case "name": {
-        let name = t.v;
-        // A subscript is part of the name: v_0, x_{max}
-        if (this.isOp("_")) {
-          this.i++;
-          const sub = this.next();
-          if (sub?.k === "open") {
-            let inner = "";
-            while (this.peek() && this.peek()!.k !== "close") inner += String(this.next()!.v);
-            this.i++;
-            name = `${name}_${inner}`;
-          } else if (sub) {
-            name = `${name}_${String(sub.v)}`;
-          }
-        }
-        this.names.add(name);
-        return (e) => {
-          const v = e[name];
-          if (v !== undefined) return v;
-          if (name === "e") return Math.E;
-          return NaN;
-        };
-      }
-      case "fn": {
-        const f = FUNCTIONS[t.v]!;
-        // \log_{b}(x): any base
-        if (t.v === "log" && this.isOp("_")) {
-          this.i++;
-          const base = this.peek()?.k === "open" ? this.group() : this.atom(false);
-          const arg = this.functionArgument(stopAtBar);
-          return (e) => Math.log(arg(e)) / Math.log(base(e));
-        }
-        // \sin^2 x = (\sin x)^2
-        if (this.isOp("^")) {
-          this.i++;
-          const pow = this.exponent();
-          const arg = this.functionArgument(stopAtBar);
-          return (e) => Math.pow(f(arg(e)), pow(e));
-        }
-        const arg = this.functionArgument(stopAtBar);
-        return (e) => f(arg(e));
-      }
-      case "open": {
-        this.i--;
-        return this.group();
-      }
-      case "op":
-        if (t.v === "|") {
-          const inner = this.sum(true);
-          const close = this.next();
-          if (close?.k !== "op" || close.v !== "|") throw new GraphParseError("A closing | is missing.");
-          return (e) => Math.abs(inner(e));
-        }
-        throw new GraphParseError(`Something is missing before “${t.v}”.`);
-      case "cmd":
-        return this.command(t.v);
-      case "close":
-        throw new GraphParseError("There's an extra closing bracket.");
-    }
-  }
-
-  /** A function's argument: a bracketed group, or (TeX's habit) everything up to the next + or −. */
-  private functionArgument(stopAtBar: boolean): Fn {
-    const p = this.peek();
-    if (p?.k === "open" && p.v === "(") return this.power(stopAtBar);
-    return this.term(stopAtBar, true);
-  }
-
-  private command(name: string): Fn {
-    switch (name) {
-      case "pi":
-        return () => Math.PI;
-      case "infty":
-        return () => Infinity;
-      case "frac":
-      case "dfrac":
-      case "tfrac": {
-        const top = this.group();
-        const bottom = this.group();
-        return (e) => top(e) / bottom(e);
-      }
-      case "sqrt": {
-        // \sqrt[n]{x}
-        if (this.peek()?.k === "open" && this.peek()?.v === "[") {
-          this.i++;
-          const n = this.sum();
-          if (this.next()?.k !== "close") throw new GraphParseError("A ] is missing.");
-          const x = this.group();
-          return (e) => Math.pow(x(e), 1 / n(e));
-        }
-        const x = this.group();
-        return (e) => Math.sqrt(x(e));
-      }
-      case "placeholder":
-        throw new GraphParseError("The formula has an empty slot.");
-      default:
-        throw new GraphParseError(`horse can't graph \\${name} yet.`);
-    }
-  }
 }
 
 /** Compile a LaTeX expression (no "="). Throws GraphParseError with a plain message. */
 export function compile(latex: string): Compiled {
-  const tokens = tokenize(latex);
-  if (tokens.length === 0) throw new GraphParseError("The formula is empty.");
-  const p = new Parser(tokens);
-  const fn = p.sum();
-  if (!p.done()) throw new GraphParseError("Part of the formula couldn't be read.");
-  return { fn, names: p.names };
+  const node = parse(latex);
+  return { fn: toClosure(node), names: freeNames(node) };
 }
 
 // ---------- Equations ----------
@@ -404,8 +226,8 @@ function looksLikeVariableE(latex: string): boolean {
   return /(^|[^\\a-zA-Z])e(?!\s*\^)/.test(latex.replace(/\\[a-zA-Z]+/g, " "));
 }
 
-/** Split at top-level "=" signs (not inside braces). */
-function splitEquals(latex: string): string[] {
+/** Split at top-level "=" signs (not inside braces or brackets). */
+export function splitEquals(latex: string): string[] {
   const parts: string[] = [];
   let depth = 0;
   let start = 0;

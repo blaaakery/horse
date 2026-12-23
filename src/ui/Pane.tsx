@@ -21,8 +21,7 @@ export function Pane(props: {
     <section className={["pane", props.className].filter(Boolean).join(" ")} aria-label={`${props.name} pane`}>
       <header className="pane__head">
         <span className="pane__name">{props.name}</span>
-        {props.info}
-        <span className="pane__spacer" />
+        <span className="pane__info">{props.info}</span>
         {props.end}
       </header>
       <div className={["pane__body", props.bodyClassName].filter(Boolean).join(" ")}>{props.children}</div>

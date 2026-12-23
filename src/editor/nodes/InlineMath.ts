@@ -98,6 +98,11 @@ export const InlineMath = Node.create<Record<string, never>, InlineMathStorage>(
     return ["span", mergeAttributes(HTMLAttributes, { "data-type": "inline-math" })];
   },
 
+  // The plain-text clipboard gets the formula as LaTeX.
+  renderText({ node }) {
+    return `$${String(node.attrs.latex ?? "")}$`;
+  },
+
   addCommands() {
     return {
       insertInlineMath:

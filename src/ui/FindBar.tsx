@@ -32,7 +32,22 @@ export function FindBar({ editor, onClose }: { editor: Editor; onClose: () => vo
   const f = getFind(editor.state);
   const status = !query ? "" : f.matches.length === 0 ? "not found" : `${f.current + 1} of ${f.matches.length}`;
 
+  // A replace can leave nothing to find, which turns off the button you just
+  // used and would leave the keyboard nowhere.
+  const [replaced, setReplaced] = useState(false);
+  const replace = (how: (editor: Editor, text: string) => unknown) => {
+    how(editor, replacement);
+    setReplaced(true);
+    if (getFind(editor.state).matches.length === 0) findInput.current?.focus();
+  };
+
   const keys = (e: React.KeyboardEvent) => {
+    // Right after a replace, ⌘Z means the replace, not the words in this box.
+    if (replaced && e.key.toLowerCase() === "z" && e.metaKey && !e.shiftKey) {
+      e.preventDefault();
+      e.stopPropagation();
+      editor.commands.undo();
+    } else if (e.key.length === 1 && !e.metaKey) setReplaced(false);
     if (e.key === "Escape") {
       e.preventDefault();
       e.stopPropagation();
@@ -77,14 +92,14 @@ export function FindBar({ editor, onClose }: { editor: Editor; onClose: () => vo
         onKeyDown={(e) => {
           if (e.key === "Enter") {
             e.preventDefault();
-            replaceCurrent(editor, replacement);
+            replace(replaceCurrent);
           }
         }}
       />
-      <button type="button" onClick={() => replaceCurrent(editor, replacement)} disabled={f.matches.length === 0}>
+      <button type="button" onClick={() => replace(replaceCurrent)} disabled={f.matches.length === 0}>
         Replace
       </button>
-      <button type="button" onClick={() => replaceAll(editor, replacement)} disabled={f.matches.length === 0}>
+      <button type="button" onClick={() => replace(replaceAll)} disabled={f.matches.length === 0}>
         Replace All
       </button>
       <button

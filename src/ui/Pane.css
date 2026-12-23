@@ -25,8 +25,20 @@
 .pane__name {
   color: var(--horse-text);
 }
-.pane__spacer {
+.pane__head > * {
+  flex: none;
+}
+.pane__head > .pane__info {
   flex: 1;
+  display: flex;
+  gap: 14px;
+  min-width: 0;
+  overflow: hidden;
+}
+.pane__info > :last-child {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .pane__body {

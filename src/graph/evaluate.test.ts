@@ -51,7 +51,7 @@ describe("compile: numbers and operators", () => {
     expect(() => compile("")).toThrow(GraphParseError);
     expect(() => compile("\\frac{1}")).toThrow(GraphParseError);
     expect(() => compile("(1+2")).toThrow(GraphParseError);
-    expect(() => compile("\\int_0^1 x")).toThrow(/can't graph/);
+    expect(() => compile("\\lim_{x\\to0}x")).toThrow(/can't graph/);
     expect(() => compile("\\frac{\\placeholder{}}{2}")).toThrow(/empty slot/);
   });
 });
@@ -82,5 +82,36 @@ describe("toPlottable", () => {
     const p = toPlottable("y=e^{x}");
     expect(p.parameters).toEqual([]);
     expect(p.fn({ x: 1 })).toBeCloseTo(Math.E);
+  });
+});
+
+describe("names the constants shelf uses", () => {
+  it.each([
+    ["\\hbar", "hbar"],
+    ["\\ell", "ell"],
+    ["M_{\\odot}", "M_odot"],
+    ["M_{\\oplus}", "M_oplus"],
+    ["M_\\odot", "M_odot"],
+    ["R_{\\odot}", "R_odot"],
+    ["\\sigma", "sigma"],
+    ["k_{B}", "k_B"],
+    ["k_B", "k_B"],
+    ["\\epsilon_{0}", "epsilon_0"],
+    ["\\epsilon_0", "epsilon_0"],
+  ])("%s is %s", (latex, name) => {
+    expect([...compile(latex).names]).toEqual([name]);
+  });
+});
+
+describe("where a sum's body ends", () => {
+  it("stops at the next + or −", () => {
+    expect(val("\\sum_{i=1}^{3}i+10")).toBe(16);
+    expect(val("\\sum_{i=1}^{3}i-1")).toBe(5);
+    expect(val("\\prod_{i=1}^{3}i+1")).toBe(7);
+    expect(val("\\sum_{i=1}^{3}2i\\cdot i+b", { b: 1 })).toBe(29);
+  });
+  it("keeps a sign that comes straight after the operator", () => {
+    expect(val("\\sum_{i=1}^{3}-i+10")).toBe(4);
+    expect(val("\\sum_{i=1}^{3}+i")).toBe(6);
   });
 });

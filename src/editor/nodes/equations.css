@@ -1,0 +1,104 @@
+/* Equation numbers and references (src/editor/nodes). */
+
+/* Room on both sides, so the formula stays centered on the line with a number beside it. */
+.note .math-display {
+  position: relative;
+  padding: 0 3.2em;
+}
+
+.note .eq-num {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  right: 0;
+  width: 3.2em;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  color: var(--horse-dim);
+  font: inherit;
+  cursor: pointer;
+}
+.note .eq-num:hover {
+  color: var(--horse-page-text);
+}
+.note .eq-num:focus-visible {
+  outline: 1px solid var(--horse-sel);
+}
+/* Not numbered: a quiet "(#)" only while you point at the formula. */
+.note .math-display:not([data-eq-number]) .eq-num {
+  opacity: 0;
+}
+.note .math-display:not([data-eq-number]) .eq-num::before {
+  content: "(#)";
+}
+.note .math-display:not([data-eq-number]):hover .eq-num {
+  opacity: 0.6;
+}
+
+.note .eq-ref {
+  cursor: default;
+  white-space: nowrap;
+}
+.note .eq-ref:not([data-state="ok"]) {
+  color: var(--horse-dim);
+  border-bottom: 1px dashed var(--horse-dim);
+}
+.note .eq-ref.ProseMirror-selectednode {
+  background: var(--horse-sel);
+  color: white;
+}
+
+.eqref-preview {
+  position: fixed;
+  z-index: 50;
+  max-width: 60vw;
+  overflow: hidden;
+  padding: 6px 10px;
+  border: 1px solid var(--horse-field-border);
+  background: var(--horse-field);
+  color: var(--horse-text);
+  font-size: 14px;
+  text-align: center;
+  pointer-events: none;
+}
+.eqref-preview__hint {
+  margin-top: 4px;
+  color: var(--horse-muted);
+  font-family: var(--horse-ui);
+  font-size: var(--horse-status-text);
+}
+
+.eqlist {
+  width: 300px;
+}
+.eqlist__number {
+  flex: none;
+  width: 30px;
+}
+.eqlist__formula {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-align: left;
+}
+
+@media print {
+  .note .math-display:not([data-eq-number]) .eq-num {
+    display: none;
+  }
+  .eqref-preview,
+  .eqlist {
+    display: none !important;
+  }
+  .note .eq-ref.ProseMirror-selectednode {
+    background: none;
+    color: inherit;
+  }
+}

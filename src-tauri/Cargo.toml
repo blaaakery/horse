@@ -30,8 +30,8 @@ tauri-plugin-persisted-scope = "2.5.0"
 # downloaded; we just name them here so our own code can call them.
 [target.'cfg(target_os = "macos")'.dependencies]
 objc2 = "0.6.5"
-objc2-foundation = { version = "0.3.2", features = ["NSString", "NSURL", "NSDictionary", "NSGeometry"] }
-objc2-app-kit = { version = "0.3.2", features = ["NSPrintInfo", "NSPrintOperation", "NSView", "NSWindow", "NSResponder"] }
+objc2-foundation = { version = "0.3.2", features = ["NSString", "NSURL", "NSDictionary", "NSGeometry", "NSData", "NSError", "NSFileManager"] }
+objc2-app-kit = { version = "0.3.2", features = ["NSPrintInfo", "NSPrintOperation", "NSView", "NSWindow", "NSResponder", "NSPasteboard"] }
 objc2-web-kit = { version = "0.3.2", features = ["WKWebView", "objc2-app-kit"] }
 
 

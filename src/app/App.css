@@ -73,7 +73,6 @@ body {
 /* The page pane takes whatever the right column leaves. */
 .app__pagepane {
   flex: 1;
-  border-right: 1px solid var(--horse-border);
 }
 
 /* Inside the page pane: it scrolls; the headers and status bar don't. */
@@ -90,18 +89,34 @@ body {
   background: var(--horse-page);
 }
 
-/* The right column: structure on top, scratch below it. */
-.app__panes {
+/* The right column: the bench (structure over scratch) or a deck. The page
+   always keeps at least 420px, however wide the column was made. */
+.app__column {
   flex: none;
-  width: var(--horse-right-column);
+  box-sizing: border-box;
+  max-width: calc(100vw - var(--horse-tab-strip) - 420px);
   display: flex;
   flex-direction: column;
   min-height: 0;
 }
-.app__structure {
-  flex: 0 0 auto;
+/* Structure is as tall as its tree, up to 45%, unless you drag the line under it. */
+.app__structurebox {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
   max-height: 45%;
-  border-bottom: 1px solid var(--horse-border);
+}
+.app__structurebox > .pane {
+  flex: 1;
+  max-height: none;
+}
+.app__structurebox--sized {
+  max-height: calc(100% - 120px);
+}
+.app__structurebox--alone {
+  flex: 1;
+  max-height: none;
 }
 .app__scratch {
   flex: 1;

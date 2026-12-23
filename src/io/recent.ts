@@ -85,7 +85,14 @@ export class RecentStore {
   }
 
   /** Read the saved list, dropping notes that have been moved or deleted since. */
-  async load(): Promise<void> {
+  load(): Promise<void> {
+    const done = this.read();
+    // Saves wait for this, so a note opened while loading can't wipe the older entries.
+    this.writing = done.catch(() => undefined);
+    return done;
+  }
+
+  private async read(): Promise<void> {
     const saved = parseRecent(await this.files.loadRecent());
     const kept: RecentEntry[] = [];
     for (const entry of saved) {
@@ -93,8 +100,11 @@ export class RecentStore {
       const here = await this.files.exists(entry.path).catch(() => true);
       if (here) kept.push(entry);
     }
-    this.set(kept);
-    if (kept.length !== saved.length) this.persist();
+    // Anything opened while we were reading stays at the top.
+    const added = this.entries;
+    const merged = [...added, ...kept.filter((k) => !added.some((a) => a.path === k.path))].slice(0, MAX_RECENT);
+    this.set(merged);
+    if (kept.length !== saved.length || added.length > 0) this.persist();
   }
 
   add(path: string): void {

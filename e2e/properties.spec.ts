@@ -1,6 +1,11 @@
 // Milestone 4: the Properties deck (Character, Paragraph, Math, Page panels).
 import { expect, test, type Page } from "@playwright/test";
-import { doc, keys, mode, openMath, openNote, press } from "./helpers";
+import { doc, keys, mode, openDeck, openMath, openNote as openBlank, press } from "./helpers";
+
+const openNote = async (page: Page) => {
+  await openBlank(page);
+  await openDeck(page, "Properties");
+};
 
 const deck = (page: Page) => page.getByRole("complementary", { name: "Properties deck" });
 

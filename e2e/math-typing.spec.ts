@@ -26,7 +26,7 @@ test("test case 7: sin is the upright function, not s·i·n", async ({ page }) =
 
 test("function names are upright automatically", async ({ page }) => {
   for (const name of ["cos", "tan", "log", "ln", "exp", "lim", "max", "min"]) {
-    await page.locator("math-field").evaluate((m) => ((m as HTMLElement & { value: string }).value = ""));
+    await page.locator(".note math-field").evaluate((m) => ((m as HTMLElement & { value: string }).value = ""));
     await keys(page, name);
     expect(await latex(page), name).toContain("\\" + name);
   }
@@ -140,4 +140,13 @@ test("sin2 stays sin 2, and _ still makes a subscript", async ({ page }) => {
 test("an exponent typed with ^ stays open until Space or →: x^2n", async ({ page }) => {
   await keys(page, "x^2n");
   expect(await latex(page)).toBe("x^{2n}");
+});
+
+test("| opens an absolute value, and typed again inside it, closes it", async ({ page }) => {
+  await keys(page, "|x2|+1");
+  expect(await latex(page)).toBe("\\left|x^2\\right|+1");
+  await press(page, "Enter");
+  await openMath(page);
+  await keys(page, "||x|-2|=3");
+  expect(await latex(page, 1)).toBe("\\left|\\left|x\\right|-2\\right|=3");
 });

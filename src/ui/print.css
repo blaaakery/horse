@@ -23,8 +23,8 @@
   .fmtbar,
   .statusbar,
   .brandbar,
-  .sidebar,
-  .app__panes,
+  .tabstrip,
+  .app__column,
   .pane__head,
   .findbar,
   .start {

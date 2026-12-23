@@ -1,0 +1,48 @@
+.timer {
+  position: relative;
+  display: inline-flex;
+}
+.timer__btn,
+.timer__menu button {
+  height: 22px;
+  padding: 0 7px;
+  border: 1px solid transparent;
+  border-radius: var(--horse-radius-max);
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  cursor: default;
+}
+.timer__btn:hover,
+.timer__menu button:hover,
+.timer__btn:focus-visible,
+.timer__menu button:focus-visible {
+  border-color: var(--horse-border);
+  outline: none;
+}
+.timer__btn--done {
+  color: var(--horse-brand);
+  font-weight: 600;
+}
+.timer__menu {
+  position: absolute;
+  left: 0;
+  top: 26px;
+  z-index: 70;
+  display: flex;
+  flex-direction: column;
+  padding: 3px;
+  background: var(--horse-tool);
+  border: 1px solid var(--horse-border);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
+  color: var(--horse-text);
+}
+.timer__menu--up {
+  top: auto;
+  bottom: 22px;
+}
+.timer__menu button {
+  text-align: left;
+}
