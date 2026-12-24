@@ -2,7 +2,7 @@
 // labels typeset by LaTeX itself. One unit is one CSS pixel (0.75 pt), and y
 // points down as it does here.
 import tokens from "../../design/tokens.json";
-import { center, labelSpot, lineEnds, type Point } from "./geometry";
+import { center, labelSpot, lineEnds, outline, type Point } from "./geometry";
 import { parseLabel } from "./labels";
 import { isShape, readDiagram, type Item } from "./model";
 import { paint } from "./paint";
@@ -54,7 +54,9 @@ export function diagramToTikz(attrs: unknown, write: LabelWriters): string {
       const round = item.type === "ellipse" || item.type === "dot";
       const shape = round
         ? `${at(center(item))} ellipse [x radius=${n(item.w / 2)}, y radius=${n(item.h / 2)}]`
-        : `${at(item)} rectangle ${at({ x: item.x + item.w, y: item.y + item.h })}`;
+        : item.type === "polygon" || item.angle
+          ? `${outline(item)!.map(at).join(" -- ")} -- cycle`
+          : `${at(item)} rectangle ${at({ x: item.x + item.w, y: item.y + item.h })}`;
       return (bare ? "" : `  \\path[${opts.join(", ")}] ${shape};`) + label(item, p.text);
     }
     const e = lineEnds(d, item);

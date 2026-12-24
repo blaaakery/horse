@@ -33,7 +33,7 @@ Buttons are 26 × 26 px, transparent with a 1 px border on hover; pressed button
 - **Structure**: the formula as a tree with 1 px connector lines; the caret's row is `brand` mixed 80/20 with `text`, so it reads in light too. Under it, the letters not defined yet.
 - **Symbols deck**: a row per letter (meaning, value, unit), a box to add one, then the searchable constants.
 - **Graph**: 8 handles when selected; fit / + / − at the top left on hover or selection; sliders underneath, with space kept so nothing jumps; a legend from two expressions up.
-- **Diagram**: a slim tool strip above it while you draw, and a height grip below.
+- **Diagram**: a slim tool strip above it while you draw, and a height grip below. A small Snap button appears beside a box that is near a slanted line; pointing at it outlines where the box would go.
 - **Barn**: the pick-up row (orange left edge), stalls as flat boxes with an orange lintel, notes as page miniatures 176 px wide. Search replaces these with rows grouped by stall.
 
 ## Screens

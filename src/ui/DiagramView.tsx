@@ -6,7 +6,7 @@
 // inside an SVG <foreignObject>. Both scale together if the page is narrower
 // than the drawing.
 import { Fragment, type CSSProperties, type ReactNode } from "react";
-import { arrowHead, center, labelSpot, lineEnds, type LabelSpot } from "../diagram/geometry";
+import { arrowHead, center, labelSpot, lineEnds, outline, type LabelSpot, type Point } from "../diagram/geometry";
 import { labelText, parseLabel } from "../diagram/labels";
 import { isShape, type Diagram, type Item } from "../diagram/model";
 import { paint, type Paint } from "../diagram/paint";
@@ -28,6 +28,9 @@ export function spotStyle(spot: LabelSpot, width: number, height: number): CSSPr
   };
 }
 
+/** Points as an SVG `points` attribute. */
+export const pointList = (points: readonly Point[]): string => points.map((q) => `${q.x},${q.y}`).join(" ");
+
 function Drawing({ diagram, item }: { diagram: Diagram; item: Item }) {
   const p = paintOf(item);
   const style: CSSProperties = { stroke: p.stroke, strokeWidth: p.width, strokeDasharray: item.dashed ? "6 4" : undefined };
@@ -38,6 +41,7 @@ function Drawing({ diagram, item }: { diagram: Diagram; item: Item }) {
       return <ellipse cx={c.x} cy={c.y} rx={item.w / 2} ry={item.h / 2} style={fill} />;
     }
     if (item.type === "text" && !item.fill) return null;
+    if (item.type === "polygon" || item.angle) return <polygon points={pointList(outline(item)!)} style={{ ...fill, strokeLinejoin: "round" }} />;
     return <rect x={item.x} y={item.y} width={item.w} height={item.h} style={fill} />;
   }
   const e = lineEnds(diagram, item);
@@ -47,9 +51,7 @@ function Drawing({ diagram, item }: { diagram: Diagram; item: Item }) {
       <path d={linePath(e, item.type === "curve")} style={{ ...style, fill: "none", strokeLinecap: "round" }} />
       {head && (
         <polygon
-          points={arrowHead(e)
-            .map((q) => `${q.x},${q.y}`)
-            .join(" ")}
+          points={pointList(arrowHead(e))}
           style={{ fill: p.stroke }}
         />
       )}

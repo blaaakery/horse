@@ -6,6 +6,9 @@ import { useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent, type 
 import {
   ARROWS,
   HANDLES,
+  closes,
+  finishPolygon,
+  handleCursor,
   handlePoint,
   hitTest,
   initialState,
@@ -14,17 +17,19 @@ import {
   pointerMove,
   pointerUp,
   runCommand,
+  shapeHandle,
   type Command,
   type EditState,
   type Result,
   type Tool,
 } from "../diagram/edit";
-import { itemBox, labelSpot, lineEnds, pointAt, type Box, type Point } from "../diagram/geometry";
+import { itemBox, labelSpot, lineEnds, outline, pointAt, type Box, type Point } from "../diagram/geometry";
 import { MAX_HEIGHT, MIN_HEIGHT, PX_PER_INCH, isLine, isShape, newId, type Diagram, type Item, type Shape } from "../diagram/model";
 import { addForce, forceArrows, mapItems, neededHeight, pointForce, removeItems } from "../diagram/ops";
+import { applySnap, buttonSpot, snapOffer, tilted } from "../diagram/rest";
 import { diagramSize } from "../diagram/svg";
 import { DiagramLabel } from "./DiagramLabel";
-import { DiagramView, spotStyle } from "./DiagramView";
+import { DiagramView, pointList, spotStyle } from "./DiagramView";
 
 /** ⌘C in one diagram, ⌘V in another: kept here, not on the system clipboard. */
 const clipboard: Item[] = [];
@@ -59,6 +64,10 @@ export function DiagramEditor(props: {
   const [label, setLabel] = useState<LabelEdit | null>(null);
   const [measured, setMeasured] = useState(0);
   const [drag, setDrag] = useState<{ y: number; from: number; height: number } | null>(null);
+  /** Pointing at the snap button shows where the box would go. */
+  const [ghost, setGhost] = useState(false);
+  /** The last click placed a polygon's corner, so a double-click there means "done", not "label it". */
+  const placing = useRef(false);
   const root = useRef<HTMLDivElement>(null);
   const surface = useRef<HTMLDivElement>(null);
   // Events can arrive faster than React redraws, so the truth is kept in refs.
@@ -128,6 +137,9 @@ export function DiagramEditor(props: {
       const next = withLabel(current.current, open.id, open.text);
       if (next !== current.current) commit(next);
     }
+    // So is a polygon that has enough corners.
+    const polygon = finishPolygon(now.current, current.current);
+    if (polygon.commit) commit(polygon.commit);
     drawing.current = false;
     setEditing(false);
     setLabel(null);
@@ -192,6 +204,7 @@ export function DiagramEditor(props: {
     e.preventDefault();
     focusSurface(); // also closes an open label, saving it
     e.currentTarget.setPointerCapture(e.pointerId);
+    placing.current = now.current.gesture?.kind === "polygon";
     apply(pointerDown(now.current, current.current, pointOf(e), mods(e)));
   };
   const move = (e: PointerEvent) => {
@@ -203,7 +216,7 @@ export function DiagramEditor(props: {
 
   const doubleClick = (e: MouseEvent) => {
     if (!editing) return startEditing();
-    if (now.current.tool !== "select") return;
+    if (now.current.tool !== "select" || placing.current) return;
     const p = pointOf(e);
     const d = current.current;
     const hit = hitTest(d, [], p);
@@ -253,7 +266,7 @@ export function DiagramEditor(props: {
   const keyDown = (e: KeyboardEvent) => {
     if (e.target !== surface.current) return; // a label box has its own keys
     if (!editing) return;
-    if (e.metaKey && e.key.toLowerCase() === "z") {
+    if (e.metaKey && e.key.toLowerCase() === "z" && now.current.gesture?.kind !== "polygon") {
       e.preventDefault();
       e.stopPropagation();
       props.onUndo(e.shiftKey);
@@ -277,6 +290,8 @@ export function DiagramEditor(props: {
     if (cmd !== "done" && cmd !== "force" && cmd !== "label") focusSurface();
   };
   const pick = (tool: Tool) => {
+    // Another tool ends a polygon being clicked out: kept if it has enough corners.
+    if (now.current.gesture) apply(finishPolygon(now.current, current.current));
     set({ ...now.current, tool });
     focusSurface();
   };
@@ -310,6 +325,12 @@ export function DiagramEditor(props: {
       if (height !== current.current.height) commit({ ...current.current, height }, e.repeat);
     },
   };
+
+  // A box near a slope can be snapped onto it, and a tilted one put straight again.
+  const still = !state.gesture || state.gesture.kind === "move" || state.gesture.kind === "end";
+  const offer = editing && !label && still ? snapOffer(shown, state.selection) : null;
+  const snapId = offer?.id ?? (editing && !label && !state.gesture ? tilted(shown, state.selection)?.id : undefined);
+  const snapAt = snapId ? buttonSpot(shown, snapId, size.width, size.height) : null;
 
   const labelItem = label && shown.items.find((i) => i.id === label.id);
   const classes = ["diagram", editing && "diagram--editing", selected && !editing && "is-selected"].filter(Boolean).join(" ");
@@ -345,11 +366,40 @@ export function DiagramEditor(props: {
       >
         <DiagramView diagram={shown} width={width} editing={label?.id}>
           {editing && <Overlay state={state} diagram={shown} />}
+          {offer && ghost && (
+            <polygon
+              className="dgm__glue"
+              points={pointList(outline(applySnap(shown, offer).items.find((i): i is Shape => i.id === offer.id && isShape(i))!)!)}
+            />
+          )}
           {selected && !editing && <Handles box={{ x: 0, y: 0, w: size.width, h: size.height }} />}
         </DiagramView>
-        {shown.items.length === 0 && (
+        {snapAt && (
+          <button
+            type="button"
+            className="diagram__snap"
+            style={spotStyle({ ...snapAt, ax: 0, ay: 0 }, size.width, size.height)}
+            title={offer ? "Turn the box to lie on the slanted line (/)" : "Turn the box straight again (/)"}
+            // The drawing under it must not see this click, or lose the keys to it.
+            onPointerDown={(e) => {
+              e.preventDefault();
+              e.stopPropagation();
+            }}
+            onMouseDown={(e) => e.preventDefault()}
+            onDoubleClick={(e) => e.stopPropagation()}
+            onPointerEnter={() => setGhost(true)}
+            onPointerLeave={() => setGhost(false)}
+            onClick={() => {
+              setGhost(false);
+              command("snap");
+            }}
+          >
+            {offer ? "Snap" : "Straighten"}
+          </button>
+        )}
+        {shown.items.length === 0 && !state.gesture && (
           <div className="diagram__hint">
-            {editing ? "Drag to draw: r box, o ellipse, a arrow, t text. Esc goes back." : "Empty diagram. Double-click or press Enter to draw."}
+            {editing ? "Drag to draw: r box, o ellipse, a arrow, t text. P clicks out a polygon. Esc goes back." : "Empty diagram. Double-click or press Enter to draw."}
           </div>
         )}
         {label && labelItem && (
@@ -386,13 +436,18 @@ export function DiagramEditor(props: {
 }
 
 /** The eight squares of a selected object, as Draw and the graphs show them. */
-function Handles({ box }: { box: Box }) {
+function Handles({ box, shape }: { box: Box; shape?: Shape }) {
+  const angle = shape?.angle;
   return (
     <g className="dgm__handles">
-      <rect className="dgm__outline" x={box.x} y={box.y} width={box.w} height={box.h} />
-      {HANDLES.map((h, i) => {
-        const p = handlePoint(box, i);
-        return <rect key={i} className="dgm__handle" style={{ cursor: h.cursor }} x={p.x - 3} y={p.y - 3} width={6} height={6} />;
+      {angle ? (
+        <polygon className="dgm__outline" points={pointList(outline(shape)!)} />
+      ) : (
+        <rect className="dgm__outline" x={box.x} y={box.y} width={box.w} height={box.h} />
+      )}
+      {HANDLES.map((_, i) => {
+        const p = angle ? shapeHandle(shape, i) : handlePoint(box, i);
+        return <rect key={i} className="dgm__handle" style={{ cursor: handleCursor(i, angle) }} x={p.x - 3} y={p.y - 3} width={6} height={6} />;
       })}
     </g>
   );
@@ -416,7 +471,10 @@ function Overlay({ state, diagram }: { state: EditState; diagram: Diagram }) {
     }
     return <rect key={item.id} className="dgm__outline" x={b.x - 1} y={b.y - 1} width={b.w + 2} height={b.h + 2} />;
   });
-  if (one && isShape(one) && one.type !== "dot") marks = <Handles box={itemBox(diagram, one)} />;
+  if (one && one.type === "polygon") marks = <>{outline(one)!.map((p, i) => knob(p, String(i)))}</>;
+  else if (one && isShape(one) && one.type !== "dot") marks = <Handles box={itemBox(diagram, one)} shape={one} />;
+  const g = state.gesture;
+  const drawn = g?.kind === "polygon" ? g : null;
   if (one && isLine(one) && one.type === "curve") {
     const mid = pointAt(lineEnds(diagram, one), 0.5);
     marks = (
@@ -429,7 +487,13 @@ function Overlay({ state, diagram }: { state: EditState; diagram: Diagram }) {
   return (
     <>
       {hint && isShape(hint) && (
-        <rect className="dgm__glue" x={hint.x - 3} y={hint.y - 3} width={hint.w + 6} height={hint.h + 6} />
+        <>
+          {hint.type === "polygon" || hint.angle ? (
+            <polygon className="dgm__glue" points={pointList(outline(hint)!)} />
+          ) : (
+            <rect className="dgm__glue" x={hint.x - 3} y={hint.y - 3} width={hint.w + 6} height={hint.h + 6} />
+          )}
+        </>
       )}
       {state.guides.map((g) =>
         g.axis === "x" ? (
@@ -439,6 +503,14 @@ function Overlay({ state, diagram }: { state: EditState; diagram: Diagram }) {
         ),
       )}
       {marks}
+      {drawn && (
+        <g data-drawing={drawn.points.length}>
+          <polyline className="dgm__draft" points={pointList([...drawn.points, drawn.at])} />
+          {drawn.points.map((p, i) => knob(p, String(i)))}
+          {/* The first corner fills in when a click would close the shape. */}
+          <circle className={closes(drawn.points, drawn.at) ? "dgm__close is-ready" : "dgm__close"} cx={drawn.points[0]!.x} cy={drawn.points[0]!.y} r={7} />
+        </g>
+      )}
       {state.marquee && (
         <rect className="dgm__marquee" x={state.marquee.x} y={state.marquee.y} width={state.marquee.w} height={state.marquee.h} />
       )}
@@ -450,6 +522,7 @@ const TOOLS: { tool: Tool; name: string; key: string; path: string }[] = [
   { tool: "select", name: "Select", key: "V", path: "M4 2l9 6-4 1-2 4z" },
   { tool: "rect", name: "Box", key: "R", path: "M2 4h12v8H2z" },
   { tool: "ellipse", name: "Ellipse", key: "O", path: "M8 3.5c3.6 0 6 2 6 4.5s-2.4 4.5-6 4.5-6-2-6-4.5 2.4-4.5 6-4.5z" },
+  { tool: "polygon", name: "Polygon", key: "P", path: "M8 2l6 4.5-2.3 7H4.3L2 6.5z" },
   { tool: "text", name: "Text", key: "T", path: "M3 4V3h10v1M8 3v10M6 13h4" },
   { tool: "dot", name: "Dot", key: "D", path: "M8 6a2 2 0 1 0 .01 0z" },
   { tool: "line", name: "Line", key: "L", path: "M3 13L13 3" },

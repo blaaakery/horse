@@ -75,6 +75,19 @@
   stroke: var(--horse-page-text);
   stroke-width: 1;
 }
+.dgm__draft {
+  fill: none;
+  stroke: var(--horse-sel);
+  stroke-width: 1.5;
+}
+.dgm__close {
+  fill: none;
+  stroke: var(--horse-sel);
+  stroke-width: 1;
+}
+.dgm__close.is-ready {
+  fill: var(--horse-sel);
+}
 .dgm__guide {
   stroke: var(--horse-brand);
   stroke-width: 0.75;
@@ -153,6 +166,26 @@
   border: 1px solid var(--horse-field-border);
 }
 
+/* Beside a box that's near a slanted line (src/diagram/rest.ts). */
+.note .diagram__snap {
+  position: absolute;
+  z-index: 1;
+  height: 20px;
+  padding: 0 8px;
+  border: 1px solid var(--horse-sel);
+  border-radius: 2px;
+  background: var(--horse-tool);
+  color: var(--horse-text);
+  font: 11px/1 var(--horse-mono);
+  text-transform: lowercase;
+  white-space: nowrap;
+  cursor: default;
+}
+.note .diagram__snap:hover,
+.note .diagram__snap:active {
+  background: var(--horse-pressed);
+}
+
 .dgm-label-edit {
   position: absolute;
   z-index: 2;
@@ -205,6 +238,9 @@
   .dgm__guide,
   .dgm__glue,
   .dgm__marquee,
+  .dgm__draft,
+  .dgm__close,
+  .diagram__snap,
   .dgm-label-edit {
     display: none !important;
   }

@@ -1,7 +1,7 @@
 // Changes to a whole diagram (delete, duplicate, paste, move, order, forces…).
 // Every one returns a new diagram and leaves the old one alone, so undo is just
 // "the previous value".
-import { boxOfPoints, center, findShape, itemBox, lineEnds, outlinePoint, sub, unionBoxes, add, type Box, type Point } from "./geometry";
+import { boxOfPoints, findShape, itemBox, lineEnds, middle, outlinePoint, sub, unionBoxes, add, type Box, type Point } from "./geometry";
 import {
   COLORS,
   MAX_HEIGHT,
@@ -53,8 +53,8 @@ export function carryForces(before: Diagram, after: Diagram): Diagram {
       // Keep the arrow's direction and length as measured from the body.
       const oldStart = lineEnds(before, was).a;
       const arrow = sub(was.b, oldStart);
-      const offset = sub(was.b, center(oldBody));
-      const start = outlinePoint(body, add(center(body), offset));
+      const offset = sub(was.b, middle(oldBody));
+      const start = outlinePoint(body, add(middle(body), offset));
       return { ...i, b: { ...add(start, arrow) } };
     }),
   };
@@ -183,11 +183,15 @@ export function freeDirection(d: Diagram, body: Shape): number {
   const used = d.items
     .filter((i): i is Line => isLine(i) && i.a.glue === body.id)
     .map((i) => {
-      const v = sub(lineEnds(d, i).b, center(body));
+      const v = sub(lineEnds(d, i).b, middle(body));
       return (Math.atan2(v.y, v.x) * 180) / Math.PI;
     });
-  const apart = (a: number, b: number) => Math.abs(((a - b + 540) % 360) - 180);
-  return FORCE_ANGLES.find((a) => used.every((u) => apart(a, u) > 30)) ?? FORCE_ANGLES[used.length % FORCE_ANGLES.length];
+  const apart = (a: number, b: number) => Math.abs(((((a - b) % 360) + 540) % 360) - 180);
+  const tilt = body.angle ?? 0;
+  // On a slope: gravity straight down, then the normal, then up and down the slope.
+  const uphill = tilt > 0 ? 180 : 0;
+  const angles = tilt ? [90, 270 + tilt, uphill + tilt, 180 - uphill + tilt] : FORCE_ANGLES;
+  return angles.find((a) => used.every((u) => apart(a, u) > (tilt ? 8 : 30))) ?? FORCE_ANGLES[used.length % FORCE_ANGLES.length];
 }
 
 export function addForce(d: Diagram, bodyId: string): { diagram: Diagram; id: string } | null {
@@ -195,7 +199,7 @@ export function addForce(d: Diagram, bodyId: string): { diagram: Diagram; id: st
   if (!body) return null;
   const angle = (freeDirection(d, body) * Math.PI) / 180;
   const dir = { x: Math.round(Math.cos(angle) * 1000) / 1000, y: Math.round(Math.sin(angle) * 1000) / 1000 };
-  const c = center(body);
+  const c = middle(body);
   const start = outlinePoint(body, add(c, dir));
   const line: Line = {
     id: newId(),
@@ -219,7 +223,7 @@ export function pointForce(d: Diagram, id: string, dir: Point): Diagram | null {
   if (!body) return null;
   const e = lineEnds(d, line);
   const size = Math.hypot(e.b.x - e.a.x, e.b.y - e.a.y) || FORCE_LENGTH;
-  const start = outlinePoint(body, add(center(body), dir));
+  const start = outlinePoint(body, add(middle(body), dir));
   const b = { x: start.x + dir.x * size, y: start.y + dir.y * size };
   return fitContent(settle(mapItems(d, [id], (i) => ({ ...(i as Line), b }))));
 }
@@ -233,8 +237,8 @@ export function connect(d: Diagram, from: Shape, to: Shape, type: Line["type"]):
     color: "ink",
     dashed: false,
     bend: type === "curve" ? 32 : 0,
-    a: { ...center(from), glue: from.id },
-    b: { ...center(to), glue: to.id },
+    a: { ...middle(from), glue: from.id },
+    b: { ...middle(to), glue: to.id },
   };
   return { diagram: settle({ ...d, items: [...d.items, line] }), id: line.id };
 }

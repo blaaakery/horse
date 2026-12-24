@@ -318,3 +318,18 @@ They used to share the right column, structure above scratch. The owner wanted s
 - **Why:** the formula on the page already shows its parts, so the tree is something to look up now and then, not to have in view all the time.
 - The place in the formula stays in the status bar, so you can see where you are without the pane.
 - **Trade-off:** you can't see both at once.
+
+## D-074: Polygons are clicked out corner by corner (decided 2026-12-22)
+P, then a click for each corner. Clicking the first corner, Enter or a double-click closes it; Delete takes back a corner; Esc drops it. Enter before any click places a ramp. Drag a corner to reshape it.
+
+- Corners are stored from 0 to 1 inside the usual x/y/w/h box, so moving, copying and lining up work as for any shape.
+- Labels, glued lines and forces use its balance point, or the widest part at that height if that falls outside it.
+- **Trade-off:** no handles to scale the whole polygon, and corners can't be added afterwards.
+
+## D-075: Snapping a box onto a slanted line (decided 2026-12-22)
+When a box is within 48 px (half an inch) of a line, an arrow or a side of a polygon that isn't level or upright, a Snap button appears beside it (or press `/`). It turns the box parallel to the line and moves it to touch, on the side it was already on. If the line is steep, whichever side of the box needs the smaller turn goes on it. Forces come along. Once it's resting, the button says Straighten.
+
+- **Why a button:** snapping by itself would fight with putting a box near a line on purpose.
+- Boxes have an `angle` for this. Only boxes turn.
+- After a snap, F adds gravity straight down, then the normal, then up and down the slope.
+- **Trade-off:** the box doesn't stay attached; move the line and you snap again. There's no handle to turn a box freely.

@@ -18,6 +18,8 @@ type Item = {
   a: { x: number; y: number; glue?: string };
   b: { x: number; y: number; glue?: string };
   attached?: boolean;
+  angle?: number;
+  points?: { x: number; y: number }[];
 };
 type Json = { type: string; attrs?: Record<string, unknown>; content?: Json[] };
 type TestEditor = { getJSON(): Json; commands: { setContent(c: unknown): boolean }; getHTML(): string };
@@ -409,4 +411,68 @@ test("Option and an arrow aims a force; drawing works zoomed in", async ({ page 
   expect(force.label).toBe("Push");
   expect(force.b.x).toBeGreaterThan(force.a.x);
   expect(force.b.y).toBeCloseTo(force.a.y, 0);
+});
+
+test("a polygon is clicked out, closes on its first corner, and is one undo step", async ({ page }) => {
+  await openNote(page);
+  await insert(page);
+  await press(page, "p");
+  await click(page, 80, 200);
+  await click(page, 320, 200);
+  await click(page, 320, 80);
+  await expect(page.locator("[data-drawing='3']")).toBeVisible();
+  expect(await items(page)).toHaveLength(0);
+  await click(page, 80, 200);
+  expect((await items(page))[0]).toMatchObject({ type: "polygon", x: 80, y: 80, w: 240, h: 120 });
+  await expect(page.locator(".dgm__svg [data-item='polygon'] polygon")).toHaveCount(1);
+  await drag(page, [320, 80], [320, 40]);
+  expect((await items(page))[0]).toMatchObject({ y: 40, h: 160 });
+  await press(page, "Meta+z");
+  await press(page, "Meta+z");
+  expect(await items(page)).toHaveLength(0);
+});
+
+test("a double-click ends a polygon without opening a label, and another tool keeps it", async ({ page }) => {
+  await openNote(page);
+  await insert(page);
+  await press(page, "p");
+  await click(page, 80, 200);
+  await click(page, 240, 200);
+  await page.mouse.dblclick(...(await at(page, 160, 80)));
+  expect(await items(page)).toHaveLength(1);
+  await expect(page.locator(".dgm-label-edit")).toHaveCount(0);
+  await press(page, "p");
+  await click(page, 320, 200);
+  await click(page, 440, 200);
+  await click(page, 440, 80);
+  await page.getByRole("button", { name: "Box", exact: true }).click();
+  expect(await items(page)).toHaveLength(2);
+  await expect(page.locator("[data-drawing]")).toHaveCount(0);
+});
+
+test("the Snap button lays a box on a slanted line, then offers to straighten it", async ({ page }) => {
+  await openNote(page);
+  await insert(page);
+  await press(page, "l");
+  await drag(page, [80, 200], [400, 40]);
+  const snap = page.locator(".diagram__snap");
+  await expect(snap).toHaveCount(0);
+  await press(page, "r");
+  await drag(page, [160, 40], [240, 88]);
+  await expect(snap).toHaveText("Snap");
+  await snap.hover();
+  await expect(page.locator("polygon.dgm__glue")).toHaveCount(1);
+  await snap.click();
+  let box = (await items(page))[1]!;
+  expect(box.angle).toBeCloseTo((Math.atan2(-160, 320) * 180) / Math.PI, 0);
+  expect(box).toMatchObject({ w: 80, h: 48 });
+  await expect(snap).toHaveText("Straighten");
+  await expect(surface(page)).toBeFocused();
+  await press(page, "Meta+z");
+  expect((await items(page))[1]!.angle).toBeUndefined();
+  await press(page, "/");
+  expect((await items(page))[1]!.angle).toBeLessThan(0);
+  await press(page, "/");
+  box = (await items(page))[1]!;
+  expect(box.angle).toBeUndefined();
 });

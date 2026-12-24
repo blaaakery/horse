@@ -13,7 +13,7 @@ export const DEFAULT_HEIGHT = 2.5; // inches
 export const MIN_HEIGHT = 1;
 export const MAX_HEIGHT = 9;
 
-export const SHAPE_TYPES = ["rect", "ellipse", "text", "dot"] as const;
+export const SHAPE_TYPES = ["rect", "ellipse", "text", "dot", "polygon"] as const;
 export const LINE_TYPES = ["line", "arrow", "curve"] as const;
 /** "blue" is Draw's default; the rest are the chart series and plain ink. */
 export const COLORS = ["blue", "l1", "l2", "l3", "ink"] as const;
@@ -37,7 +37,23 @@ export interface Shape extends Common {
   w: number;
   h: number;
   fill: boolean;
+  /** A box turned about its center, degrees clockwise (rest.ts). Left out when it's straight. */
+  angle?: number;
+  /** A polygon's corners, from 0 to 1 across and down its x/y/w/h box, so moving and scaling are the same as for a box. */
+  points?: Corner[];
 }
+
+export interface Corner {
+  x: number;
+  y: number;
+}
+
+/** A ramp: what a polygon is when it's placed without clicking its corners. */
+export const RAMP: Corner[] = [
+  { x: 0, y: 1 },
+  { x: 1, y: 1 },
+  { x: 1, y: 0 },
+];
 
 export interface End {
   x: number;
@@ -100,7 +116,7 @@ function readItem(v: unknown): Item | null {
     dashed: o.dashed === true,
   };
   if ((SHAPE_TYPES as readonly string[]).includes(type)) {
-    return {
+    const shape: Shape = {
       ...common,
       type: type as ShapeType,
       x: num(o.x, 0),
@@ -109,6 +125,14 @@ function readItem(v: unknown): Item | null {
       h: num(o.h, 56, 1),
       fill: typeof o.fill === "boolean" ? o.fill : type !== "text",
     };
+    const angle = type === "rect" ? num(o.angle, 0, -360, 360) : 0;
+    if (angle) shape.angle = angle;
+    if (type === "polygon") {
+      const corners = (Array.isArray(o.points) ? o.points : []).map(obj).filter((p) => p !== null);
+      if (corners.length < 3) return null;
+      shape.points = corners.slice(0, 200).map((p) => ({ x: num(p.x, 0, 0, 1), y: num(p.y, 0, 0, 1) }));
+    }
+    return shape;
   }
   if ((LINE_TYPES as readonly string[]).includes(type)) {
     const line: Line = { ...common, type: type as LineType, a: readEnd(o.a), b: readEnd(o.b), bend: num(o.bend, 0) };

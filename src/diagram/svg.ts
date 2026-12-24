@@ -2,7 +2,7 @@
 // Light theme colors, because it's going onto paper, and labels as plain SVG
 // text: a canvas can't draw HTML inside SVG.
 import tokens from "../../design/tokens.json";
-import { arrowHead, center, labelSpot, lineEnds, type Point } from "./geometry";
+import { arrowHead, center, labelSpot, lineEnds, outline, type Point } from "./geometry";
 import { labelRuns } from "./labels";
 import { PX_PER_INCH, isShape, readDiagram, type Diagram, type Item } from "./model";
 import { contentBox } from "./ops";
@@ -59,7 +59,9 @@ export function diagramToSvg(attrs: unknown): string {
           ? `<ellipse cx="${n(c.x)}" cy="${n(c.y)}" rx="${n(item.w / 2)}" ry="${n(item.h / 2)}" ${fill} ${stroke}/>`
           : item.type === "text" && !item.fill
             ? ""
-            : `<rect x="${n(item.x)}" y="${n(item.y)}" width="${n(item.w)}" height="${n(item.h)}" ${fill} ${stroke}/>`;
+            : item.type === "polygon" || item.angle
+              ? `<polygon points="${points(outline(item)!)}" stroke-linejoin="round" ${fill} ${stroke}/>`
+              : `<rect x="${n(item.x)}" y="${n(item.y)}" width="${n(item.w)}" height="${n(item.h)}" ${fill} ${stroke}/>`;
       return shape + textSvg(d, item, p.text);
     }
     const e = lineEnds(d, item);

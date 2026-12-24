@@ -78,10 +78,10 @@ The window from `Bench.dc.html` in the redesign canvas: the page on the left, th
 ## Milestone 8: The "later" list ✅ Done 2026-12-22
 - **Equations** (D-041 to D-045): numbers (⌘⇧N), `@` references that stay right as you edit, Copy as Image, and pasted `$…$` turned into formulas.
 - **Graphs** (D-046 to D-050): pan, zoom, trace, sliders that play, several expressions, points, parametric curves, ranges, shading and f(x).
-- **Diagrams** (D-051 to D-054): shapes and arrows drawn on the page, math labels, and free-body forces with F.
+- **Diagrams** (D-051 to D-054): shapes and arrows drawn on the page, math labels, and free-body forces with F. Polygons and snapping a box onto a slanted line came later (D-074, D-075).
 - **Exports** (D-055 to D-058): Word with real equations, Markdown, and a fuller LaTeX export.
 - **Templates and your own commands** (D-059, D-060).
 - **Files and the barn** (D-061 to D-065): saves that can't destroy a note, deleting to the Trash, page miniatures, search, "pick up where you left off", and opening .horse files from Finder.
 
 ## Later
-Sync (or simply pointing horse at an iCloud Drive folder), logarithmic axes on graphs, grouping and rotating shapes in diagrams, true pagination.
+Sync (or simply pointing horse at an iCloud Drive folder), logarithmic axes on graphs, grouping shapes and turning them by hand in diagrams, true pagination.

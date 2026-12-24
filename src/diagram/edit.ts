@@ -6,19 +6,23 @@
 // one step of the note's undo.
 import {
   add,
+  center,
   distanceToLine,
   glueTargetAt,
   itemAt,
   itemBox,
   length,
   lineEnds,
+  outline,
   pointAt,
+  polygonFrom,
   sub,
+  turn,
   unionBoxes,
   type Box,
   type Point,
 } from "./geometry";
-import { isLine, isShape, newId, type Diagram, type End, type Item, type Line, type LineType, type Shape, type ShapeType } from "./model";
+import { RAMP, isLine, isShape, newId, type Diagram, type End, type Item, type Line, type LineType, type Shape, type ShapeType } from "./model";
 import {
   addForce,
   boxFrom,
@@ -35,6 +39,7 @@ import {
   reorder,
   settle,
 } from "./ops";
+import { applySnap, snapOffer, straighten, tilted } from "./rest";
 import { GRID, alignTargets, snapAngle, snapBox, snapPoint, type Guide } from "./snap";
 
 export type Tool = "select" | ShapeType | LineType;
@@ -43,6 +48,7 @@ export const TOOL_KEYS: Record<string, Tool> = {
   v: "select",
   r: "rect",
   o: "ellipse",
+  p: "polygon",
   t: "text",
   d: "dot",
   l: "line",
@@ -55,6 +61,7 @@ export const SHAPE_SIZE: Record<ShapeType, { w: number; h: number }> = {
   ellipse: { w: 96, h: 56 },
   text: { w: 96, h: 24 },
   dot: { w: 10, h: 10 },
+  polygon: { w: 144, h: 80 },
 };
 
 /** Handles go round from the top-left corner. -1/0/1 says which edges one drags. */
@@ -74,6 +81,12 @@ export const handlePoint = (b: Box, h: number): Point => ({
   y: b.y + ((HANDLES[h].y + 1) / 2) * b.h,
 });
 
+/** A shape's own handles: they turn with a tilted box. */
+export const shapeHandle = (s: Shape, h: number): Point => (s.angle ? turn(handlePoint(s, h), center(s), s.angle) : handlePoint(s, h));
+
+/** The cursor for a handle, turned with the box to the nearest 45°. */
+export const handleCursor = (h: number, angle = 0): string => HANDLES[(((h + Math.round(angle / 45)) % 8) + 8) % 8].cursor;
+
 export interface Mods {
   shift?: boolean;
   alt?: boolean;
@@ -86,6 +99,9 @@ type Gesture = { start: Point; moved: boolean } & (
   | { kind: "resize"; id: string; handle: number }
   | { kind: "end"; id: string; which: "a" | "b" }
   | { kind: "bend"; id: string }
+  | { kind: "corner"; id: string; corner: number }
+  /** Clicking out a polygon: it stays under way between clicks. `at` is where the next corner would go. */
+  | { kind: "polygon"; id: string; points: Point[]; at: Point }
   | { kind: "marquee"; keep: string[] }
 );
 
@@ -140,6 +156,7 @@ export type Hit =
   | { kind: "handle"; id: string; handle: number }
   | { kind: "end"; id: string; which: "a" | "b" }
   | { kind: "bend"; id: string }
+  | { kind: "corner"; id: string; corner: number }
   | { kind: "item"; id: string }
   | { kind: "empty" };
 
@@ -148,11 +165,13 @@ const near = (a: Point, b: Point, r = 6) => Math.abs(a.x - b.x) <= r && Math.abs
 export function hitTest(d: Diagram, selection: readonly string[], p: Point): Hit {
   if (selection.length === 1) {
     const one = d.items.find((i) => i.id === selection[0]);
-    if (one && isShape(one)) {
-      const box = itemBox(d, one);
+    if (one && one.type === "polygon") {
+      const corner = outline(one)!.findIndex((c) => near(c, p, 5));
+      if (corner >= 0) return { kind: "corner", id: one.id, corner };
+    } else if (one && isShape(one)) {
       // A dot is too small to resize; dragging it just moves it.
       if (one.type !== "dot") {
-        for (let h = 0; h < 8; h++) if (near(handlePoint(box, h), p, 5)) return { kind: "handle", id: one.id, handle: h };
+        for (let h = 0; h < 8; h++) if (near(shapeHandle(one, h), p, 5)) return { kind: "handle", id: one.id, handle: h };
       }
     } else if (one && isLine(one)) {
       const e = lineEnds(d, one);
@@ -170,7 +189,47 @@ export function hitTest(d: Diagram, selection: readonly string[], p: Point): Hit
   return item ? { kind: "item", id: item.id } : { kind: "empty" };
 }
 
+/** Where a polygon's corner goes: in line with the shapes and its other corners, or at 15° steps from the one before. */
+function placeCorner(d: Diagram, p: Point, others: readonly Point[], before: Point | undefined, mods: Mods, skip = new Set<string>()) {
+  if (mods.shift && before) return { point: snapAngle(before, p), guides: [] as Guide[] };
+  if (mods.alt) return { point: p, guides: [] as Guide[] };
+  const targets = alignTargets(d, skip);
+  targets.xs.push(...others.map((o) => o.x));
+  targets.ys.push(...others.map((o) => o.y));
+  return snapPoint(p, targets);
+}
+
+/** Is the pointer back on the first corner, with enough corners to close? */
+export const closes = (points: readonly Point[], p: Point): boolean => points.length >= 3 && length(sub(p, points[0]!)) <= 9;
+
+/** Close the polygon being clicked out. With fewer than three corners there's nothing to keep. */
+export function finishPolygon(s: EditState, d: Diagram): Result {
+  const g = s.gesture;
+  if (g?.kind !== "polygon" || g.points.length < 3) return { state: idle(s) };
+  const shape: Shape = newShape("polygon", g.id, polygonFrom(g.points));
+  return { state: idle(s, { tool: "select", selection: [g.id] }), commit: fitContent({ ...d, items: [...d.items, shape] }) };
+}
+
+/** Take back the last corner, or stop if it was the first. */
+function dropCorner(s: EditState): Result {
+  const g = s.gesture;
+  if (g?.kind !== "polygon" || g.points.length < 2) return { state: idle(s) };
+  return { state: { ...s, gesture: { ...g, points: g.points.slice(0, -1) } } };
+}
+
+function polygonClick(s: EditState, d: Diagram, p: Point, mods: Mods): Result {
+  const g = s.gesture;
+  if (g?.kind !== "polygon") return { state: s };
+  const last = g.points[g.points.length - 1]!;
+  const at = placeCorner(d, p, g.points, last, mods).point;
+  if (closes(g.points, p) || closes(g.points, at)) return finishPolygon(s, d);
+  // The same spot twice (a double-click) is the end too.
+  if (length(sub(at, last)) < 4) return g.points.length >= 3 ? finishPolygon(s, d) : { state: s };
+  return { state: { ...s, gesture: { ...g, points: [...g.points, at], at } } };
+}
+
 export function pointerDown(s: EditState, d: Diagram, p: Point, mods: Mods = {}): Result {
+  if (s.gesture?.kind === "polygon") return polygonClick(s, d, p, mods);
   const base = idle(s);
   if (s.tool !== "select") {
     const tool = s.tool;
@@ -180,6 +239,9 @@ export function pointerDown(s: EditState, d: Diagram, p: Point, mods: Mods = {})
     if (tool === "line" || tool === "arrow" || tool === "curve") {
       const glue = mods.alt ? undefined : glueTargetAt(d, p)?.id;
       return { state: { ...base, selection: [], gesture: { kind: "line", type: tool, id, glue, start: glue ? p : at, moved: false } } };
+    }
+    if (tool === "polygon") {
+      return { state: { ...base, selection: [], gesture: { kind: "polygon", id, points: [at], at, start: at, moved: false } } };
     }
     return { state: { ...base, selection: [], gesture: { kind: "shape", type: tool, id, start: at, moved: false } } };
   }
@@ -192,6 +254,8 @@ export function pointerDown(s: EditState, d: Diagram, p: Point, mods: Mods = {})
       return { state: { ...base, gesture: { kind: "end", id: hit.id, which: hit.which, start, moved: false } } };
     case "bend":
       return { state: { ...base, gesture: { kind: "bend", id: hit.id, start, moved: false } } };
+    case "corner":
+      return { state: { ...base, gesture: { kind: "corner", id: hit.id, corner: hit.corner, start, moved: false } } };
     case "empty": {
       const keep = mods.shift ? s.selection : [];
       return { state: { ...base, selection: keep, gesture: { kind: "marquee", keep, start, moved: false } } };
@@ -207,8 +271,9 @@ export function pointerDown(s: EditState, d: Diagram, p: Point, mods: Mods = {})
   }
 }
 
-function newShape(type: ShapeType, id: string, box: Box): Shape {
-  return { id, type, ...box, label: "", color: "blue", dashed: false, fill: type !== "text" };
+function newShape(type: ShapeType, id: string, box: Box & { points?: Point[] }): Shape {
+  const shape: Shape = { id, type, ...box, label: "", color: "blue", dashed: false, fill: type !== "text" };
+  return type === "polygon" && !shape.points ? { ...shape, points: RAMP } : shape;
 }
 
 function newLine(type: LineType, id: string, a: End, b: End): Line {
@@ -220,6 +285,10 @@ const toEnd = (p: Point, glue: string | undefined): End => (glue ? { x: p.x, y: 
 export function pointerMove(s: EditState, d: Diagram, p: Point, mods: Mods = {}): Result {
   const g = s.gesture;
   if (!g) return { state: s };
+  if (g.kind === "polygon") {
+    const { point, guides } = placeCorner(d, p, g.points, g.points[g.points.length - 1], mods);
+    return { state: { ...s, guides, gesture: { ...g, at: closes(g.points, p) ? g.points[0]! : point } } };
+  }
   if (!g.moved && length(sub(p, g.start)) < 3) return { state: s };
   const gesture = { ...g, moved: true };
   const state = { ...s, gesture, guides: [] as Guide[], glueHint: null as string | null };
@@ -278,8 +347,10 @@ export function pointerMove(s: EditState, d: Diagram, p: Point, mods: Mods = {})
       const shape = d.items.find((i) => i.id === g.id);
       if (!shape || !isShape(shape)) return { state };
       const h = HANDLES[g.handle];
-      let at = add(handlePoint(shape, g.handle), delta);
-      if (!mods.alt) {
+      // A tilted box is resized along its own sides, where the page's guides mean nothing.
+      const angle = shape.angle ?? 0;
+      let at = add(handlePoint(shape, g.handle), turn(delta, { x: 0, y: 0 }, -angle));
+      if (!mods.alt && !angle) {
         const snapped = snapPoint(at, alignTargets(d, new Set([g.id])));
         at = snapped.point;
         state.guides = snapped.guides.filter((q) => (q.axis === "x" ? h.x !== 0 : h.y !== 0));
@@ -300,7 +371,11 @@ export function pointerMove(s: EditState, d: Diagram, p: Point, mods: Mods = {})
         if (h.y === -1) top = bottom - side;
         else bottom = top + side;
       }
-      const resized = mapItems(d, [g.id], (i) => ({ ...i, x: left, y: top, w: right - left, h: bottom - top }));
+      const w = right - left;
+      const height = bottom - top;
+      // Its center moved along its own sides too; that keeps the far corner where it was.
+      const c = turn({ x: left + w / 2, y: top + height / 2 }, center(shape), angle);
+      const resized = mapItems(d, [g.id], (i) => ({ ...i, x: c.x - w / 2, y: c.y - height / 2, w, h: height }));
       return { state: { ...state, preview: settle(carryForces(d, resized)) } };
     }
     case "end": {
@@ -316,6 +391,17 @@ export function pointerMove(s: EditState, d: Diagram, p: Point, mods: Mods = {})
         return l;
       });
       return { state: { ...state, guides, glueHint: glue ?? null, preview: settle(next) } };
+    }
+    case "corner": {
+      const shape = d.items.find((i) => i.id === g.id);
+      if (!shape || shape.type !== "polygon") return { state };
+      const corners = outline(shape)!;
+      const others = corners.filter((_, i) => i !== g.corner);
+      const before = corners[(g.corner + corners.length - 1) % corners.length];
+      const { point, guides } = placeCorner(d, add(corners[g.corner]!, delta), others, before, mods, new Set([g.id]));
+      corners[g.corner] = point;
+      const reshaped = mapItems(d, [g.id], (i) => ({ ...(i as Shape), ...polygonFrom(corners) }));
+      return { state: { ...state, guides, preview: settle(carryForces(d, reshaped)) } };
     }
     case "bend": {
       const line = d.items.find((i) => i.id === g.id);
@@ -350,6 +436,11 @@ export function pointerUp(s: EditState, d: Diagram): Result {
   const g = s.gesture;
   if (!g) return { state: idle(s) };
   if (g.kind === "marquee") return { state: idle(s) };
+  if (g.kind === "polygon") {
+    // Dragging out a side works as well as clicking its two ends.
+    const dragged = length(sub(g.at, g.points[g.points.length - 1]!)) >= 8;
+    return dragged && !closes(g.points, g.at) ? { state: { ...s, gesture: { ...g, points: [...g.points, g.at] } } } : { state: s };
+  }
   if (g.kind === "shape") {
     const size = SHAPE_SIZE[g.type];
     // A click without a drag drops a default-sized one, centred on the click.
@@ -383,7 +474,7 @@ export interface Key {
 }
 
 /** The tool strip's buttons and their keys go through the same commands. */
-export type Command = "color" | "dashed" | "fill" | "front" | "back" | "delete" | "force" | "duplicate" | "label" | "done";
+export type Command = "color" | "dashed" | "fill" | "front" | "back" | "delete" | "force" | "duplicate" | "label" | "snap" | "done";
 
 export function runCommand(s: EditState, d: Diagram, cmd: Command): Result {
   const sel = s.selection;
@@ -397,6 +488,13 @@ export function runCommand(s: EditState, d: Diagram, cmd: Command): Result {
     return { state: idle(s, { tool: "select", selection: [added.id] }), commit: added.diagram, editLabel: { id: added.id } };
   }
   if (picked.length === 0) return none;
+  if (cmd === "snap") {
+    // Onto the slope it's near, or if there's none, back to straight.
+    const offer = snapOffer(d, sel);
+    if (offer) return { state: s, commit: applySnap(d, offer) };
+    const box = tilted(d, sel);
+    return box ? { state: s, commit: straighten(d, box.id) } : none;
+  }
   switch (cmd) {
     case "color": {
       const color = nextColor(picked[0].color);
@@ -434,6 +532,11 @@ export function keyPress(s: EditState, d: Diagram, k: Key, clipboard: Item[] = [
   const used = (r: Result): Result => ({ used: true, ...r });
   const same = used({ state: s });
   const lower = k.key.toLowerCase();
+
+  if (s.gesture?.kind === "polygon") {
+    if (k.key === "Enter") return s.gesture.points.length >= 3 ? used(finishPolygon(s, d)) : same;
+    if (k.key === "Backspace" || k.key === "Delete" || (k.meta && lower === "z")) return used(dropCorner(s));
+  }
 
   if (k.key === "Escape") {
     if (s.gesture) return used({ state: idle(s) });
@@ -520,6 +623,7 @@ export function keyPress(s: EditState, d: Diagram, k: Key, clipboard: Item[] = [
     }
     return used({ state: idle(s, { tool }) });
   }
+  if (k.key === "/" && (snapOffer(d, s.selection) || tilted(d, s.selection))) return used(runCommand(s, d, "snap"));
   const cmd = COMMAND_KEYS[k.key];
   if (cmd && !k.alt) return used(runCommand(s, d, cmd));
 

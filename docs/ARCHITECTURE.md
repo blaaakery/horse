@@ -44,7 +44,7 @@ TipTap/ProseMirror JSON is the source of truth.
 - `mathId` on both kinds of formula: a stable name for references. A pasted copy gets a new one (D-043).
 - `equationRef` node: inline, atomic. `target` is a display formula's `mathId`. The number itself is counted, never stored (D-041).
 - `graphBlock` node: block. `expressions: {id, latex, color}[]`, `variables: {name, value, min, max}[]`, `linkedMathIds: string[]`, and `view`: type, bounds, and the optional `equal`, `pi`, `xlabel`, `ylabel`, `manual`.
-- `diagramBlock` node: block. `items` (rect, ellipse, text, dot, line, arrow, curve, in drawing order), `height` in inches, `width` in px. Read it through `readDiagram`, which repairs bad values.
+- `diagramBlock` node: block. `items` (rect, ellipse, text, dot, polygon, line, arrow, curve, in drawing order), `height` in inches, `width` in px. Read it through `readDiagram`, which repairs bad values.
 - `pageBreak` node: block.
 
 Math is stored as **LaTeX strings** even though users never type LaTeX. LaTeX is the standard, MathLive reads and writes it, and export is free.

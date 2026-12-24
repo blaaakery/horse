@@ -85,6 +85,12 @@ const TOPICS: Topic[] = [
         <K>T</K> text, <K>D</K> dot.
       </>,
       <>
+        <K>P</K> draws a polygon: click each corner, then the first one again (or <K>↵</K>) to close it.
+      </>,
+      <>
+        Put a box near a slanted line and press Snap (or <K>/</K>) to lay it on the line.
+      </>,
+      <>
         Select a shape and press <K>F</K> for a force. Type its name, then <K>Tab</K> for the next one.
       </>,
       <>
