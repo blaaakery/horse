@@ -8,6 +8,7 @@
 import { splitMath } from "./latexPaste";
 import { suggestionList } from "../ui/SuggestionList";
 import { TRIGGERS } from "./commands";
+import { showEditBox } from "./editBox";
 import { afterAutoExponent, isDigitKey, isVariableAtom } from "./exponent";
 import { MathAutocomplete } from "./mathAutocomplete";
 import { MathSlots } from "./mathSlots";
@@ -105,6 +106,7 @@ function bar(mf: MathfieldElement, open: () => void): void {
 
 export function attachMathInput(mf: MathfieldElement, host: MathInputHost): MathInput {
   const slots = new MathSlots(mf);
+  showEditBox(mf, (p) => slots.slotAt(p));
   const changed = () => {
     host.changed();
     host.caretMoved?.();

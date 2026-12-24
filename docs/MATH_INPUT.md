@@ -41,6 +41,7 @@ This is the most important part of horse. Every rule here should have a test.
 - Outside any slot, Space in the *middle* of a formula only separates words (at the very end it leaves the formula, see below). Greek names and commands need no Space: `rtheta` is rθ.
 - **Space at the very end of the formula** (outside any slot) leaves it: back to Text Mode with the cursor right after the formula, and no space is typed (D-011). So `$` `pir^2` Space Space `,` gives "πr²," and one more Space starts the next word. Space in the middle of a formula still only separates words.
 - A Greek name at the end of a word becomes its letter, so no space is needed: `rtheta` → rθ, `dphi` → dφ. It waits while the end could still become a longer name (`xepsi` waits for `epsilon`). Letters typed fast enough to arrive together work too: `pir` → πr.
+- The slot or part you're in has a faint orange dotted box around it, so you can see whether the next letter goes inside or after (D-077). Nested parts: only the innermost.
 - Empty slots are allowed when leaving. For example, an integral with empty bounds is an indefinite integral.
 - Empty slots render as faint boxes on screen and nothing in exports.
 

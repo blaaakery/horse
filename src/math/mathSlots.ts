@@ -8,7 +8,7 @@
 // order to follow the JSON's slotOrder (log: argument before base).
 import type { MathfieldElement } from "mathlive";
 import type { Trigger } from "./commands";
-import { PLACEHOLDER, buildStructure, shiftStructure, tabMove, type Item, type Structure } from "./slots";
+import { PLACEHOLDER, buildStructure, innermost, inside, shiftStructure, tabMove, type Item, type Span, type Structure } from "./slots";
 
 /** The `unit` / `text` commands are an invisible-bracket group; this is how to spot one. */
 const UPRIGHT_OPEN = "\\left.";
@@ -132,6 +132,19 @@ export class MathSlots {
       case "none":
         return false;
     }
+  }
+
+  /**
+   * The tracked slot the caret at `p` is directly in. Only looks: an edit still
+   * under way is worked in without settling it, since its key may not be done.
+   */
+  slotAt(p: number): Span | null {
+    const edit = this.pending;
+    const d = edit ? this.mf.lastOffset - edit.last : 0;
+    const now = edit && d !== 0 ? this.structures.map((s) => shiftStructure(s, edit.at, d)) : this.structures;
+    const s = innermost(now, p);
+    const i = s ? s.slots.findIndex((x) => inside(x, p)) : -1;
+    return s && i >= 0 && s.depths[i] === (this.item(p)?.depth ?? 0) ? s.slots[i]! : null;
   }
 
   /** Forget everything: after undo, or when the field's value is replaced from outside. */

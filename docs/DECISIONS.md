@@ -333,3 +333,17 @@ When a box is within 48 px (half an inch) of a line, an arrow or a side of a pol
 - Boxes have an `angle` for this. Only boxes turn.
 - After a snap, F adds gravity straight down, then the normal, then up and down the slope.
 - **Trade-off:** the box doesn't stay attached; move the line and you snap again. There's no handle to turn a box freely.
+
+## D-076: Arrows snap square to a tilted box (decided 2026-12-24)
+When you draw an arrow from a tilted box, or drag a force on one, and its tip is within 12 px of being at right angles to a side, it snaps to exactly that. While it's held there, a right-angle mark shows in the corner between arrow and box, and the side lights up. Its length goes in 8 px steps, so equal forces are easy.
+
+- All four sides count, so forces along the slope snap too.
+- Option turns it off, and Shift still means 15° steps.
+- A force's tip snaps square before it sticks to a shape under it; on a ramp, the ramp is always under it. Other arrows stick first.
+
+## D-077: A faint box around the part being typed in (decided 2026-12-24)
+While the caret is inside part of a formula (under a vector's arrow, in a unit, an exponent, a bound, a fraction's half, an integrand), that part has a dotted orange outline and a light orange tint. Only the innermost part has one, and only in the formula with the keyboard. It isn't printed or exported.
+
+- **Why:** nothing showed whether the next letter would go inside the vector or unit, or after it.
+- It's drawn from the caret's place in the formula after each redraw, not by the slot tracker, so it also works in formulas typed earlier.
+- **Trade-off:** an integrand isn't a separate part in the LaTeX, so it's only boxed while you fill in a new integral.

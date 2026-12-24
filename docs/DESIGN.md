@@ -26,7 +26,7 @@ Buttons are 26 × 26 px, transparent with a 1 px border on hover; pressed button
 ## Math visuals
 - A math field being edited gets **Writer's field shading** (token `shade`), not a colored outline.
 - The autocomplete list is a plain square list box: 1 px border, rows about 22 px tall, the selected row in `sel` with white text, a small shadow, and a key-hint footer.
-- Empty slots are 1 px dashed boxes. The active slot gets a `sel` dashed border and `shade` fill.
+- Empty slots are 1 px dashed boxes. The active slot gets a `sel` dashed border and `shade` fill. The part of a formula you're typing in (a vector, a unit, an exponent, a bound) has a faint dotted `brand` box with a `brand` tint, on screen only (D-077).
 - Display equations are centered with an optional number, like (2), at the right margin.
 
 ## Panes and blocks
@@ -58,4 +58,4 @@ These are deliberate choices, not decoration:
 ## Brand (Horse logo)
 - App icon: `design/app-icon.svg` (the horse-of-math-symbols on navy). Regenerate the icon files with `npx tauri icon design/app-icon.svg`, then delete the `android/` and `ios/` folders and `64x64.png` it adds.
 - A 30px strip at the very top of the window holds the wordmark (`src/ui/BrandBar.tsx`, art in `src/assets/horse-wordmark.svg`). Its letters use the `ink` token and its θ the `brand` token, so it works in both themes. It is hidden when printing.
-- Orange (`brand`) is used sparingly: the text caret, the open sidebar deck's tab mark, and the θ. Never for text.
+- Orange (`brand`) is used sparingly: the text caret, the box around the part of a formula being typed in, the open sidebar deck's tab mark, and the θ. Never for text.
