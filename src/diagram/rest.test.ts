@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { initialState, keyPress, pointerDown, pointerMove, pointerUp, runCommand, type EditState } from "./edit";
-import { center, inShape, itemBox, length, lineEnds, middle, outline, sub, type Point } from "./geometry";
+import { add, center, inShape, itemBox, length, lineEnds, middle, outline, sub, type Point } from "./geometry";
 import { isLine, isShape, readDiagram, type Diagram, type Line, type Shape } from "./model";
-import { applySnap, buttonSpot, snapOffer, tilt } from "./rest";
+import { applySnap, buttonSpot, snapOffer, squareOff, tilt } from "./rest";
 import { diagramToSvg } from "./svg";
 import { diagramToTikz } from "./tikz";
 
@@ -171,5 +171,56 @@ describe("polygons", () => {
     const d = make({ id: "r", type: "polygon", points: [{ x: 0, y: "?" }, { x: 9, y: 0 }, { x: 1, y: 1 }], angle: 20 });
     expect(shape(d).points).toEqual([{ x: 0, y: 0 }, { x: 1, y: 0 }, { x: 1, y: 1 }]);
     expect(shape(d).angle).toBeUndefined();
+  });
+});
+
+describe("forces square to a tilted box", () => {
+  // 30° clockwise about (230, 110): "up" out of its top is (sin 30°, -cos 30°).
+  const d = make({ ...box, angle: 30 });
+  const out = { x: 0.5, y: -Math.cos(Math.PI / 6) };
+  const from = (away: number, aside: number) => ({ x: 230 + out.x * away - out.y * aside, y: 110 + out.y * away + out.x * aside });
+  const draw = (to: Point, mods = {}) => {
+    const down = pointerDown({ ...initialState, tool: "arrow" }, d, { x: 230, y: 110 }, mods);
+    return pointerMove(down.state, d, to, mods).state;
+  };
+  const askew = (e: { a: Point; b: Point }) => Math.abs(off(e.b, e.a, { x: e.a.x + out.x, y: e.a.y + out.y }));
+  const ends = (s: EditState) => lineEnds(s.preview!, s.preview!.items.find(isLine) as Line);
+
+  it("snap when drawn nearly square, in grid steps of length, and say so", () => {
+    const s = draw(from(82, 9));
+    expect(s.square).not.toBeNull();
+    expect(askew(ends(s))).toBeCloseTo(0, 1);
+    expect(length(sub(ends(s).b, ends(s).a))).toBeCloseTo(64, 1); // 82 less half the box, to the grid
+    expect(pointerUp(s, d).state.square).toBeNull();
+  });
+  it("don't when further off, or with Option or Shift", () => {
+    expect(draw(from(82, 20)).square).toBeNull();
+    expect(draw(from(82, 9), { shift: true }).square).toBeNull();
+    const down = pointerDown({ ...initialState, tool: "arrow" }, d, { x: 230, y: 110 });
+    expect(pointerMove(down.state, d, from(82, 9), { alt: true }).state.square).toBeNull();
+  });
+  it("snap to every side, but a straight box is left to the usual guides", () => {
+    for (const quarter of [0, 90, 180, 270]) {
+      const r = ((30 + quarter) * Math.PI) / 180;
+      expect(draw({ x: 230 + 90 * Math.cos(r), y: 110 + 90 * Math.sin(r) }).square).not.toBeNull();
+    }
+    expect(squareOff(make(box), "r", { x: 230, y: 30 })).toBeNull();
+  });
+  it("snap when a force is dragged by its tip or its middle, even over the ramp", () => {
+    const under = { id: "p", type: "polygon", x: 60, y: 100, w: 400, h: 230, points: [{ x: 0, y: 0 }, { x: 1, y: 1 }, { x: 0, y: 1 }] };
+    const on = make(under, { ...box, angle: 30 });
+    const forced = runCommand(picked("r"), on, "force").commit!;
+    const force = forced.items.find(isLine) as Line;
+    const goal = from(-82, 5); // into the ramp, square to the slope
+    const e = lineEnds(forced, force);
+    for (const grab of [e.b, { x: (e.a.x + e.b.x) / 2, y: (e.a.y + e.b.y) / 2 }]) {
+      const to = add(grab, sub(goal, e.b));
+      const s = pointerMove(pointerDown(picked(force.id), forced, grab).state, forced, to).state;
+      expect(s.square).not.toBeNull();
+      expect(askew(ends(s))).toBeCloseTo(0, 1);
+      const saved = pointerUp(s, forced).commit!.items.find(isLine) as Line;
+      expect(saved).toMatchObject({ attached: true, a: { glue: "r" } });
+      expect(saved.b.glue).toBeUndefined();
+    }
   });
 });

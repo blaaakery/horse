@@ -26,7 +26,7 @@ import {
 import { itemBox, labelSpot, lineEnds, outline, pointAt, type Box, type Point } from "../diagram/geometry";
 import { MAX_HEIGHT, MIN_HEIGHT, PX_PER_INCH, isLine, isShape, newId, type Diagram, type Item, type Shape } from "../diagram/model";
 import { addForce, forceArrows, mapItems, neededHeight, pointForce, removeItems } from "../diagram/ops";
-import { applySnap, buttonSpot, snapOffer, tilted } from "../diagram/rest";
+import { applySnap, buttonSpot, snapOffer, tilted, type Square } from "../diagram/rest";
 import { diagramSize } from "../diagram/svg";
 import { DiagramLabel } from "./DiagramLabel";
 import { DiagramView, pointList, spotStyle } from "./DiagramView";
@@ -453,6 +453,22 @@ function Handles({ box, shape }: { box: Box; shape?: Shape }) {
   );
 }
 
+/** The little square that means "at right angles", in the corner between an arrow and a tilted box's side. */
+function SquareMark({ foot, out }: Square) {
+  const size = 11;
+  const at = (along: number, away: number): Point => ({
+    x: foot.x - out.y * along + out.x * away,
+    y: foot.y + out.x * along + out.y * away,
+  });
+  const side = [at(-28, 0), at(28, 0)];
+  return (
+    <g data-square>
+      <polyline className="dgm__side" points={pointList(side)} />
+      <polygon className="dgm__square" points={pointList([at(0, 0), at(size, 0), at(size, size), at(0, size)])} />
+    </g>
+  );
+}
+
 function Overlay({ state, diagram }: { state: EditState; diagram: Diagram }) {
   const picked = diagram.items.filter((i) => state.selection.includes(i.id));
   const one = picked.length === 1 ? picked[0] : null;
@@ -503,6 +519,7 @@ function Overlay({ state, diagram }: { state: EditState; diagram: Diagram }) {
         ),
       )}
       {marks}
+      {state.square && <SquareMark {...state.square} />}
       {drawn && (
         <g data-drawing={drawn.points.length}>
           <polyline className="dgm__draft" points={pointList([...drawn.points, drawn.at])} />

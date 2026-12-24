@@ -11,6 +11,7 @@ import {
   lineEnds,
   middle,
   outline,
+  outlinePoint,
   scale,
   sub,
   unit,
@@ -19,6 +20,7 @@ import {
 } from "./geometry";
 import { isLine, isShape, type Diagram, type Item, type Shape } from "./model";
 import { carryForces, fitContent, mapItems, settle } from "./ops";
+import { GRID } from "./snap";
 
 /** How close (px) a box has to be before snapping is offered: half an inch. */
 export const REACH = 48;
@@ -206,4 +208,36 @@ export function buttonSpot(d: Diagram, id: string, width: number, height: number
   const inside = spots.filter(fits);
   const best = inside.find(clear) ?? inside[0] ?? middle(box);
   return { x: round(best.x), y: round(best.y) };
+}
+
+/** How far (px) off the square direction an arrow's tip can be and still snap to it. */
+const SQUARE_REACH = 12;
+
+export interface Square {
+  /** Where the arrow meets the box. */
+  foot: Point;
+  /** Straight out from that side, length 1. */
+  out: Point;
+}
+
+/**
+ * An arrow end at `p`, whose other end is stuck to the tilted box `id`: if it's
+ * nearly at right angles to one of the box's sides, where it is when exactly so.
+ */
+export function squareOff(d: Diagram, id: string | undefined, p: Point): (Square & { point: Point }) | null {
+  const box = d.items.find((i) => i.id === id);
+  if (!box || !isShape(box) || !box.angle) return null;
+  const c = center(box);
+  const v = sub(p, c);
+  for (const quarter of [0, 90, 180, 270]) {
+    const r = (box.angle + quarter) / DEG;
+    const out = { x: Math.cos(r), y: Math.sin(r) };
+    const foot = outlinePoint(box, add(c, out));
+    const beyond = dot(v, out) - length(sub(foot, c));
+    if (beyond < GRID || Math.abs(v.x * out.y - v.y * out.x) > SQUARE_REACH) continue;
+    // Lengths go in grid steps, so two forces are easy to make equal.
+    const point = add(foot, scale(out, Math.round(beyond / GRID) * GRID));
+    return { foot, out, point: { x: round(point.x), y: round(point.y) } };
+  }
+  return null;
 }

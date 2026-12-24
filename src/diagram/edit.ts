@@ -39,7 +39,7 @@ import {
   reorder,
   settle,
 } from "./ops";
-import { applySnap, snapOffer, straighten, tilted } from "./rest";
+import { applySnap, snapOffer, squareOff, straighten, tilted, type Square } from "./rest";
 import { GRID, alignTargets, snapAngle, snapBox, snapPoint, type Guide } from "./snap";
 
 export type Tool = "select" | ShapeType | LineType;
@@ -115,6 +115,8 @@ export interface EditState {
   marquee: Box | null;
   /** The shape a line end would stick to if let go now. */
   glueHint: string | null;
+  /** The dragged arrow is exactly at right angles to a tilted box's side. */
+  square: Square | null;
 }
 
 export const initialState: EditState = {
@@ -125,6 +127,7 @@ export const initialState: EditState = {
   guides: [],
   marquee: null,
   glueHint: null,
+  square: null,
 };
 
 export interface Result {
@@ -148,6 +151,7 @@ const idle = (s: EditState, patch: Partial<EditState> = {}): EditState => ({
   guides: [],
   marquee: null,
   glueHint: null,
+  square: null,
   ...patch,
 });
 
@@ -291,7 +295,7 @@ export function pointerMove(s: EditState, d: Diagram, p: Point, mods: Mods = {})
   }
   if (!g.moved && length(sub(p, g.start)) < 3) return { state: s };
   const gesture = { ...g, moved: true };
-  const state = { ...s, gesture, guides: [] as Guide[], glueHint: null as string | null };
+  const state = { ...s, gesture, guides: [] as Guide[], glueHint: null as string | null, square: null as Square | null };
   const delta = sub(p, g.start);
 
   switch (g.kind) {
@@ -327,11 +331,20 @@ export function pointerMove(s: EditState, d: Diagram, p: Point, mods: Mods = {})
       return { state: { ...state, preview: { ...d, items: [...d.items, newShape(g.type, g.id, { ...box, w: Math.max(box.w, 8), h: Math.max(box.h, 8) })] } } };
     }
     case "line": {
-      const { point, glue, guides } = placeEnd(d, p, g.start, mods, g.glue);
+      const { point, glue, guides, square } = placeEnd(d, p, g.start, mods, g.glue, g.type === "curve" ? "never" : "after glue");
       const line = newLine(g.type, g.id, toEnd(g.start, g.glue), toEnd(point, glue));
-      return { state: { ...state, guides, glueHint: glue ?? null, preview: settle({ ...d, items: [...d.items, line] }) } };
+      return { state: { ...state, guides, square, glueHint: glue ?? null, preview: settle({ ...d, items: [...d.items, line] }) } };
     }
     case "move": {
+      // Dragging a force moves only its tip, which squares up with a tilted body.
+      const force = g.ids.length === 1 ? d.items.find((i) => i.id === g.ids[0]) : undefined;
+      if (force && isLine(force) && force.attached && !force.b.glue && force.type !== "curve" && !mods.alt) {
+        const square = squareOff(d, force.a.glue, add(force.b, delta));
+        if (square) {
+          const b = square.point;
+          return { state: { ...state, square, preview: settle(mapItems(d, g.ids, (i) => ({ ...(i as Line), b }))) } };
+        }
+      }
       const moving = new Set(g.ids);
       const box = unionBoxes(d.items.filter((i) => moving.has(i.id)).map((i) => itemBox(d, i)));
       let { x: dx, y: dy } = delta;
@@ -383,14 +396,15 @@ export function pointerMove(s: EditState, d: Diagram, p: Point, mods: Mods = {})
       if (!line || !isLine(line)) return { state };
       const ends = lineEnds(d, line);
       const other = g.which === "a" ? "b" : "a";
-      const { point, glue, guides } = placeEnd(d, p, ends[other], mods, line[other].glue);
+      const order = line.type === "curve" ? "never" : line.attached && g.which === "b" ? "before glue" : "after glue";
+      const { point, glue, guides, square } = placeEnd(d, p, ends[other], mods, line[other].glue, order);
       const next = mapItems(d, [g.id], (i) => {
         const l = { ...(i as Line), [g.which]: toEnd(point, glue) };
         // A force whose foot is pulled off its body is an ordinary arrow.
         if (g.which === "a" && glue !== line.a.glue) delete l.attached;
         return l;
       });
-      return { state: { ...state, guides, glueHint: glue ?? null, preview: settle(next) } };
+      return { state: { ...state, guides, square, glueHint: glue ?? null, preview: settle(next) } };
     }
     case "corner": {
       const shape = d.items.find((i) => i.id === g.id);
@@ -418,18 +432,32 @@ export function pointerMove(s: EditState, d: Diagram, p: Point, mods: Mods = {})
   }
 }
 
-/** Where a dragged line end lands: stuck to a shape, on a 15° step, or snapped. */
-function placeEnd(d: Diagram, p: Point, from: Point, mods: Mods, otherGlue: string | undefined) {
-  const target = mods.alt ? null : glueTargetAt(d, p, otherGlue);
-  if (target) return { point: p, glue: target.id as string | undefined, guides: [] as Guide[] };
-  if (mods.shift) return { point: snapAngle(from, p), glue: undefined, guides: [] as Guide[] };
-  if (mods.alt) return { point: p, glue: undefined, guides: [] as Guide[] };
+/**
+ * Where a dragged line end lands: stuck to a shape, square to the tilted box at
+ * its other end, on a 15° step, or snapped. A force on a ramp has the ramp under
+ * its tip, so for forces square comes before sticking to a shape.
+ */
+function placeEnd(
+  d: Diagram,
+  p: Point,
+  from: Point,
+  mods: Mods,
+  otherGlue: string | undefined,
+  squareUp: "before glue" | "after glue" | "never",
+): { point: Point; glue?: string; guides: Guide[]; square: Square | null } {
+  const plain = { guides: [], square: null };
+  if (mods.alt) return { ...plain, point: p };
+  const square = squareUp === "never" || mods.shift ? null : squareOff(d, otherGlue, p);
+  if (square && squareUp === "before glue") return { ...plain, point: square.point, square };
+  const target = glueTargetAt(d, p, otherGlue);
+  if (target) return { ...plain, point: p, glue: target.id };
+  if (mods.shift) return { ...plain, point: snapAngle(from, p) };
+  if (square) return { ...plain, point: square.point, square };
   // The other end counts as something to line up with, for level and upright lines.
   const targets = alignTargets(d, new Set());
   targets.xs.push(from.x);
   targets.ys.push(from.y);
-  const snapped = snapPoint(p, targets);
-  return { point: snapped.point, glue: undefined, guides: snapped.guides };
+  return { ...plain, ...snapPoint(p, targets) };
 }
 
 export function pointerUp(s: EditState, d: Diagram): Result {

@@ -476,3 +476,27 @@ test("the Snap button lays a box on a slanted line, then offers to straighten it
   box = (await items(page))[1]!;
   expect(box.angle).toBeUndefined();
 });
+
+test("a force dragged nearly square to a tilted box snaps, with a right-angle mark while it's held", async ({ page }) => {
+  await openNote(page);
+  await insert(page);
+  await press(page, "l");
+  await drag(page, [80, 200], [400, 40]);
+  await press(page, "r");
+  await drag(page, [160, 40], [240, 88]);
+  await page.locator(".diagram__snap").click();
+  const box = (await items(page))[1]!;
+  const c = { x: box.x + box.w / 2, y: box.y + box.h / 2 };
+  const r = ((box.angle! - 90) * Math.PI) / 180;
+  const out = { x: Math.cos(r), y: Math.sin(r) };
+  await press(page, "a");
+  await page.mouse.move(...(await at(page, c.x, c.y)));
+  await page.mouse.down();
+  await page.mouse.move(...(await at(page, c.x + out.x * 80 + 6, c.y + out.y * 80 + 3)), { steps: 5 });
+  await expect(page.locator("[data-square]")).toHaveCount(1);
+  await page.mouse.up();
+  await expect(page.locator("[data-square]")).toHaveCount(0);
+  const arrow = (await items(page))[2]!;
+  const angle = (Math.atan2(arrow.b.y - arrow.a.y, arrow.b.x - arrow.a.x) * 180) / Math.PI;
+  expect(angle).toBeCloseTo(box.angle! - 90, 0);
+});

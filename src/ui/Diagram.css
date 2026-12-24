@@ -93,6 +93,18 @@
   stroke-width: 0.75;
 }
 
+.dgm__side {
+  fill: none;
+  stroke: var(--horse-brand);
+  stroke-width: 2.5;
+}
+.dgm__square {
+  fill: var(--horse-brand);
+  fill-opacity: 0.35;
+  stroke: var(--horse-brand);
+  stroke-width: 1.5;
+}
+
 .diagram__hint {
   position: absolute;
   inset: 0;
@@ -236,6 +248,8 @@
   .dgm__outline,
   .dgm__handle,
   .dgm__guide,
+  .dgm__square,
+  .dgm__side,
   .dgm__glue,
   .dgm__marquee,
   .dgm__draft,
