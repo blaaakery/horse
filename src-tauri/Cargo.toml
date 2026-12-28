@@ -1,8 +1,9 @@
 [package]
 name = "horse"
-version = "0.1.0"
+version = "1.0.0"
 description = "A macOS note-taking app where math is as fast to type as text"
-authors = []
+repository = "https://github.com/blaaakery/horse"
+publish = false
 edition = "2024"
 
 # See more keys and their definitions at https://doc.rust-lang.org/cargo/reference/manifest.html

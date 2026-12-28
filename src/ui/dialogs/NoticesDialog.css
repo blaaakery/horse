@@ -1,0 +1,12 @@
+.notices {
+  height: 420px;
+  margin: 0;
+  overflow: auto;
+  font-family: var(--horse-mono);
+  font-size: 11px;
+  line-height: 1.45;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  user-select: text;
+  -webkit-user-select: text;
+}

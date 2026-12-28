@@ -134,3 +134,23 @@ test("after a dialog closes, typing goes straight into the page", async ({ page 
   await keys(page, "s");
   await expect(page.locator(".note")).toHaveText("words");
 });
+
+test("Help shows the third-party notices, and its web pages open outside horse", async ({ page }) => {
+  await page.addInitScript(() => {
+    window.open = (url) => {
+      document.documentElement.dataset.opened = String(url);
+      return null;
+    };
+  });
+  await openNote(page);
+  await menu(page, "help.notices");
+  const notices = page.getByLabel("Third-party notices", { exact: true });
+  await expect(notices).toContainText("SIL OPEN FONT LICENSE");
+  await expect(notices).toContainText("mathlive");
+  await press(page, "Escape");
+  await expect(notices).toHaveCount(0);
+  await menu(page, "help.newVersions");
+  await expect(page.locator("html")).toHaveAttribute("data-opened", "https://github.com/blaaakery/horse/releases");
+  await menu(page, "help.report");
+  await expect(page.locator("html")).toHaveAttribute("data-opened", "https://github.com/blaaakery/horse/issues");
+});

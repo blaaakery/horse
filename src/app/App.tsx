@@ -31,6 +31,7 @@ import { Modal } from "../ui/Modal";
 import { CharacterDialog } from "../ui/dialogs/CharacterDialog";
 import { CommentDialog } from "../ui/dialogs/CommentDialog";
 import { HelpDialog } from "../ui/dialogs/HelpDialog";
+import { NoticesDialog } from "../ui/dialogs/NoticesDialog";
 import { LinkDialog } from "../ui/dialogs/LinkDialog";
 import { PageStyleDialog } from "../ui/dialogs/PageStyleDialog";
 import { ParagraphDialog } from "../ui/dialogs/ParagraphDialog";
@@ -58,7 +59,9 @@ import {
   showView,
   type LayoutPrefs,
 } from "./layoutPrefs";
+import { ISSUES_URL, RELEASES_URL } from "./links";
 import type { AppCommandId } from "./menuSpec";
+import { openLink } from "./openLink";
 import { useAppMenu } from "./useAppMenu";
 import { useDocument } from "./useDocument";
 import { useOpenedFiles } from "./useOpenedFiles";
@@ -89,6 +92,7 @@ type DialogId =
   | "pageStyle"
   | "templates"
   | "saveTemplate"
+  | "notices"
   | "notice";
 
 export function App() {
@@ -293,6 +297,12 @@ export function App() {
         return setDialog("wordCount");
       case "help.shortcuts":
         return setDialog("shortcuts");
+      case "help.newVersions":
+        return void openLink(RELEASES_URL).catch(failed("Opening the page"));
+      case "help.report":
+        return void openLink(ISSUES_URL).catch(failed("Opening the page"));
+      case "help.notices":
+        return setDialog("notices");
       case "help.guide":
         return setDialog("help");
       case "insert.specialCharacter":
@@ -467,6 +477,7 @@ export function App() {
       {editor && dialog === "saveTemplate" && (
         <SaveTemplateDialog content={editor.getJSON()} symbols={noteSymbols.getSnapshot()} noteName={note.state.name} onClose={closeDialog} />
       )}
+      {dialog === "notices" && <NoticesDialog onClose={closeDialog} />}
       {dialog === "notice" && (
         <Modal title="horse" onClose={closeDialog}>
           <p className="modal__note">{notice}</p>

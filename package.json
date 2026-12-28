@@ -1,7 +1,7 @@
 {
   "name": "horse",
   "private": true,
-  "version": "0.1.0",
+  "version": "1.0.0",
   "type": "module",
   "scripts": {
     "dev": "vite",
@@ -12,6 +12,8 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "test:e2e": "playwright test",
+    "notices": "node scripts/third-party-notices.mjs",
+    "dmg": "bash scripts/build-dmg.sh",
     "lint": "eslint . && tsc --noEmit"
   },
   "dependencies": {
@@ -52,5 +54,10 @@
     "vite": "^8.0.16",
     "vitest": "^5.1.2"
   },
-  "description": "A macOS note-taking app where math is as fast to type as text"
+  "description": "A macOS note-taking app where math is as fast to type as text",
+  "homepage": "https://github.com/blaaakery/horse",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/blaaakery/horse.git"
+  }
 }

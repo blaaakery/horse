@@ -68,7 +68,10 @@ export type AppCommandId =
   | "math.toScratch"
   | "tools.focusTimer"
   | "help.guide"
-  | "help.shortcuts";
+  | "help.shortcuts"
+  | "help.newVersions"
+  | "help.report"
+  | "help.notices";
 
 export type MenuEntry =
   | { type: "action"; action: ActionId } // label and shortcut come from ACTIONS
@@ -313,6 +316,12 @@ export const MENU: TopMenu[] = [
       command("help.guide", "horse Help"),
       command("math.dictionary", "Math Input Guide"),
       command("help.shortcuts", "Keyboard Shortcuts"),
+      sep,
+      // These two open a page in your browser; horse itself never goes online.
+      command("help.newVersions", "Look for a New Version"),
+      command("help.report", "Report a Problem"),
+      sep,
+      command("help.notices", "Third-Party Notices"),
     ],
   },
 ];

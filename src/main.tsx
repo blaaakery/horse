@@ -16,6 +16,7 @@ import "@fontsource/tinos/700.css";
 import "@fontsource/tinos/700-italic.css";
 import ReactDOM from "react-dom/client";
 import { App } from "./app/App";
+import { CrashScreen } from "./ui/CrashScreen";
 import "./ui/print.css";
 import { installTokens } from "./theme/tokens";
 import { applyTheme, browserStorage, loadTheme } from "./theme/theme";
@@ -26,6 +27,8 @@ applyTheme(loadTheme(browserStorage()));
 
 ReactDOM.createRoot(document.getElementById("root") as HTMLElement).render(
   <React.StrictMode>
-    <App />
+    <CrashScreen>
+      <App />
+    </CrashScreen>
   </React.StrictMode>,
 );

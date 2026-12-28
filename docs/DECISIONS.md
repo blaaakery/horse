@@ -347,3 +347,13 @@ While the caret is inside part of a formula (under a vector's arrow, in a unit, 
 - **Why:** nothing showed whether the next letter would go inside the vector or unit, or after it.
 - It's drawn from the caret's place in the formula after each redraw, not by the slot tracker, so it also works in formulas typed earlier.
 - **Trade-off:** an integrand isn't a separate part in the LaTeX, so it's only boxed while you fill in a new integral.
+
+## D-078: What the first public version is (decided 2026-12-24)
+Version 1.0.0, as a disk image on GitHub Releases. `docs/RELEASING.md` has the steps.
+
+- **horse never goes online by itself.** Help ▸ Look for a New Version and Report a Problem open GitHub in your browser. **Trade-off:** nobody is told about an update; they have to look.
+- **The window has a content security policy** (`tauri.conf.json`): only horse's own code runs, and it can't connect to other servers. Inline styles are allowed because the editor and MathLive need them. Web addresses are allowed for pictures only, because a picture pasted from a web page keeps its address.
+- **macOS 13.3 or later**, the first with a web view that knows every feature horse's styles and code use (Safari 16.4). It has only been tried on the version it's built on.
+- **If horse breaks while drawing**, it says so and offers to start again, instead of leaving an empty window.
+- **Third-party licenses** are collected by `npm run notices` and shown under Help.
+- **Not signed by Apple yet**: that needs a paid developer account, so the first launch takes a trip to System Settings.

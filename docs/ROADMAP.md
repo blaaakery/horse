@@ -83,5 +83,12 @@ The window from `Bench.dc.html` in the redesign canvas: the page on the left, th
 - **Templates and your own commands** (D-059, D-060).
 - **Files and the barn** (D-061 to D-065): saves that can't destroy a note, deleting to the Trash, page miniatures, search, "pick up where you left off", and opening .horse files from Finder.
 
+## Milestone 9: Public release (D-078)
+- One version number, a signed disk image, a security policy, a crash screen, license notices and Help links. (Done 2026-12-24.)
+- A README for people who want to use horse, `CHANGELOG.md`, `docs/RELEASING.md`, and GitHub workflows for tests and releases. (Done 2026-12-24.)
+- Left: choosing a license for horse itself, publishing the release, and signing with an Apple Developer certificate.
+
+**Done when:** someone else can download horse from GitHub, open it and write a note.
+
 ## Later
 Sync (or simply pointing horse at an iCloud Drive folder), logarithmic axes on graphs, grouping shapes and turning them by hand in diagrams, true pagination.
