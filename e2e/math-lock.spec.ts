@@ -100,8 +100,9 @@ test("typing in text while it's on starts a formula with that key", async ({ pag
   await expect(lockButton(page)).toHaveAttribute("aria-pressed", "true");
   await press(page, "Space");
   await keys(page, "y");
-  expect(await mode(page)).toBe("Math Mode");
-  expect(await doc(page)).toEqual(["so  {y}"]);
+  // The formula opens over a few frames, which a busy computer can stretch out.
+  await expect.poll(() => mode(page)).toBe("Math Mode");
+  await expect.poll(() => doc(page)).toEqual(["so  {y}"]);
 });
 
 test("⌘M gets you out and turns the lock off", async ({ page }) => {

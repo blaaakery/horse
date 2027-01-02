@@ -75,114 +75,161 @@ await until("the installed app", () => existsSync(horse));
 passed("installs without administrator rights");
 must(powershell(`(Get-ItemProperty 'HKCU:\\Software\\Classes\\.horse').'(default)'`) !== "", ".horse files belong to horse");
 
-const env = { ...process.env, WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS: "--remote-debugging-port=9222" };
+// Playwright talks to the web view through its debugging port. WebView2 takes
+// that from the environment, or from a policy when it runs as administrator
+// (GitHub's machines do).
+const debug = "--remote-debugging-port=9222 --remote-allow-origins=*";
+const policy = "Software\\Policies\\Microsoft\\Edge\\WebView2\\AdditionalBrowserArguments";
+for (const root of ["HKLM", "HKCU"]) {
+  try {
+    execFileSync("reg", ["add", `${root}\\${policy}`, "/v", "horse.exe", "/t", "REG_SZ", "/d", debug, "/f"], { stdio: "ignore" });
+  } catch {
+    console.log(`note  couldn't set the ${root} policy`);
+  }
+}
+const env = { ...process.env, WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS: debug };
 const app = spawn(horse, [], { env, stdio: "inherit" });
 let ended = false;
 app.on("exit", () => (ended = true));
+
+// Each part runs even if one before it failed, so one run finds as much as it can.
+const failures = [];
+async function part(what, run) {
+  try {
+    await run();
+  } catch (err) {
+    failures.push(what);
+    console.log(`FAIL  ${what}\n      ${err.message.split("\n").slice(0, 12).join("\n      ")}`);
+    try {
+      screenshot(`failed-${failures.length}`);
+    } catch {
+      // The real error matters more.
+    }
+  }
+}
+
 let browser;
 try {
+  let refusal = "";
   browser = await until("the web view", () => {
     if (ended) throw new Error("horse closed right after starting");
-    return chromium.connectOverCDP("http://127.0.0.1:9222").catch(() => null);
-  }, 60_000);
+    return chromium.connectOverCDP("http://127.0.0.1:9222").catch((err) => {
+      refusal = err.message;
+      return null;
+    });
+  }, 40_000).catch((err) => {
+    console.log(refusal);
+    console.log(powershell("Get-CimInstance Win32_Process -Filter \"Name='msedgewebview2.exe'\" | ForEach-Object { $_.CommandLine } | Select-Object -First 1"));
+    throw err;
+  });
   const page = await until("the page", () => browser.contexts()[0]?.pages()[0]);
   const problems = [];
   page.on("pageerror", (e) => problems.push(String(e)));
   page.on("console", (m) => m.type() === "error" && problems.push(m.text()));
+  page.setDefaultTimeout(15_000);
   await page.locator(".app").waitFor();
   passed("opens");
-  const invoke = (command, args, options) =>
-    page.evaluate(([c, a, o]) => window.__TAURI_INTERNALS__.invoke(c, a instanceof Array ? new Uint8Array(a) : a, o), [command, args, options]);
+  const invoke = (command, args) =>
+    page.evaluate(([c, a]) => window.__TAURI_INTERNALS__.invoke(c, a instanceof Array ? new Uint8Array(a) : a), [command, args]);
   const title = () => powershell(`(Get-Process horse | Where-Object MainWindowTitle | Select-Object -First 1).MainWindowTitle`);
-
-  // Typing, with a formula, and the quiet save.
-  await page.keyboard.press("Control+n");
-  await page.locator(".note").click();
-  await page.keyboard.press("Control+b");
-  await page.keyboard.type("Orbits", { delay: 40 });
-  await page.keyboard.press("Control+b");
-  await page.keyboard.type(" and $", { delay: 40 });
-  await page.locator("math-field:focus").waitFor();
-  await page.keyboard.type("int", { delay: 40 });
-  await wait(400);
-  await page.keyboard.press("Tab");
-  await wait(400);
-  must((await page.locator(".note strong").textContent()) === "Orbits", "Ctrl+B is bold");
-  must((await page.locator("math-field").first().evaluate((m) => m.value)).includes("\\int"), "int and Tab make an integral");
-  await page.keyboard.press("Control+m");
   const documents = powershell("[Environment]::GetFolderPath('MyDocuments')");
   const draft = join(documents, "horse", "Untitled.horse");
-  await until("the note to save itself", () => existsSync(draft) && statSync(draft).size > 0);
-  passed("saves itself in Documents\\horse");
-  await wait(1000);
-  screenshot("1-note");
 
-  // Saving over a file, as every later save does.
-  const before = statSync(draft).mtimeMs;
-  await page.keyboard.type(" more", { delay: 40 });
-  await until("the second save", () => statSync(draft).mtimeMs > before);
-  must(readdirSync(join(documents, "horse")).every((f) => !f.startsWith(".horse-saving")), "saves again and leaves nothing behind");
+  await part("typing", async () => {
+    await page.keyboard.press("Control+n");
+    await page.locator(".note").click();
+    await page.keyboard.press("Control+b");
+    await page.keyboard.type("Orbits", { delay: 40 });
+    await page.keyboard.press("Control+b");
+    await page.keyboard.type(" and $", { delay: 40 });
+    await page.locator("math-field:focus").waitFor();
+    await page.keyboard.type("int", { delay: 40 });
+    await wait(400);
+    await page.keyboard.press("Tab");
+    await wait(400);
+    must((await page.locator(".note strong").textContent()) === "Orbits", "Ctrl+B is bold");
+    must((await page.locator("math-field").first().evaluate((m) => m.value)).includes("\\int"), "int and Tab make an integral");
+    await page.keyboard.press("Control+m");
+  });
 
-  // PDF.
-  const pdf = join(work, "Orbits é.pdf");
-  await invoke("export_pdf", { path: pdf, page: { width: 612, height: 792, margin: 72 } });
-  const bytes = readFileSync(pdf);
-  must(bytes.subarray(0, 5).toString() === "%PDF-" && bytes.length > 5000, `exports a PDF (${bytes.length} bytes)`);
-  must(/\/MediaBox\s*\[\s*0 0 612(\.0+)? 792(\.0+)?\s*\]/.test(bytes.toString("latin1")), "the PDF is US Letter");
-  copyFileSync(pdf, join(shots, "export.pdf"));
+  await part("saving", async () => {
+    await until("the note to save itself", () => existsSync(draft) && statSync(draft).size > 0);
+    passed("saves itself in Documents\\horse");
+    await wait(1000);
+    screenshot("1-note");
+    // Saving over a file, as every later save does.
+    const before = statSync(draft).mtimeMs;
+    await page.keyboard.type(" more", { delay: 40 });
+    await until("the second save", () => statSync(draft).mtimeMs > before);
+    must(readdirSync(join(documents, "horse")).every((f) => !f.startsWith(".horse-saving")), "saves again and leaves nothing behind");
+  });
 
-  // Clipboard.
-  await invoke("copy_text", { text: "E = mc² θ" });
-  must(powershell("[Console]::OutputEncoding = [Text.Encoding]::UTF8; Get-Clipboard") === "E = mc² θ", "copies text");
-  await invoke("copy_png", [...tinyPng()]);
-  const size = powershell("Add-Type -AssemblyName System.Windows.Forms; $i = [System.Windows.Forms.Clipboard]::GetImage(); \"$($i.Width)x$($i.Height)\"");
-  must(size === "2x2", "copies a picture");
+  await part("PDF", async () => {
+    const pdf = join(work, "Orbits é.pdf");
+    await invoke("export_pdf", { path: pdf, page: { width: 612, height: 792, margin: 72 } });
+    const bytes = readFileSync(pdf);
+    copyFileSync(pdf, join(shots, "export.pdf"));
+    must(bytes.subarray(0, 5).toString() === "%PDF-" && bytes.length > 5000, `exports a PDF (${bytes.length} bytes)`);
+    must(/\/MediaBox\s*\[\s*0 0 612(\.0+)? 792(\.0+)?\s*\]/.test(bytes.toString("latin1")), "the PDF is US Letter");
+  });
 
-  // A note opened from Explorer goes to the horse that's already running.
+  await part("clipboard", async () => {
+    await invoke("copy_text", { text: "E = mc² θ" });
+    must(powershell("[Console]::OutputEncoding = [Text.Encoding]::UTF8; Get-Clipboard") === "E = mc² θ", "copies text");
+    await invoke("copy_png", [...tinyPng()]);
+    const size = powershell("Add-Type -AssemblyName System.Windows.Forms; $i = [System.Windows.Forms.Clipboard]::GetImage(); \"$($i.Width)x$($i.Height)\"");
+    must(size === "2x2", "copies a picture");
+  });
+
   const other = join(work, "From Explorer.horse");
-  copyFileSync(draft, other);
-  const second = spawn(horse, [other], { stdio: "ignore" });
-  await until("the second horse to step aside", () => second.exitCode !== null);
-  await until("the note to open", () => title().includes("From Explorer"));
-  passed("opens a note from Explorer in the same window");
+  await part("opening from Explorer", async () => {
+    copyFileSync(draft, other);
+    const second = spawn(horse, [other], { stdio: "ignore" });
+    await until("the second horse to step aside", () => second.exitCode !== null);
+    await until("the note to open", () => title().includes("From Explorer"));
+    passed("opens a note from Explorer in the horse that's already running");
+  });
 
-  // The barn and the Recycle Bin.
-  await page.keyboard.press("Control+Shift+o");
-  await page.locator(".start").waitFor();
-  await page.locator(".card", { hasText: "Untitled" }).first().waitFor();
-  await wait(500);
-  screenshot("2-barn");
-  await invoke("trash_item", { path: draft });
-  must(!existsSync(draft), "moves a note to the Recycle Bin");
-  const refused = await invoke("trash_item", { path: other }).then(() => false, () => true);
-  must(refused && existsSync(other), "won't delete anything outside Documents\\horse");
-  await page.keyboard.press("Escape");
+  await part("the barn and the Recycle Bin", async () => {
+    await page.keyboard.press("Control+Shift+o");
+    await page.locator(".start").waitFor();
+    await page.locator(".card", { hasText: "Untitled" }).first().waitFor();
+    await wait(500);
+    screenshot("2-barn");
+    await invoke("trash_item", { path: draft });
+    must(!existsSync(draft), "moves a note to the Recycle Bin");
+    const refused = await invoke("trash_item", { path: other }).then(() => false, () => true);
+    must(refused && existsSync(other), "won't delete anything outside Documents\\horse");
+    await page.keyboard.press("Escape");
+  });
 
-  // Focus mode takes the menu bar away and brings it back.
-  const inner = () => page.evaluate(() => window.innerHeight);
-  const normal = await inner();
-  await page.keyboard.press("F11");
-  await until("full screen", async () => (await inner()) > normal);
-  await wait(800);
-  screenshot("3-focus");
-  await page.keyboard.press("F11");
-  await until("the window to come back", async () => (await inner()) === normal);
-  passed("full screen and back");
+  await part("full screen", async () => {
+    const inner = () => page.evaluate(() => window.innerHeight);
+    const normal = await inner();
+    await page.keyboard.press("F11");
+    await until("full screen", async () => (await inner()) > normal);
+    await wait(800);
+    screenshot("3-focus");
+    await page.keyboard.press("F11");
+    await until("the window to come back", async () => (await inner()) === normal);
+    passed("full screen and back");
+  });
 
-  // Closing: everything is saved, so nothing is asked.
-  must(problems.length === 0, `no errors in the page${problems.map((p) => `\n      ${p}`).join("")}`);
-  await page.keyboard.press("Control+q").catch(() => undefined);
-  await until("horse to close", () => ended);
-  passed("Ctrl+Q closes it");
+  await part("errors", () => must(problems.length === 0, `no errors in the page${problems.map((p) => `\n      ${p}`).join("")}`));
+
+  // Everything is saved, so nothing is asked.
+  await part("closing", async () => {
+    await page.keyboard.press("Control+q").catch(() => undefined);
+    await until("horse to close", () => ended);
+    passed("Ctrl+Q closes it");
+  });
 } catch (err) {
-  try {
-    screenshot("failed");
-  } catch {
-    // The real error matters more.
-  }
-  throw err;
+  failures.push("the whole check");
+  console.log(err);
+  screenshot("failed");
 } finally {
   await browser?.close().catch(() => undefined);
   if (!ended) app.kill();
 }
-process.exit(0);
+console.log(failures.length ? `\nFailed: ${failures.join(", ")}` : "\nAll of it works.");
+process.exit(failures.length ? 1 : 0);
