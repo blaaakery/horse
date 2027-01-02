@@ -2,6 +2,7 @@
 // need: a label for menus and tooltips (⌘⇧X) and a ProseMirror key ("Mod-Shift-x").
 import { Extension } from "@tiptap/core";
 import { ACTIONS, type EditorAction } from "./actions";
+import { isMac } from "../platform";
 
 const KEY_SYMBOLS: Record<string, string> = {
   BracketLeft: "[",
@@ -29,9 +30,20 @@ function keyChar(key: string): string {
   return KEY_SYMBOLS[key] ?? key;
 }
 
-/** "CmdOrCtrl+Shift+X" -> "⌘⇧X", in the Mac's standard order ⌃⌥⇧⌘. */
-export function formatAccelerator(accel: string): string {
+/**
+ * "CmdOrCtrl+Shift+X" -> "⇧⌘X" on a Mac, in its standard order ⌃⌥⇧⌘, and
+ * "Ctrl+Shift+X" on Windows.
+ */
+export function formatAccelerator(accel: string, mac = isMac): string {
   const { mods, key } = parse(accel);
+  if (!mac) {
+    const names = [
+      /ctrl|control|cmd/.test([...mods].join(" ")) && "Ctrl",
+      (mods.has("alt") || mods.has("option")) && "Alt",
+      mods.has("shift") && "Shift",
+    ];
+    return [...names.filter(Boolean), keyChar(key)].join("+");
+  }
   let out = "";
   if (mods.has("ctrl") || mods.has("control")) out += "⌃";
   if (mods.has("alt") || mods.has("option")) out += "⌥";
@@ -50,6 +62,20 @@ export function toProseMirrorKey(accel: string): string {
   if (mods.has("shift")) out.push("Shift");
   out.push(keyChar(key).toLowerCase());
   return out.join("-");
+}
+
+/** Does this key press mean `accel`? (Windows, where the web page catches the menu's shortcuts itself.) */
+export function matchesAccelerator(accel: string, e: KeyboardEvent): boolean {
+  // AltGr types letters like ś and ć, and reports itself as Ctrl+Alt.
+  if (e.metaKey || e.getModifierState("AltGraph")) return false;
+  const { mods, key } = parse(accel);
+  const ctrl = mods.has("cmdorctrl") || mods.has("ctrl");
+  if (e.ctrlKey !== ctrl || e.altKey !== mods.has("alt")) return false;
+  // Zooming in is "Ctrl and +", which needs Shift on most keyboards.
+  if (key === "Equal" && (e.key === "+" || e.key === "=")) return true;
+  if (e.shiftKey !== mods.has("shift")) return false;
+  // By letter, so it follows the keyboard's layout; by place for digits and signs, which Shift changes.
+  return e.key.toLowerCase() === keyChar(key).toLowerCase() || e.code === key;
 }
 
 /** The tooltip text for a toolbar button: "Bold (⌘B)". */

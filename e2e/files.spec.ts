@@ -25,7 +25,7 @@ test("Save writes a .horse file with the note in it, and clears the dot", async 
   await openMath(page);
   await keys(page, "x^2");
   const download = page.waitForEvent("download");
-  await press(page, "Meta+s");
+  await press(page, "ControlOrMeta+s");
   const file = await download;
   expect(file.suggestedFilename()).toBe("Untitled.horse");
   await expect(page).toHaveTitle("Untitled — horse");
@@ -43,7 +43,7 @@ test("Open brings a saved note back, formulas included, with no dot and nothing 
   await openDisplay(page);
   await keys(page, "E=-GMm/2a");
   const download = page.waitForEvent("download");
-  await press(page, "Meta+s");
+  await press(page, "ControlOrMeta+s");
   const saved = await (await download).path();
 
   // Change the note, then open the saved one over it.
@@ -53,7 +53,7 @@ test("Open brings a saved note back, formulas included, with no dot and nothing 
   page.once("dialog", (d) => void d.accept()); // "Save changes?" → this is the unsaved-changes question
   const download2 = page.waitForEvent("download"); // accepting it saves first
   const chooser = page.waitForEvent("filechooser");
-  await press(page, "Meta+o");
+  await press(page, "ControlOrMeta+o");
   await download2;
   await (await chooser).setFiles(saved);
   await page.waitForTimeout(600);
@@ -61,7 +61,7 @@ test("Open brings a saved note back, formulas included, with no dot and nothing 
   expect(await doc(page)).toEqual(["Orbits", "[display]{E=-\\frac{GMm}{2a}}", ""]); // the editor keeps an empty line below a formula
   await expect(page).toHaveTitle(/^[^●].* — horse$/); // takes the file's name (a random one here), and no dot
   await page.locator(".note").click();
-  await press(page, "Meta+z"); // Undo must not empty the note you just opened
+  await press(page, "ControlOrMeta+z"); // Undo must not empty the note you just opened
   expect((await doc(page))[0]).toBe("Orbits");
 });
 
@@ -71,7 +71,7 @@ test("a file that isn't a note shows a plain message and keeps what you had", as
   page.once("dialog", (d) => void d.accept()); // the unsaved-changes question
   const chooser = page.waitForEvent("filechooser");
   const download = page.waitForEvent("download");
-  await press(page, "Meta+o");
+  await press(page, "ControlOrMeta+o");
   await download; // the "save first" step
   const alert = page.waitForEvent("dialog");
   await (await chooser).setFiles({ name: "junk.horse", mimeType: "application/zip", buffer: Buffer.from("not a zip") });

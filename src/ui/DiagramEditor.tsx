@@ -30,6 +30,7 @@ import { applySnap, buttonSpot, snapOffer, tilted, type Square } from "../diagra
 import { diagramSize } from "../diagram/svg";
 import { DiagramLabel } from "./DiagramLabel";
 import { DiagramView, pointList, spotStyle } from "./DiagramView";
+import { isMac, mod } from "../platform";
 
 /** ⌘C in one diagram, ⌘V in another: kept here, not on the system clipboard. */
 const clipboard: Item[] = [];
@@ -266,10 +267,11 @@ export function DiagramEditor(props: {
   const keyDown = (e: KeyboardEvent) => {
     if (e.target !== surface.current) return; // a label box has its own keys
     if (!editing) return;
-    if (e.metaKey && e.key.toLowerCase() === "z" && now.current.gesture?.kind !== "polygon") {
+    const redoKey = !isMac && e.key.toLowerCase() === "y"; // Ctrl+Y
+    if (mod(e) && (redoKey || e.key.toLowerCase() === "z") && now.current.gesture?.kind !== "polygon") {
       e.preventDefault();
       e.stopPropagation();
-      props.onUndo(e.shiftKey);
+      props.onUndo(e.shiftKey || redoKey);
       return;
     }
     const r = keyPress(

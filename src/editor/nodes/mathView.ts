@@ -19,6 +19,7 @@ import { attachMathInput } from "../../math/mathInput";
 import { createMathField, focusMathField, type MathfieldElement } from "../../math/mathlive";
 import type { ActiveMathField, LeaveDirection, ModeStore } from "../mathMode";
 import { numberButton } from "./numberButton";
+import { mod, onlyMod } from "../../platform";
 
 export type MathKind = "inline" | "display";
 
@@ -380,12 +381,12 @@ export function createMathNodeView(kind: MathKind, modes: ModeStore): NodeViewRe
         const bare = !e.metaKey && !e.ctrlKey && !e.altKey;
         if (kind === "inline" && e.key === "$" && bare && mf.value === "") return toDisplay();
         // ⌘⇧N numbers this equation (ProseMirror's keymap never sees keys typed here).
-        if (e.key.toLowerCase() === "n" && e.metaKey && e.shiftKey && !e.ctrlKey && !e.altKey) {
+        if (e.key.toLowerCase() === "n" && onlyMod(e) && e.shiftKey) {
           editor.commands.toggleEquationNumber();
           return true;
         }
         // ⌘↵: the next line of a derivation, starting from a copy of this one (D-031).
-        if (e.key === "Enter" && e.metaKey && !e.shiftKey && !e.altKey) {
+        if (e.key === "Enter" && mod(e) && !e.shiftKey && !e.altKey) {
           if (mf.value.trim() !== "") newLine(mf.value);
           return true;
         }

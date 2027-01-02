@@ -23,7 +23,7 @@ test("the four panels are there, and fold", async ({ page }) => {
 test("Character follows the caret and B makes text bold, keeping the caret in the page", async ({ page }) => {
   await openNote(page);
   await keys(page, "hello");
-  await press(page, "Meta+a");
+  await press(page, "ControlOrMeta+a");
   await deck(page).getByRole("button", { name: "Bold" }).click();
   await expect(page.locator(".note strong")).toHaveText("hello");
   await expect(deck(page).getByRole("button", { name: "Bold" })).toHaveAttribute("aria-pressed", "true");

@@ -22,11 +22,11 @@ async function writeNote(page: Page): Promise<void> {
   await keys(page, "Half is ");
   await openMath(page);
   await keys(page, "1/2");
-  await press(page, "Meta+m");
+  await press(page, "ControlOrMeta+m");
   await keys(page, " and ");
   await openMath(page);
   await keys(page, "y=x^2");
-  await press(page, "Meta+m");
+  await press(page, "ControlOrMeta+m");
 }
 
 test("Word: a .docx with real equations", async ({ page }) => {

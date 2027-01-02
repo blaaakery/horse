@@ -87,7 +87,7 @@ test("text works like unit, and what follows the group is normal math again", as
 
 test("test case 6: Cmd+M in Math Mode leaves with the cursor after the field", async ({ page }) => {
   await keys(page, "x");
-  await press(page, "Meta+m");
+  await press(page, "ControlOrMeta+m");
   expect(await mode(page)).toBe("Text Mode");
   await expect(page.getByRole("button", { name: "Math Lock" })).toHaveAttribute("aria-pressed", "false");
   await keys(page, "z");

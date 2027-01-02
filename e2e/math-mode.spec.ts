@@ -32,10 +32,10 @@ test("$$ after text stays inline", async ({ page }) => {
 });
 
 test("Cmd+M in Text Mode makes a field; in Math Mode it leaves with the caret after it", async ({ page }) => {
-  await press(page, "Meta+m");
+  await press(page, "ControlOrMeta+m");
   expect(await mode(page)).toBe("Math Mode");
   await keys(page, "x");
-  await press(page, "Meta+m");
+  await press(page, "ControlOrMeta+m");
   expect(await mode(page)).toBe("Text Mode");
   await keys(page, "z");
   expect(await doc(page)).toEqual(["{x}z"]);

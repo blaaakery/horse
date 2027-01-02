@@ -77,13 +77,13 @@ test("drawing a box snaps to the grid, and each gesture is one undo step", async
   // Move it straight away, well within ProseMirror's grouping time.
   await drag(page, [128, 68], [328, 68]);
   expect((await items(page))[0].x).toBe(280);
-  await press(page, "Meta+z");
+  await press(page, "ControlOrMeta+z");
   expect((await items(page))[0].x).toBe(80);
   await expect(surface(page)).toBeFocused();
-  await press(page, "Meta+z");
+  await press(page, "ControlOrMeta+z");
   expect(await items(page)).toEqual([]);
-  await press(page, "Meta+Shift+z");
-  await press(page, "Meta+Shift+z");
+  await press(page, "ControlOrMeta+Shift+z");
+  await press(page, "ControlOrMeta+Shift+z");
   expect((await items(page))[0].x).toBe(280);
   await expect(page.locator(".diagram--editing")).toBeVisible();
 });
@@ -125,18 +125,18 @@ test("marquee, shift-click, nudge, duplicate, copy, cut, paste, select all, orde
   expect((await items(page)).map((i) => i.x)).toEqual([90, 250]);
   await press(page, "ArrowDown");
   expect((await items(page)).map((i) => i.y)).toEqual([41, 41]);
-  await press(page, "Meta+d");
+  await press(page, "ControlOrMeta+d");
   expect(await items(page)).toHaveLength(4);
   await press(page, "Delete");
   expect(await items(page)).toHaveLength(2);
   await expect(page.locator(".diagram-block")).toHaveCount(1); // shapes went, not the block
-  await press(page, "Meta+a");
-  await press(page, "Meta+c");
-  await press(page, "Meta+v");
+  await press(page, "ControlOrMeta+a");
+  await press(page, "ControlOrMeta+c");
+  await press(page, "ControlOrMeta+v");
   expect(await items(page)).toHaveLength(4);
-  await press(page, "Meta+x");
+  await press(page, "ControlOrMeta+x");
   expect(await items(page)).toHaveLength(2);
-  await press(page, "Meta+v");
+  await press(page, "ControlOrMeta+v");
   expect(await items(page)).toHaveLength(4);
   await press(page, "Escape");
   await click(page, 100, 50);
@@ -188,7 +188,7 @@ test("typing with a shape selected labels it; math labels use a real field", asy
   await press(page, "Enter");
   expect((await items(page))[0].label).toBe("Block m $\\vec{F}$");
   await expect(page.locator(".dgm__label .formula")).toBeVisible();
-  await press(page, "Meta+z");
+  await press(page, "ControlOrMeta+z");
   expect((await items(page))[0].label).toBe("Block m");
 });
 
@@ -344,9 +344,9 @@ test("copy and paste of the whole block, and damaged data still opens", async ({
   await box(page);
   await page.getByRole("button", { name: "Done" }).click();
   await click(page, 500, 100);
-  await press(page, "Meta+c");
+  await press(page, "ControlOrMeta+c");
   await page.locator(".note p").last().click();
-  await press(page, "Meta+v");
+  await press(page, "ControlOrMeta+v");
   await expect(page.locator(".diagram-block")).toHaveCount(2);
   expect(await items(page, 1)).toEqual(await items(page, 0));
 
@@ -427,8 +427,8 @@ test("a polygon is clicked out, closes on its first corner, and is one undo step
   await expect(page.locator(".dgm__svg [data-item='polygon'] polygon")).toHaveCount(1);
   await drag(page, [320, 80], [320, 40]);
   expect((await items(page))[0]).toMatchObject({ y: 40, h: 160 });
-  await press(page, "Meta+z");
-  await press(page, "Meta+z");
+  await press(page, "ControlOrMeta+z");
+  await press(page, "ControlOrMeta+z");
   expect(await items(page)).toHaveLength(0);
 });
 
@@ -468,7 +468,7 @@ test("the Snap button lays a box on a slanted line, then offers to straighten it
   expect(box).toMatchObject({ w: 80, h: 48 });
   await expect(snap).toHaveText("Straighten");
   await expect(surface(page)).toBeFocused();
-  await press(page, "Meta+z");
+  await press(page, "ControlOrMeta+z");
   expect((await items(page))[1]!.angle).toBeUndefined();
   await press(page, "/");
   expect((await items(page))[1]!.angle).toBeLessThan(0);

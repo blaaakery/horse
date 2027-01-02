@@ -98,7 +98,7 @@ test("Esc and ⌘M go back to where you were on the page", async ({ page }) => {
   await openMath(page);
   await keys(page, "a");
   await field(page, 0).click();
-  await press(page, "Meta+m");
+  await press(page, "ControlOrMeta+m");
   await expect(page.locator(".math-inline math-field")).toBeFocused();
 });
 

@@ -1,6 +1,8 @@
 //! Notes opened from outside: a double-click in Finder, or a file dropped on
 //! the Dock icon. macOS can send these before the web side exists, so the paths
-//! wait here until it asks for them (src/app/useOpenedFiles.ts).
+//! wait here until it asks for them (src/app/useOpenedFiles.ts). Windows starts
+//! horse with the path as an argument instead; if horse is already running, the
+//! second one hands its arguments to the first and ends (lib.rs).
 use std::path::PathBuf;
 use std::sync::Mutex;
 
@@ -18,7 +20,14 @@ pub fn is_note(path: &std::path::Path) -> bool {
     path.extension().is_some_and(|e| e.eq_ignore_ascii_case("horse"))
 }
 
-#[cfg(target_os = "macos")]
+/// The notes named on a command line that was typed (or clicked) in `folder`.
+#[cfg(windows)]
+pub fn from_arguments(app: &AppHandle, args: impl Iterator<Item = String>, folder: &std::path::Path) {
+    // The first argument is horse itself. Joining leaves a full path as it is.
+    receive(app, args.skip(1).map(|a| folder.join(a)).filter(|p| p.is_file()));
+}
+
+#[cfg(any(target_os = "macos", windows))]
 pub fn receive(app: &AppHandle, paths: impl Iterator<Item = PathBuf>) {
     let mut any = false;
     for path in paths.filter(|p| is_note(p)) {

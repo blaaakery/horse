@@ -1,11 +1,14 @@
-// The macOS menu bar, as plain data. nativeMenu.ts turns this into real Tauri
-// menus. Keeping it as data means tests can check it (no duplicate shortcuts,
+// The menu bar, as plain data. nativeMenu.ts turns this into real Tauri menus.
+// MENU is the one for this computer: macOS has the "horse" and "Window" menus
+// and Windows puts what matters in them under File, Tools and Help.
+// Keeping it as data means tests can check it (no duplicate shortcuts,
 // ⌘M kept free for Math Mode) without opening a window.
 //
 // "stub" items are shown but disabled: they're placeholders for later
 // milestones, so the menu already has Writer's shape.
 import type { ActionId } from "../editor/actions";
 import type { ThemeName } from "../theme/tokens";
+import { isMac } from "../platform";
 
 export type NativeItem =
   | "About"
@@ -102,24 +105,39 @@ const command = (id: AppCommandId, label: string, shortcut?: string): MenuEntry 
   shortcut,
 });
 
-export const MENU: TopMenu[] = [
-  {
-    label: "horse",
-    items: [
-      { type: "native", item: "About", label: "About horse" },
-      sep,
-      command("app.settings", "Settings…", "CmdOrCtrl+Comma"),
-      sep,
-      { type: "native", item: "Services" },
-      sep,
-      { type: "native", item: "Hide", label: "Hide horse" },
-      { type: "native", item: "HideOthers" },
-      { type: "native", item: "ShowAll" },
-      sep,
-      // Not the native Quit: ours asks about unsaved changes first.
-      command("app.quit", "Quit horse", "CmdOrCtrl+Q"),
-    ],
-  },
+/** What macOS puts first: the app's own menu. */
+const APP_MENU: TopMenu = {
+  label: "horse",
+  items: [
+    { type: "native", item: "About", label: "About horse" },
+    sep,
+    command("app.settings", "Settings…", "CmdOrCtrl+Comma"),
+    sep,
+    { type: "native", item: "Services" },
+    sep,
+    { type: "native", item: "Hide", label: "Hide horse" },
+    { type: "native", item: "HideOthers" },
+    { type: "native", item: "ShowAll" },
+    sep,
+    // Not the native Quit: ours asks about unsaved changes first.
+    command("app.quit", "Quit horse", "CmdOrCtrl+Q"),
+  ],
+};
+
+const WINDOW_MENU: TopMenu = {
+  label: "Window",
+  role: "window",
+  items: [
+    // Custom, not native: the native Minimize item takes ⌘M, which is Math Mode.
+    { type: "command", id: "window.minimize", label: "Minimize" },
+    { type: "native", item: "Zoom" },
+    sep,
+    { type: "native", item: "BringAllToFront" },
+  ],
+};
+
+export const menuFor = (mac: boolean): TopMenu[] => [
+  ...(mac ? [APP_MENU] : []),
   {
     label: "File",
     items: [
@@ -146,7 +164,7 @@ export const MENU: TopMenu[] = [
       },
       command("file.print", "Print…", "CmdOrCtrl+P"),
       sep,
-      { type: "native", item: "CloseWindow" },
+      mac ? { type: "native", item: "CloseWindow" } : command("app.quit", "Exit", "CmdOrCtrl+Q"),
     ],
   },
   {
@@ -189,7 +207,7 @@ export const MENU: TopMenu[] = [
       command("view.zoomOut", "Zoom Out", "CmdOrCtrl+Minus"),
       command("view.zoomReset", "Actual Size"),
       sep,
-      command("view.fullScreen", "Full Screen", "Ctrl+CmdOrCtrl+F"),
+      command("view.fullScreen", "Full Screen", mac ? "Ctrl+CmdOrCtrl+F" : "F11"),
     ],
   },
   {
@@ -295,20 +313,10 @@ export const MENU: TopMenu[] = [
       command("tools.spelling", "Check Spelling While Typing"),
       command("tools.focusTimer", "Focus Timer…"),
       sep,
-      command("app.settings", "Options…"),
+      command("app.settings", "Options…", mac ? undefined : "CmdOrCtrl+Comma"),
     ],
   },
-  {
-    label: "Window",
-    role: "window",
-    items: [
-      // Custom, not native: the native Minimize item takes ⌘M, which is Math Mode.
-      { type: "command", id: "window.minimize", label: "Minimize" },
-      { type: "native", item: "Zoom" },
-      sep,
-      { type: "native", item: "BringAllToFront" },
-    ],
-  },
+  ...(mac ? [WINDOW_MENU] : []),
   {
     label: "Help",
     role: "help",
@@ -322,9 +330,12 @@ export const MENU: TopMenu[] = [
       command("help.report", "Report a Problem"),
       sep,
       command("help.notices", "Third-Party Notices"),
+      ...(mac ? [] : [sep, { type: "native", item: "About", label: "About horse" } satisfies MenuEntry]),
     ],
   },
 ];
+
+export const MENU: TopMenu[] = menuFor(isMac);
 
 /** Every entry in the menu, depth first (for tests and lookups). */
 export function allEntries(menus: TopMenu[] = MENU): MenuEntry[] {

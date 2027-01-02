@@ -3,6 +3,7 @@
 import { Extension } from "@tiptap/core";
 import { Plugin, PluginKey } from "@tiptap/pm/state";
 import { openLink } from "../app/openLink";
+import { mod } from "../platform";
 
 export const LinkClick = Extension.create({
   name: "linkClick",
@@ -12,7 +13,7 @@ export const LinkClick = Extension.create({
         key: new PluginKey("linkClick"),
         props: {
           handleClick(view, _pos, event) {
-            if (!event.metaKey) return false;
+            if (!mod(event)) return false;
             const a = (event.target as HTMLElement | null)?.closest("a[href]");
             const href = a?.getAttribute("href");
             if (!a || !href || !view.dom.contains(a)) return false;

@@ -98,12 +98,12 @@ test("⌘↑ selects one structure further out each time", async ({ page }) => {
       const mf = m as HTMLElement & { selection: { ranges: [number, number][] }; getValue(r: [number, number]): string };
       return mf.getValue(mf.selection.ranges[0]!);
     });
-  await press(page, "Meta+ArrowUp");
+  await press(page, "ControlOrMeta+ArrowUp");
   expect(await selected()).toBe("\\frac{x}{2}");
-  await press(page, "Meta+ArrowUp");
+  await press(page, "ControlOrMeta+ArrowUp");
   expect(await selected()).toBe("\\sqrt{\\frac{x}{2}}");
   await expect(here(page)).toContainText("root");
-  await press(page, "Meta+ArrowUp");
+  await press(page, "ControlOrMeta+ArrowUp");
   expect(await selected()).toBe("1+\\sqrt{\\frac{x}{2}}");
 });
 

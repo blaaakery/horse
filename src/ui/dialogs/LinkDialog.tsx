@@ -3,6 +3,7 @@
 import type { Editor } from "@tiptap/core";
 import { useState } from "react";
 import { Field, Modal } from "../Modal";
+import { keyText } from "../../platform";
 
 /** "example.com" -> "https://example.com", "me@x.org" -> "mailto:me@x.org". */
 export function normalizeUrl(raw: string): string {
@@ -39,7 +40,7 @@ export function LinkDialog({ editor, onClose }: { editor: Editor; onClose: () =>
           <input type="text" aria-label="Text" placeholder="(the address)" value={text} onChange={(e) => setText(e.target.value)} />
         </Field>
       )}
-      <p className="modal__note">⌘-click a link to open it in your browser.{current && " Clear the address to remove the link."}</p>
+      <p className="modal__note">{keyText("⌘-click a link to open it in your browser.")}{current && " Clear the address to remove the link."}</p>
     </Modal>
   );
 }

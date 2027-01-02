@@ -1,6 +1,7 @@
 // Formatting options and commands, shared by the toolbar and (soon) the
 // native Format menu. Nothing here knows about React or the DOM.
 import type { Editor } from "@tiptap/core";
+import { isMac } from "../platform";
 
 // ---------- Paragraph styles ----------
 
@@ -42,18 +43,17 @@ export function applyParagraphStyle(editor: Editor, id: ParagraphStyleId): void 
 /** The document font. Choosing it removes any font override. */
 export const DEFAULT_FONT = "STIX Two Text";
 
-/** Fonts every Mac has, plus the bundled STIX Two Text and Tinos. */
+/** Fonts every Mac (or every Windows PC) has, plus the bundled STIX Two Text and Tinos. */
 export const FONTS: readonly string[] = [
   "STIX Two Text",
   "Tinos",
   "Times New Roman",
   "Georgia",
-  "Palatino",
-  "Helvetica Neue",
+  ...(isMac ? ["Palatino", "Helvetica Neue"] : ["Cambria", "Palatino Linotype", "Segoe UI"]),
   "Arial",
-  "Avenir Next",
+  ...(isMac ? ["Avenir Next"] : ["Calibri"]),
   "Verdana",
-  "Menlo",
+  isMac ? "Menlo" : "Consolas",
   "Courier New",
 ];
 

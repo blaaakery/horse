@@ -13,6 +13,7 @@ import type { Template } from "../../templates/types";
 import { Modal } from "../Modal";
 import { TemplatePreview } from "../TemplatePreview";
 import "./TemplatesDialog.css";
+import { isDeleteKey, keyText } from "../../platform";
 
 /** What a template puts in a new note. */
 export interface TemplateContent {
@@ -110,7 +111,7 @@ export function TemplatesDialog(props: { onPick: (t: TemplateContent) => void; o
     } else if (e.key === "F2") {
       used();
       startRename();
-    } else if (e.key === "Backspace" && e.metaKey && query === "") {
+    } else if (isDeleteKey(e) && query === "") {
       used();
       remove();
     }
@@ -203,7 +204,7 @@ export function TemplatesDialog(props: { onPick: (t: TemplateContent) => void; o
             <button type="button" className="modal__button" title="F2" onMouseDown={keepFocus} onClick={startRename}>
               Rename
             </button>
-            <button type="button" className="modal__button" title="⌘⌫" onMouseDown={keepFocus} onClick={remove}>
+            <button type="button" className="modal__button" title={keyText("⌘⌫")} onMouseDown={keepFocus} onClick={remove}>
               Delete
             </button>
           </>

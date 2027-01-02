@@ -14,6 +14,7 @@ import type { Result } from "../scratch/sheet";
 import { Pane } from "./Pane";
 import { ScratchGraph } from "./ScratchGraph";
 import "./ScratchPane.css";
+import { keyText, onlyMod } from "../platform";
 
 /** Clicking a button here leaves the caret where it is. */
 const keepFocus = (e: MouseEvent) => e.preventDefault();
@@ -50,7 +51,7 @@ export function ScratchPane({ editor }: { editor: Editor }) {
           <ScratchLine key={line.id} editor={editor} line={line} index={i} lines={lines} symbols={symbols} request={request} back={back} />
         ))}
         <p className="scratch__hint">
-          Return works a line out · Tab moves between slots, like on the page · ⌘↵ puts a line on the page · try <span className="user-text">G = 6.674e-11</span> or plot
+          {keyText("Return works a line out · Tab moves between slots, like on the page · ⌘↵ puts a line on the page · try ")}<span className="user-text">G = 6.674e-11</span> or plot
         </p>
       </div>
     </Pane>
@@ -177,7 +178,7 @@ function ScratchLine({ editor, line, index, lines, symbols, request, back }: Lin
           }
           return false;
         }
-        const command = e.metaKey && !e.ctrlKey && !e.altKey;
+        const command = onlyMod(e);
         if (command && !e.shiftKey && e.key === "Enter") {
           latest.current.toPage();
           return true;
@@ -277,11 +278,11 @@ function ScratchLine({ editor, line, index, lines, symbols, request, back }: Lin
       {tools && (
         <div className="scratch__tools">
           {result.kind === "value" && (
-            <button type="button" className="scratch__button" onMouseDown={keepFocus} onClick={copy} title="Copy the answer (⌥↵)">
+            <button type="button" className="scratch__button" onMouseDown={keepFocus} onClick={copy} title={keyText("Copy the answer (⌥↵)")}>
               {copied ? "Copied" : "Copy"}
             </button>
           )}
-          <button type="button" className="scratch__button" onMouseDown={keepFocus} onClick={toPage} title="Put this on the page (⌘↵)">
+          <button type="button" className="scratch__button" onMouseDown={keepFocus} onClick={toPage} title={keyText("Put this on the page (⌘↵)")}>
             Put on page
           </button>
         </div>

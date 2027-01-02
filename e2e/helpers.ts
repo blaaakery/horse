@@ -22,7 +22,7 @@ export async function keys(page: Page, text: string): Promise<void> {
   await page.waitForTimeout(SETTLE_MS);
 }
 
-/** Press one key or shortcut (e.g. "Space", "Tab", "Meta+z"), then settle. */
+/** Press one key or shortcut (e.g. "Space", "Tab", "ControlOrMeta+z"), then settle. */
 export async function press(page: Page, key: string): Promise<void> {
   await page.keyboard.press(key);
   await page.waitForTimeout(SETTLE_MS);

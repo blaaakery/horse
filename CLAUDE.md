@@ -1,6 +1,6 @@
 # horse — instructions for Claude Code
 
-horse is a desktop note-taking app for macOS. Its core feature is math you can type without writing LaTeX: in Math Mode, typing `int` offers ∫, Tab inserts it with empty slots, and Space moves between slots (like Desmos, but under your thumb). The look takes some inspiration from LibreOffice Writer, and it is dark by default with a light theme.
+horse is a desktop note-taking app for macOS and Windows. Its core feature is math you can type without writing LaTeX: in Math Mode, typing `int` offers ∫, Tab inserts it with empty slots, and Space moves between slots (like Desmos, but under your thumb). The look takes some inspiration from LibreOffice Writer, and it is dark by default with a light theme.
 
 ## Read these first
 1. `docs/PRODUCT.md`: what the app is and what matters most
@@ -13,7 +13,7 @@ horse is a desktop note-taking app for macOS. Its core feature is math you can t
 `design/mockups/` has the design canvas source for every screen. `spec/commands.json` is the autocomplete command table. `design/tokens.json` has the colors.
 
 ## Stack (see docs/ARCHITECTURE.md)
-- Tauri 2 shell (Rust) for the native macOS window, menus, and file access
+- Tauri 2 shell (Rust) for the native window, menus, and file access
 - React + TypeScript + Vite for the UI
 - TipTap (ProseMirror) for the rich-text document
 - MathLive for the inline and display math fields
@@ -25,6 +25,7 @@ The stack is locked (Milestone 0 is done). See DECISIONS.md D-001.
 - TypeScript strict mode. No `any` unless commented why.
 - Components in `src/ui/`, editor extensions in `src/editor/`, math logic in `src/math/`, file I/O in `src/io/`.
 - All colors come from theme tokens (CSS variables generated from `design/tokens.json`). Never hard-code a hex in a component.
+- Anything that differs between macOS and Windows goes through `src/platform.ts` (keys, key names) or a `#[cfg]` part in Rust. Write key names the Mac way inside `keyText("⌘S")`.
 - Every autocomplete command lives in `spec/commands.json`. Don't hard-code commands in components.
 - Write a test with each math-input behavior in `docs/MATH_INPUT.md`; that doc is the spec.
 - Commit messages: imperative, short ("Add Tab navigation between slots").

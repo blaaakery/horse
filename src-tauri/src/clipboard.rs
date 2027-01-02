@@ -1,6 +1,6 @@
 //! Copying from a menu item (src/app/clipboard.ts). The native menu isn't a
 //! click inside the web page, so WebKit can refuse to copy there; writing to
-//! the macOS pasteboard from here always works.
+//! the system clipboard from here always works.
 use tauri::ipc::{InvokeBody, Request};
 
 #[cfg(target_os = "macos")]
@@ -22,6 +22,23 @@ mod mac {
     }
 }
 
+#[cfg(windows)]
+mod win {
+    use arboard::{Clipboard, ImageData};
+
+    pub fn put_text(text: &str) -> bool {
+        Clipboard::new().and_then(|mut c| c.set_text(text)).is_ok()
+    }
+
+    /// Goes in both as a PNG and as the older kind of picture Paint understands.
+    pub fn put_png(png: &[u8]) -> bool {
+        let Ok(image) = tauri::image::Image::from_bytes(png) else { return false };
+        let (width, height) = (image.width() as usize, image.height() as usize);
+        let data = ImageData { width, height, bytes: image.rgba().into() };
+        Clipboard::new().and_then(|mut c| c.set_image(data)).is_ok()
+    }
+}
+
 fn done(ok: bool) -> Result<(), String> {
     ok.then_some(()).ok_or_else(|| "The clipboard didn't take it. Try again.".into())
 }
@@ -30,7 +47,9 @@ fn done(ok: bool) -> Result<(), String> {
 pub fn copy_text(text: String) -> Result<(), String> {
     #[cfg(target_os = "macos")]
     return done(mac::put_text(&objc2_app_kit::NSPasteboard::generalPasteboard(), &text));
-    #[cfg(not(target_os = "macos"))]
+    #[cfg(windows)]
+    return done(win::put_text(&text));
+    #[cfg(not(any(target_os = "macos", windows)))]
     { let _ = text; done(false) }
 }
 
@@ -45,7 +64,9 @@ pub fn copy_png(request: Request<'_>) -> Result<(), String> {
     }
     #[cfg(target_os = "macos")]
     return done(mac::put_png(&objc2_app_kit::NSPasteboard::generalPasteboard(), png));
-    #[cfg(not(target_os = "macos"))]
+    #[cfg(windows)]
+    return done(win::put_png(png));
+    #[cfg(not(any(target_os = "macos", windows)))]
     done(false)
 }
 

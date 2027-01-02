@@ -107,7 +107,7 @@ test("typing in text while it's on starts a formula with that key", async ({ pag
 test("⌘M gets you out and turns the lock off", async ({ page }) => {
   await lockOn(page);
   await keys(page, "x");
-  await press(page, "Meta+m");
+  await press(page, "ControlOrMeta+m");
   expect(await mode(page)).toBe("Text Mode");
   await expect(lockButton(page)).toHaveAttribute("aria-pressed", "false");
 });

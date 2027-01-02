@@ -20,6 +20,7 @@ import { ScoldDialog } from "./ScoldDialog";
 import { scold, type Scolding } from "./scolding";
 import { Icon, type IconName } from "./icons";
 import "./StartCenter.css";
+import { isDeleteKey, keyText, TRASH } from "../platform";
 
 /**
  * Where you are: null is the top level; a string is the stall you're inside,
@@ -77,7 +78,7 @@ const parentOf = (stall: string): string => (stall.includes("/") ? stall.slice(0
  * say yes for a same-named folder elsewhere; it's only used to refuse an action
  * on the open horse, where a wrong yes is harmless.
  */
-const isInside = (path: string, stall: string): boolean => path.includes(`/${stall}/`);
+const isInside = (path: string, stall: string): boolean => path.replace(/\\/g, "/").includes(`/${stall}/`);
 
 function SideButton(props: { icon: IconName; label: string; onClick: () => void }) {
   return (
@@ -228,7 +229,7 @@ export function StartCenter(props: Props) {
 
   const deleteHorse = (c: NoteCard) => {
     if (isOpenHorse(c.path)) return void refuseOpen(c.name);
-    void files.confirm(`Delete “${c.name}”? It moves to the Trash.`, "Delete").then((yes) => {
+    void files.confirm(`Delete “${c.name}”? It moves to the ${TRASH}.`, "Delete").then((yes) => {
       if (!yes) return;
       void attempt(async () => {
         await files.trash(c.path);
@@ -240,7 +241,7 @@ export function StartCenter(props: Props) {
   };
   const deleteStall = (name: string) => {
     if (currentPath && isInside(currentPath, name)) return void refuseOpen(leaf(name));
-    void files.confirm(`Delete the stall “${leaf(name)}”? It has to be empty. It moves to the Trash.`, "Delete").then((yes) => {
+    void files.confirm(`Delete the stall “${leaf(name)}”? It has to be empty. It moves to the ${TRASH}.`, "Delete").then((yes) => {
       if (!yes) return;
       void attempt(async () => {
         await files.removeStall(name);
@@ -274,7 +275,7 @@ export function StartCenter(props: Props) {
         to.focus();
         return to.scrollIntoView({ block: "nearest" });
       }
-      if (e.key === "Backspace" && e.metaKey && !inSearch) {
+      if (isDeleteKey(e) && !inSearch) {
         const card = barn.cards[target?.dataset.path ?? selected ?? ""];
         if (target?.dataset.stall) deleteStall(target.dataset.stall);
         else if (card) deleteHorse(card);
@@ -669,7 +670,7 @@ export function StartCenter(props: Props) {
                       <span>{lastPlace?.at ? ago(lastPlace.at) : shortDate(last.modified)}</span>
                     </span>
                     <span className="pickup__key" aria-hidden="true">
-                      Return ↵
+                      {keyText("Return ↵")}
                     </span>
                   </span>
                 </button>

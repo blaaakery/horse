@@ -49,7 +49,7 @@ test("<=, >= and != become ≤ ≥ ≠", async ({ page }) => {
 test("Cmd+Z right after a replacement gives back the typed characters", async ({ page }) => {
   await keys(page, "a<=");
   expect(await latex(page)).toBe("a\\le");
-  await press(page, "Meta+z");
+  await press(page, "ControlOrMeta+z");
   expect(await latex(page)).toBe("a<=");
 });
 

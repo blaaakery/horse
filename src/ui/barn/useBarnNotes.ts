@@ -70,7 +70,7 @@ export function useBarnNotes(
         await Promise.all(
           queue.slice(i, i + AT_ONCE).map(async (path) => {
             const stall = inBarn.get(path);
-            const card = await cachedCard(files, path, stall ?? path.split("/").slice(-2, -1)[0] ?? "");
+            const card = await cachedCard(files, path, stall ?? path.split(/[\\/]/).slice(-2, -1)[0] ?? "");
             if (card) cards[path] = card;
             else if (stall !== undefined) failed.push(path);
           }),

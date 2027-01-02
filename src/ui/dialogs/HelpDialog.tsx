@@ -3,9 +3,10 @@
 import { useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import { Modal } from "../Modal";
 import "./HelpDialog.css";
+import { keyText } from "../../platform";
 
 /** Something you type or press, shown exactly as it is (capitals kept). */
-const K = ({ children }: { children: ReactNode }) => <kbd className="help__key user-text">{children}</kbd>;
+const K = ({ children }: { children: string }) => <kbd className="help__key user-text">{keyText(children)}</kbd>;
 
 interface Topic {
   name: string;
@@ -68,7 +69,7 @@ const TOPICS: Topic[] = [
   {
     name: "Graphs",
     lines: [
-      <>Click a graph, then drag to move around. Pinch or ⌘-scroll to zoom.</>,
+      <>{keyText("Click a graph, then drag to move around. Pinch or ⌘-scroll to zoom.")}</>,
       <>
         <K>0</K> fits everything back in view.
       </>,
@@ -108,9 +109,9 @@ const TOPICS: Topic[] = [
         <K>⇧⌘O</K> opens the barn, where your horses (notes) live. Stalls are folders, and stalls can go inside stalls,
         if you can live with yourself.
       </>,
-      <>Just type to search every stall. Arrows move, Return opens, right-click has the rest.</>,
+      <>{keyText("Just type to search every stall. Arrows move, Return opens, right-click has the rest.")}</>,
       <>&quot;Pick up where you left off&quot; takes you back to your last note, caret and all.</>,
-      <>Saving is automatic. ⌘S lets you name a horse and choose its stall.</>,
+      <>{keyText("Saving is automatic. ⌘S lets you name a horse and choose its stall.")}</>,
       <>If a note was changed somewhere else too, yours is kept beside it as &quot;(kept copy)&quot;.</>,
     ],
   },

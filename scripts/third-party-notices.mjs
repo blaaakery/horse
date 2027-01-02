@@ -60,20 +60,27 @@ function npmPackages() {
     });
 }
 
+/** What each download is built for. Both lists go in the one file. */
+const TARGETS = ["aarch64-apple-darwin", "x86_64-pc-windows-msvc"];
+
 function crates() {
   const cargo = (...args) =>
     execFileSync("cargo", [...args, "--manifest-path", join(root, "src-tauri/Cargo.toml")], { encoding: "utf8", maxBuffer: 1 << 28 });
-  const target = "aarch64-apple-darwin";
-  // "normal" leaves out crates only used while building or testing.
-  const shipped = new Set(
-    cargo("tree", "--edges", "normal", "--prefix", "none", "--target", target, "--format", "{p}")
-      .split("\n")
-      .map((line) => line.split(" ").slice(0, 2).join(" ").replace(" v", " "))
-      .filter(Boolean),
-  );
-  return JSON.parse(cargo("metadata", "--format-version", "1", "--filter-platform", target))
-    .packages.filter((p) => p.name !== "horse" && shipped.has(`${p.name} ${p.version}`))
-    .map((p) => ({ name: p.name, version: p.version, license: p.license ?? "see text", url: cleanUrl(p.repository), texts: licenseTexts(dirname(p.manifest_path)) }));
+  const found = new Map();
+  for (const target of TARGETS) {
+    // "normal" leaves out crates only used while building or testing.
+    const shipped = new Set(
+      cargo("tree", "--edges", "normal", "--prefix", "none", "--target", target, "--format", "{p}")
+        .split("\n")
+        .map((line) => line.split(" ").slice(0, 2).join(" ").replace(" v", " "))
+        .filter(Boolean),
+    );
+    for (const p of JSON.parse(cargo("metadata", "--format-version", "1", "--filter-platform", target)).packages) {
+      if (p.name === "horse" || !shipped.has(`${p.name} ${p.version}`)) continue;
+      found.set(p.id, { name: p.name, version: p.version, license: p.license ?? "see text", url: cleanUrl(p.repository), texts: licenseTexts(dirname(p.manifest_path)) });
+    }
+  }
+  return [...found.values()];
 }
 
 const all = [KATEX, ...npmPackages(), ...crates()].sort((a, b) => a.name.localeCompare(b.name) || a.version.localeCompare(b.version));

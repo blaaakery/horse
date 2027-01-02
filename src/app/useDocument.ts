@@ -10,6 +10,7 @@ import { noteSymbols } from "../math/symbols";
 import { inTauri } from "./inTauri";
 import { noteBridge, trackPlace } from "./noteBridge";
 import type { AppCommandId } from "./menuSpec";
+import { isMac } from "../platform";
 
 const NO_RECENT: RecentEntry[] = [];
 const NO_SESSION: SessionState = { path: null, name: "Untitled", dirty: false, draft: false };
@@ -212,7 +213,7 @@ export function useDocument(editor: Editor | null): DocumentApi {
   // In a plain browser there's no native menu, so ⌘S / ⌘O / ⌘N come from here.
   // (In the app, the menu's own accelerators do it; handling both would run twice.)
   useEffect(() => {
-    if (inTauri() || !session) return;
+    if (inTauri() || !session || !isMac) return; // elsewhere useMenuKeys.ts has every shortcut
     const onKey = (e: KeyboardEvent) => {
       if (!(e.metaKey || e.ctrlKey) || e.altKey) return;
       const key = e.key.toLowerCase();

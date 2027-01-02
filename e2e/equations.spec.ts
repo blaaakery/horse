@@ -77,18 +77,18 @@ test.describe("numbers", () => {
     await openNote(page);
     await openDisplay(page);
     await keys(page, "a=b");
-    await press(page, "Meta+Shift+n");
+    await press(page, "ControlOrMeta+Shift+n");
     expect(await numbers(page)).toEqual(["(1)"]);
     await expect(page.locator(".math-display math-field:focus")).toHaveCount(1);
     await page.waitForTimeout(300);
-    await press(page, "Meta+Shift+n");
+    await press(page, "ControlOrMeta+Shift+n");
     expect(await numbers(page)).toEqual([""]);
     await page.waitForTimeout(300);
-    await press(page, "Meta+Shift+n");
+    await press(page, "ControlOrMeta+Shift+n");
     await press(page, "Escape");
-    await press(page, "Meta+z");
+    await press(page, "ControlOrMeta+z");
     expect(await numbers(page)).toEqual([""]);
-    await press(page, "Meta+Shift+z");
+    await press(page, "ControlOrMeta+Shift+z");
     expect(await numbers(page)).toEqual(["(1)"]);
   });
 
@@ -103,7 +103,7 @@ test.describe("numbers", () => {
     await button.click();
     expect(await numbers(page)).toEqual([""]);
     await page.locator(".note").evaluate((el) => void (el as NoteElement).editor.chain().focus().setNodeSelection(3).run());
-    await press(page, "Meta+Shift+n");
+    await press(page, "ControlOrMeta+Shift+n");
     expect(await numbers(page)).toEqual(["(1)"]);
     await page.waitForTimeout(300);
     await page.evaluate(() => window.__horseAction!("numberEquation"));
@@ -114,8 +114,8 @@ test.describe("numbers", () => {
     await openNote(page);
     await openDisplay(page);
     await keys(page, "a=b");
-    await press(page, "Meta+Shift+n");
-    await press(page, "Meta+Enter");
+    await press(page, "ControlOrMeta+Shift+n");
+    await press(page, "ControlOrMeta+Enter");
     expect(await numbers(page)).toEqual(["(1)", ""]);
   });
 });
@@ -207,7 +207,7 @@ test.describe("references", () => {
         const s = (el as NoteElement).editor.state.selection as { node?: { attrs: { latex?: string } } };
         return s.node?.attrs.latex ?? null;
       });
-    await page.locator(".eq-ref").click({ modifiers: ["Meta"] });
+    await page.locator(".eq-ref").click({ modifiers: ["ControlOrMeta"] });
     expect(await selected()).toBe("k=1");
     await toEnd(page);
     await page.locator(".eq-ref").dblclick();
@@ -216,7 +216,7 @@ test.describe("references", () => {
     await press(page, "Backspace");
     expect(await refs(page)).toEqual(["(?)"]);
     await expect(page.locator(".eq-ref")).toHaveAttribute("title", /was deleted/);
-    await press(page, "Meta+z");
+    await press(page, "ControlOrMeta+z");
     expect(await refs(page)).toEqual(["(2)"]);
     await page.locator(".math-display").nth(1).locator(".eq-num").click();
     await expect(page.locator(".eq-ref")).toHaveAttribute("title", /isn't numbered/);
@@ -346,7 +346,7 @@ test("a formula too long for its line is drawn smaller, clear of its number", as
   await keys(page, "$");
   await keys(page, "$");
   for (let i = 0; i < 7; i++) await page.keyboard.type("abcd+efgh+", { delay: 5 });
-  await page.keyboard.press("Meta+Shift+n");
+  await page.keyboard.press("ControlOrMeta+Shift+n");
   const field = page.locator(".math-display math-field");
   const size = () =>
     field.evaluate((mf) => {
@@ -359,7 +359,7 @@ test("a formula too long for its line is drawn smaller, clear of its number", as
   expect((await size()).left).toBeGreaterThanOrEqual(line.x);
   const small = (await size()).px;
   // Shorter again: back to its normal size.
-  await page.keyboard.press("Meta+a");
+  await page.keyboard.press("ControlOrMeta+a");
   await page.keyboard.type("x", { delay: 20 });
   await expect.poll(async () => (await size()).px).toBeGreaterThan(small * 1.2);
 });

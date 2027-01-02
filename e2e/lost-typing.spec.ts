@@ -73,11 +73,11 @@ test("⌘A then an arrow drops the selection, in a note that starts with a formu
   await settle(page);
   await press(page, "Enter");
   await keys(page, "some text");
-  await press(page, "Meta+a");
+  await press(page, "ControlOrMeta+a");
   await press(page, "ArrowRight");
   await keys(page, "z");
   expect(await doc(page)).toEqual(["[display]{E}", "some textz"]);
-  await press(page, "Meta+a");
+  await press(page, "ControlOrMeta+a");
   await press(page, "ArrowLeft");
   await keys(page, "y");
   expect(await doc(page)).toEqual(["[display]{yE}", "some textz"]);
@@ -93,7 +93,7 @@ test("after Replace All the keyboard still works: ⌘Z undoes it and Esc closes 
   await bar.getByRole("button", { name: "Replace All" }).click();
   await expect(page.locator(".note")).toHaveText("a dog and a dog");
   await expect(bar.getByLabel("Find", { exact: true })).toBeFocused();
-  await press(page, "Meta+z");
+  await press(page, "ControlOrMeta+z");
   await expect(page.locator(".note")).toHaveText("a cat and a cat");
   await press(page, "Escape");
   await expect(bar).toHaveCount(0);

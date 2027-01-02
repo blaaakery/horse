@@ -4,6 +4,7 @@
 import { useCallback, useLayoutEffect, useRef, useState, type CSSProperties, type KeyboardEvent } from "react";
 import { attachMathInput, type Way } from "../math/mathInput";
 import { createMathField, focusMathField, type MathfieldElement } from "../math/mathlive";
+import { mod } from "../platform";
 
 interface Part {
   key: number;
@@ -123,10 +124,10 @@ export function DiagramLabel(props: {
     } else if (e.key === "Tab") {
       stop();
       finish(!e.shiftKey);
-    } else if ((e.key === "ArrowLeft" || e.key === "Backspace") && from === 0 && to === 0 && !e.metaKey) {
+    } else if ((e.key === "ArrowLeft" || e.key === "Backspace") && from === 0 && to === 0 && !mod(e)) {
       stop();
       step(p.key, "backward");
-    } else if (e.key === "ArrowRight" && from === p.value.length && !e.metaKey) {
+    } else if (e.key === "ArrowRight" && from === p.value.length && !mod(e)) {
       stop();
       step(p.key, "forward");
     }
@@ -141,7 +142,7 @@ export function DiagramLabel(props: {
       style={props.style}
       // Keys and clicks here are the label's, not the drawing's.
       onKeyDownCapture={(e) => {
-        if (!e.altKey || e.metaKey || !e.key.startsWith("Arrow")) return;
+        if (!e.altKey || mod(e) || !e.key.startsWith("Arrow")) return;
         e.preventDefault();
         e.stopPropagation();
         props.onAim(e.key);

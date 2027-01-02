@@ -4,6 +4,7 @@ import { ACTIONS, type EditorAction } from "../../editor/actions";
 import { formatAccelerator } from "../../editor/shortcuts";
 import { MENU, type MenuEntry } from "../../app/menuSpec";
 import { Modal } from "../Modal";
+import { keyText } from "../../platform";
 
 const MATH_KEYS: [string, string][] = [
   ["$", "start a formula"],
@@ -56,7 +57,7 @@ export function ShortcutsDialog({ onClose }: { onClose: () => void }) {
           {MATH_KEYS.map(([keys, does]) => (
             <tr key={keys}>
               <td>{does}</td>
-              <td className="user-text">{keys}</td>
+              <td className="user-text">{keyText(keys)}</td>
             </tr>
           ))}
         </tbody>

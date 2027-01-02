@@ -357,3 +357,14 @@ Version 1.0.0, as a disk image on GitHub Releases. `docs/RELEASING.md` has the s
 - **If horse breaks while drawing**, it says so and offers to start again, instead of leaving an empty window.
 - **Third-party licenses** are collected by `npm run notices` and shown under Help.
 - **Not signed by Apple yet**: that needs a paid developer account, so the first launch takes a trip to System Settings.
+
+## D-079: horse on Windows (decided 2027-01-01)
+One code base. `src/platform.ts` says which computer it is, and the Rust files have a Windows part beside the Mac part.
+
+- **Keys:** ⌘ is Ctrl, ⌥ is Alt. All text that names a key goes through `keyText`, written the Mac way. Full screen is F11, redo is Ctrl+Y, and Delete deletes in the barn, because that's what Windows people press.
+- **The page listens for the menu's shortcuts** (`useMenuKeys.ts`), from the same table as the menu. Why: on Windows the web view has the keyboard, so the menu bar never hears them. The menu only shows them. AltGr is left alone, since it types letters on many keyboards.
+- **The menu bar** has no horse or Window menu there. Options is under Tools, Exit under File and About under Help. Focus mode hides the bar, because on Windows it's part of the window.
+- **PDF** comes from WebView2's own "print to PDF". Print uses the web view's print window, with the paper and margins as CSS.
+- **Only one horse runs at a time.** A note opened from Explorer goes to the one already open, so two can't save over each other.
+- **Names Windows can't store** (`what?`, `con`) are refused on Windows only. **Trade-off:** a Mac note with such a name can't be copied to a PC until it's renamed.
+- **The installer** is per person, so it needs no administrator. It isn't signed yet, so SmartScreen warns about it.

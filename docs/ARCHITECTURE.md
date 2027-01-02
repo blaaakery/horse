@@ -4,7 +4,7 @@
 
 | Layer | Choice | Why |
 |---|---|---|
-| App shell | **Tauri 2** (Rust) | Native macOS window and menu bar, small app size (~10 MB vs ~150 MB for Electron), native file dialogs. The Rust side stays thin. |
+| App shell | **Tauri 2** (Rust) | Native window and menu bar on macOS and Windows, small app size (~10 MB vs ~150 MB for Electron), native file dialogs. The Rust side stays thin. |
 | UI | **React + TypeScript + Vite** | Huge ecosystem, fast reloads, and both TipTap and MathLive work well with it. |
 | Document editor | **TipTap** (on ProseMirror) | A structured document model with custom nodes. Inline and display math become nodes, not strings. It handles undo, selection and copy/paste correctly. |
 | Math input | **MathLive** | An open-source web component that already does Desmos-style editing: structures with slots, Tab between them, inline shortcuts, and LaTeX in and out. It saves months of work. |
@@ -64,7 +64,7 @@ The format starts as JSON in a zip, so it stays readable and easy to debug. Alwa
 
 Stalls are plain folders on disk. The default location is `~/Documents/horse/<Stall>/`. No database.
 
-.horse is registered with macOS as a document type (`app.horse.note`). A save writes a new file and then swaps it in, so a crash can't leave half a note (D-061).
+.horse is registered with macOS and Windows as a document type (`app.horse.note`). A save writes a new file and then swaps it in, so a crash can't leave half a note (D-061).
 
 ## Exports
 `latexExport.ts`, `markdownExport.ts` and `docxExport.ts` in `src/io`. For Word, `tex.ts` reads LaTeX into a tree and `omml.ts` turns that into Word equations. **A new node type needs a case in all three exporters**; a new command in `spec/commands.json` is checked by their tests.

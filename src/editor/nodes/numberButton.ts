@@ -3,6 +3,7 @@
 import type { Editor } from "@tiptap/core";
 import type { Decoration } from "@tiptap/pm/view";
 import { toggleNumberAt } from "../toggleNumber";
+import { keyText } from "../../platform";
 
 export interface NumberButton {
   dom: HTMLButtonElement;
@@ -27,7 +28,7 @@ export function numberButton(editor: Editor, pos: () => number | undefined): Num
     show(decorations) {
       const n = decorations.find((d) => d.spec.eqNumber)?.spec.eqNumber as number | undefined;
       dom.textContent = n ? `(${n})` : "";
-      dom.title = n ? "Stop numbering this equation (⌘⇧N)" : "Number this equation (⌘⇧N)";
+      dom.title = keyText(n ? "Stop numbering this equation (⌘⇧N)" : "Number this equation (⌘⇧N)");
       dom.setAttribute("aria-label", n ? `Equation ${n}. Stop numbering it` : "Number this equation");
     },
   };

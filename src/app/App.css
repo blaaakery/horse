@@ -103,3 +103,8 @@ body {
 .app__structure {
   flex: 1;
 }
+
+/* Windows scroll bars are always there and wide; the thin ones suit the panes. (A Mac hides its own.) */
+:root[data-platform="windows"] * {
+  scrollbar-width: thin;
+}

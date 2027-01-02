@@ -4,7 +4,7 @@ import { keys, openMath, openNote, press } from "./helpers";
 
 test("the Navigator lists headings and equations, and a click jumps to one", async ({ page }) => {
   await openNote(page);
-  await press(page, "Meta+1"); // Heading 1 (⌘1; Ctrl+1 elsewhere)
+  await press(page, "ControlOrMeta+1"); // Heading 1 (⌘1; Ctrl+1 elsewhere)
   await keys(page, "Orbital Mechanics");
   await press(page, "Enter");
   await keys(page, "Kepler ");
@@ -71,7 +71,7 @@ test("the find box narrows the list, and the arrows step through equations", asy
 test("graphs and comments are listed too, and a click selects them", async ({ page }) => {
   await openNote(page);
   await keys(page, "check me");
-  await press(page, "Meta+a");
+  await press(page, "ControlOrMeta+a");
   await page.evaluate(() => window.__horseRun?.("insert.comment" as never));
   await page.getByRole("textbox", { name: "Comment" }).fill("is this right?");
   await page.getByRole("button", { name: "Add" }).click();

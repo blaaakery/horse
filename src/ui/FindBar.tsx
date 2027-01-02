@@ -4,6 +4,7 @@ import type { Editor } from "@tiptap/core";
 import { useEffect, useReducer, useRef, useState } from "react";
 import { findStep, getFind, replaceAll, replaceCurrent, setFind } from "../editor/find";
 import "./FindBar.css";
+import { mod } from "../platform";
 
 export function FindBar({ editor, onClose }: { editor: Editor; onClose: () => void }) {
   const [query, setQuery] = useState(() => {
@@ -43,11 +44,11 @@ export function FindBar({ editor, onClose }: { editor: Editor; onClose: () => vo
 
   const keys = (e: React.KeyboardEvent) => {
     // Right after a replace, ⌘Z means the replace, not the words in this box.
-    if (replaced && e.key.toLowerCase() === "z" && e.metaKey && !e.shiftKey) {
+    if (replaced && e.key.toLowerCase() === "z" && mod(e) && !e.shiftKey) {
       e.preventDefault();
       e.stopPropagation();
       editor.commands.undo();
-    } else if (e.key.length === 1 && !e.metaKey) setReplaced(false);
+    } else if (e.key.length === 1 && !mod(e)) setReplaced(false);
     if (e.key === "Escape") {
       e.preventDefault();
       e.stopPropagation();
