@@ -17,6 +17,17 @@ if [ "${1:-}" = "--universal" ]; then
   target="$target/universal-apple-darwin"
 fi
 
+# Rust writes the folders it built from into the app, and those hold your
+# username. Shorten them. The last match wins, so the widest folder goes first.
+# (This form of RUSTFLAGS, split by \x1f, is safe for folders with spaces.)
+remap=(
+  "--remap-path-prefix=$HOME=/home"
+  "--remap-path-prefix=${CARGO_HOME:-$HOME/.cargo}=/cargo"
+  "--remap-path-prefix=$PWD=/horse"
+)
+CARGO_ENCODED_RUSTFLAGS="$(IFS=$'\x1f'; echo "${remap[*]}")"
+export CARGO_ENCODED_RUSTFLAGS
+
 rm -rf "$target/release/bundle/dmg"
 npx tauri build "${args[@]}"
 dmg="$(ls "$target"/release/bundle/dmg/*.dmg)"
@@ -26,6 +37,10 @@ mount="$(mktemp -d)"
 hdiutil attach "$dmg" -nobrowse -readonly -quiet -mountpoint "$mount"
 trap 'hdiutil detach "$mount" -quiet' EXIT
 codesign --verify --deep --strict "$mount/horse.app"
+if grep -raFl -e "$HOME" -e "$PWD" "$mount/horse.app" dist; then
+  echo "The files above still hold a folder from this computer." >&2
+  exit 1
+fi
 version="$(node -p 'require("./package.json").version')"
 built="$(/usr/libexec/PlistBuddy -c "Print CFBundleShortVersionString" "$mount/horse.app/Contents/Info.plist")"
 if [ "$version" != "$built" ]; then

@@ -7,7 +7,7 @@
 5. Commit, then push a tag: `git tag v1.0.0 && git push origin v1.0.0`.
 6. GitHub builds one app for Apple silicon and Intel and puts the `.dmg` on a **draft** release (`.github/workflows/release.yml`). Download it, open it on a Mac that has never had horse, then press Publish.
 
-`npm run dmg` makes the same image on your own Mac, for your kind of processor only. For both kinds, run `rustup target add x86_64-apple-darwin` once, then `npm run dmg -- --universal`.
+`npm run dmg` makes the same image on your own Mac, for your kind of processor only. For both kinds, run `rustup target add x86_64-apple-darwin` once, then `npm run dmg -- --universal`. Either way the script keeps your folder names, and so your username, out of the app, and stops if any are left.
 
 ## Signing
 
