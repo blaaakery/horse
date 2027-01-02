@@ -10,6 +10,7 @@
         "minWidth": 900,
         "minHeight": 600,
         "theme": "Dark",
+        "center": true,
         "preventOverflow": true,
         "dragDropEnabled": false,
         "browserAcceleratorKeys": false

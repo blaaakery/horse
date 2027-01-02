@@ -135,6 +135,20 @@ try {
   const documents = powershell("[Environment]::GetFolderPath('MyDocuments')");
   const draft = join(documents, "horse", "Untitled.horse");
 
+  await part("window size", () => {
+    const fits = powershell(`
+      Add-Type -AssemblyName System.Windows.Forms
+      Add-Type 'using System; using System.Runtime.InteropServices; public struct Box { public int L, T, R, B; } public class Win { [DllImport("user32.dll")] public static extern bool GetWindowRect(IntPtr h, out Box b); }'
+      $h = (Get-Process horse | Where-Object MainWindowTitle | Select-Object -First 1).MainWindowHandle
+      $b = New-Object Box
+      [void][Win]::GetWindowRect($h, [ref]$b)
+      $a = [System.Windows.Forms.Screen]::PrimaryScreen.WorkingArea
+      "$($b.L) $($b.T) $($b.R) $($b.B) $($a.Width) $($a.Height)"`);
+    const [left, top, right, bottom, width, height] = fits.split(" ").map(Number);
+    // A window's edges include an invisible shadow.
+    must(left >= -12 && top >= -12 && right <= width + 12 && bottom <= height + 12, `the window fits the screen (${fits})`);
+  });
+
   await part("typing", async () => {
     await page.keyboard.press("Control+n");
     await page.locator(".note").click();
