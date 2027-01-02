@@ -2,7 +2,7 @@
   <img src="docs/images/logo.png" width="100%" alt="horse: math as fast to type as text">
 </p>
 
-horse is a notes app for the mac, made for classes full of formulas. you type math the way you'd say it, `int` for an integral and `/` for a fraction, and it turns into real notation as you go. you never write latex.
+horse is a notes app for mac and windows, made for classes full of formulas. you type math the way you'd say it, `int` for an integral and `/` for a fraction, and it turns into real notation as you go. you never write latex.
 
 graphs, diagrams and a calculator live in the same window and understand the same math.
 
@@ -12,11 +12,18 @@ graphs, diagrams and a calculator live in the same window and understand the sam
 
 ## get it
 
-you need macos 13.3 or later.
+on a mac (macos 13.3 or later):
 
 1. download the `.dmg` from [releases](https://github.com/blaaakery/horse/releases), open it, and drag horse to applications.
 2. open horse. macos will say it can't check it for malware. this is because horse isn't registered with apple yet.
 3. if you're happy to go on, open **system settings ▸ privacy & security**, scroll down to security, and click **open anyway** next to horse. you do this once per download.
+
+on windows (10 or 11):
+
+1. download the `-setup.exe` from [releases](https://github.com/blaaakery/horse/releases) and open it. it installs just for you, so it needs no administrator password.
+2. windows may say it protected your pc, because horse isn't signed. if you're happy to go on, click **more info**, then **run anyway**.
+
+this page names keys the mac way. on windows, `⌘` is `ctrl`, `⌥` is `alt` and `⇧` is `shift`. full screen is `f11`, redo is `ctrl+y`, and `delete` deletes a note in the barn.
 
 apple [advises against this](https://support.apple.com/en-us/102445) for apps you don't trust. if you'd rather not, you can read the code here and [build it yourself](#build-it-yourself).
 
@@ -251,7 +258,7 @@ flowchart LR
     B -->|yes| E["leave it alone, and save<br/>yours as a kept copy"]
 ```
 
-if your mac loses power halfway through, you have either the old horse or the new one, never half of each. deleting one in the barn moves it to the trash.
+if your mac loses power halfway through, you have either the old horse or the new one, never half of each. deleting one in the barn moves it to the trash (the recycle bin on windows).
 
 ### what it sends
 
@@ -295,7 +302,7 @@ npm run tauri dev   # run it with live changes
 npm test            # unit tests
 npm run test:e2e    # browser tests (once: npx playwright install chromium)
 npm run lint
-npm run dmg         # make the disk image people download
+npm run dmg         # make the disk image people download (on windows: npx tauri build)
 ```
 
 it's a [tauri](https://tauri.app) app: a small rust part handles files, printing and the clipboard, and the rest is typescript and react. the page is built on [tiptap](https://tiptap.dev) and the formulas on [mathlive](https://mathlive.io). the [docs](docs) explain [what it's for](docs/PRODUCT.md), [how it fits together](docs/ARCHITECTURE.md), [exactly how typing math behaves](docs/MATH_INPUT.md), [why things are the way they are](docs/DECISIONS.md) and [how to release a version](docs/RELEASING.md).

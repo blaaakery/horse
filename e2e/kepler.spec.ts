@@ -4,6 +4,7 @@ import { expect, test } from "@playwright/test";
 import { doc, keys, press } from "./helpers";
 
 test("the Kepler and orbital-energy notes can be typed with the keyboard alone", async ({ page }) => {
+  test.setTimeout(120_000); // it types two whole notes
   await page.goto("/");
   await page.locator(".note").evaluate((n) => (n as HTMLElement).focus()); // no mouse
   const math = async (s: string) => {

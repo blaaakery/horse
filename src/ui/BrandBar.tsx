@@ -1,6 +1,7 @@
 import wordmark from "../assets/horse-wordmark.svg?raw";
 import { Icon } from "./icons";
 import "./BrandBar.css";
+import { keyText } from "../platform";
 
 /**
  * The strip across the top of the window with the wordmark in it.
@@ -12,7 +13,7 @@ import "./BrandBar.css";
 export function BrandBar({ onBarn }: { onBarn: () => void }) {
   return (
     <header className="brandbar" aria-label="Horse">
-      <button type="button" className="brandbar__barn" title="Back to the barn (⇧⌘O)" onClick={onBarn}>
+      <button type="button" className="brandbar__barn" title={keyText("Back to the barn (⇧⌘O)")} onClick={onBarn}>
         <Icon name="back" />
         Barn
       </button>

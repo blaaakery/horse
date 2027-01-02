@@ -15,3 +15,4 @@ src-tauri/gen/schemas/
 # Playwright
 test-results/
 playwright-report/
+windows-check/

@@ -3,7 +3,7 @@
 //! - Saving. The plugin writes over a file in place, so a crash or a full disk
 //!   half way through destroys the note. Here the new bytes go to a temporary
 //!   file beside it, are flushed to disk, and only then take its place.
-//! - Deleting. A note goes to the macOS Trash, not into thin air.
+//! - Deleting. A note goes to the Trash or Recycle Bin, not into thin air.
 //!
 //! Both refuse paths the web side has no business touching: saving needs a note
 //! or export file that is in ~/Documents/horse or that you picked in a dialog;
@@ -85,20 +85,33 @@ pub fn write_atomic(target: &Path, bytes: &[u8]) -> Result<(), String> {
     // If the path is a link, save into the file it points at and keep the link.
     let target = fs::canonicalize(target).unwrap_or_else(|_| target.to_path_buf());
     let temp = temp_beside(&target);
-    let result = write_synced(&temp, bytes).and_then(|()| {
-        // Swapping through macOS keeps the old file's creation date and Finder
-        // tags. If that isn't possible (some network disks), a plain rename is
-        // just as safe for the contents.
+    let result = write_synced(&temp, bytes).and_then(|()| patiently(|| {
+        // Swapping through the system keeps the old file's creation date and
+        // Finder tags. If that isn't possible (some network disks), a plain
+        // rename is just as safe for the contents.
         if target.exists() && swap_in(&temp, &target) {
             Ok(())
         } else {
             fs::rename(&temp, &target)
         }
-    });
+    }));
     if result.is_err() {
         let _ = fs::remove_file(&temp);
     }
     result.map_err(|e| format!("Couldn't write the file ({e}). Check that the disk isn't full."))
+}
+
+/// On Windows a virus scanner or OneDrive often holds a file for a moment after
+/// it changes, and nothing can replace it meanwhile. So try for a little longer.
+fn patiently(attempt: impl Fn() -> std::io::Result<()>) -> std::io::Result<()> {
+    let tries = if cfg!(windows) { 8 } else { 1 };
+    for _ in 1..tries {
+        if attempt().is_ok() {
+            return Ok(());
+        }
+        std::thread::sleep(std::time::Duration::from_millis(50));
+    }
+    attempt()
 }
 
 #[cfg(target_os = "macos")]
@@ -116,7 +129,25 @@ fn swap_in(temp: &Path, target: &Path) -> bool {
         .is_ok()
 }
 
-#[cfg(not(target_os = "macos"))]
+#[cfg(windows)]
+fn swap_in(temp: &Path, target: &Path) -> bool {
+    use windows::Win32::Storage::FileSystem::{REPLACEFILE_IGNORE_MERGE_ERRORS, ReplaceFileW};
+    use windows::core::HSTRING;
+    // SAFETY: both paths outlive the call; the rest are "nothing".
+    unsafe {
+        ReplaceFileW(
+            &HSTRING::from(target.as_os_str()),
+            &HSTRING::from(temp.as_os_str()),
+            None,
+            REPLACEFILE_IGNORE_MERGE_ERRORS,
+            None,
+            None,
+        )
+    }
+    .is_ok()
+}
+
+#[cfg(not(any(target_os = "macos", windows)))]
 fn swap_in(_temp: &Path, _target: &Path) -> bool {
     false
 }
@@ -186,8 +217,9 @@ pub fn inside(root: &Path, path: &Path) -> Option<PathBuf> {
 #[tauri::command]
 pub fn trash_item(app: AppHandle, path: String) -> Result<(), String> {
     let real = inside(&barn_root(&app)?, Path::new(&path))
-        .ok_or("Only things inside your horse folder can be moved to the Trash from here.")?;
-    move_to_trash(&real)
+        .ok_or("Only things inside your horse folder can be deleted from here.")?;
+    // Resolved paths start with \\?\ on Windows, which its shell doesn't take.
+    move_to_trash(if cfg!(windows) { Path::new(&path) } else { &real })
 }
 
 #[cfg(target_os = "macos")]
@@ -199,9 +231,34 @@ fn move_to_trash(path: &Path) -> Result<(), String> {
         .map_err(|e| format!("Couldn't move it to the Trash: {}", e.localizedDescription()))
 }
 
-#[cfg(not(target_os = "macos"))]
+#[cfg(windows)]
+fn move_to_trash(path: &Path) -> Result<(), String> {
+    use std::os::windows::ffi::OsStrExt;
+    use windows::Win32::UI::Shell::*;
+    use windows::core::PCWSTR;
+    // A list of paths, each ending in a zero, with one more zero at the end.
+    let from: Vec<u16> = path.as_os_str().encode_wide().chain([0, 0]).collect();
+    // No questions and no progress window, except a warning where there is no
+    // Recycle Bin (a network folder) and the file would be gone for good.
+    let flags = FOF_ALLOWUNDO | FOF_NOCONFIRMATION | FOF_SILENT | FOF_NOERRORUI | FOF_WANTNUKEWARNING;
+    let mut job = SHFILEOPSTRUCTW {
+        wFunc: FO_DELETE,
+        pFrom: PCWSTR(from.as_ptr()),
+        fFlags: flags.0 as u16,
+        ..Default::default()
+    };
+    // SAFETY: `from` outlives the call.
+    let result = unsafe { SHFileOperationW(&mut job) };
+    if result == 0 && !job.fAnyOperationsAborted.as_bool() {
+        Ok(())
+    } else {
+        Err("Couldn't move it to the Recycle Bin. Another program may have it open.".into())
+    }
+}
+
+#[cfg(not(any(target_os = "macos", windows)))]
 fn move_to_trash(_path: &Path) -> Result<(), String> {
-    Err("Moving to the Trash is only built for macOS so far.".into())
+    Err("Deleting is only built for macOS and Windows so far.".into())
 }
 
 #[cfg(test)]
@@ -231,6 +288,36 @@ mod tests {
         fs::remove_dir_all(&dir).unwrap();
     }
 
+    #[cfg(windows)]
+    #[test]
+    fn a_failed_save_keeps_the_old_file() {
+        use std::os::windows::fs::OpenOptionsExt;
+        let dir = temp_dir("fail");
+        let note = dir.join("a.horse");
+        fs::write(&note, b"old").unwrap();
+        // Another program has the file open and shares it with nobody.
+        let held = fs::OpenOptions::new().read(true).share_mode(0).open(&note).unwrap();
+        assert!(write_atomic(&note, b"new").is_err());
+        drop(held);
+        assert_eq!(fs::read(&note).unwrap(), b"old");
+        assert_eq!(fs::read_dir(&dir).unwrap().count(), 1);
+        fs::remove_dir_all(&dir).unwrap();
+    }
+
+    #[cfg(windows)]
+    #[test]
+    fn deleting_takes_the_note_away_and_says_so_if_it_cant() {
+        let dir = std::env::temp_dir().join(format!("horse-test-bin-{}", std::process::id()));
+        fs::create_dir_all(&dir).unwrap();
+        let note = dir.join("Orbits é.horse");
+        fs::write(&note, b"x").unwrap();
+        move_to_trash(&note).unwrap();
+        assert!(!note.exists());
+        assert!(move_to_trash(&note).is_err());
+        fs::remove_dir_all(&dir).unwrap();
+    }
+
+    #[cfg(unix)]
     #[test]
     fn a_failed_save_keeps_the_old_file() {
         use std::os::unix::fs::PermissionsExt;
@@ -244,6 +331,7 @@ mod tests {
         fs::remove_dir_all(&dir).unwrap();
     }
 
+    #[cfg(unix)]
     #[test]
     fn saving_through_a_link_keeps_the_link() {
         let dir = temp_dir("link");
@@ -269,11 +357,12 @@ mod tests {
 
     #[test]
     fn only_note_and_export_files_can_be_written() {
-        assert!(savable(Path::new("/a/b.horse")));
-        assert!(savable(Path::new("/a/b.DOCX")));
-        assert!(!savable(Path::new("/a/b.sh")));
-        assert!(!savable(Path::new("/a/.zshrc")));
-        assert!(!savable(Path::new("/a/../b.horse")));
+        let full = |path: &str| PathBuf::from(if cfg!(windows) { format!("C:{path}") } else { path.into() });
+        assert!(savable(&full("/a/b.horse")));
+        assert!(savable(&full("/a/b.DOCX")));
+        assert!(!savable(&full("/a/b.sh")));
+        assert!(!savable(&full("/a/.zshrc")));
+        assert!(!savable(&full("/a/../b.horse")));
         assert!(!savable(Path::new("b.horse")));
     }
 
@@ -288,8 +377,11 @@ mod tests {
         assert!(inside(&root, &root).is_none());
         assert!(inside(&root, &dir.join("outside.horse")).is_none());
         assert!(inside(&root, &root.join("Stall/../../outside.horse")).is_none());
-        std::os::unix::fs::symlink(&dir, root.join("away")).unwrap();
-        assert!(inside(&root, &root.join("away/outside.horse")).is_none());
+        #[cfg(unix)] // on Windows only an administrator can make links
+        {
+            std::os::unix::fs::symlink(&dir, root.join("away")).unwrap();
+            assert!(inside(&root, &root.join("away/outside.horse")).is_none());
+        }
         fs::remove_dir_all(&dir).unwrap();
     }
 

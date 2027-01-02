@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { Editor } from "@tiptap/react";
 import { ACTIONS, type ActionId } from "../editor/actions";
 import type { ThemeName } from "../theme/tokens";
@@ -7,6 +7,8 @@ import type { BuiltMenu } from "./nativeMenu";
 import type { RecentApi } from "./useDocument";
 
 import { inTauri } from "./inTauri";
+import { isMac } from "../platform";
+import { useMenuKeys } from "./useMenuKeys";
 
 async function minimize(): Promise<void> {
   const { getCurrentWindow } = await import("@tauri-apps/api/window");
@@ -39,37 +41,45 @@ export function useAppMenu(
     recentRef.current = recent;
   });
 
+  // They read the refs when called, so one pair lasts.
+  const [{ runAction, runCommand }] = useState(() => ({
+    runAction: (id: ActionId): void => {
+      const e = editorRef.current;
+      if (!e || e.isDestroyed) return;
+      // In Math Mode the field owns editing: Undo/Redo go to it, ⌘M
+      // leaves it, and text formatting (Bold, lists…) does nothing.
+      const field = e.storage.inlineMath.modes.active;
+      if (field) {
+        if (id === "undo" || id === "redo") field.command(id);
+        else if (id === "mathMode" || id === "mathLock" || id === "numberEquation") ACTIONS[id].run(e);
+        return;
+      }
+      // A math field outside the page (the command form) keeps its own Undo too.
+      const other = document.activeElement;
+      if ((id === "undo" || id === "redo") && other?.tagName === "MATH-FIELD") {
+        (other as HTMLElement & { executeCommand(c: string): void }).executeCommand(id);
+        return;
+      }
+      ACTIONS[id].run(e);
+    },
+    runCommand: (id: AppCommandId): void => {
+      if (id === "window.minimize") {
+        minimize().catch((err: unknown) => console.error("Minimize failed", err));
+      } else {
+        commandRef.current(id); // File ▸ New / Open / Save / Save As, Quit
+      }
+    },
+  }));
+
+  useMenuKeys(!isMac, runAction, runCommand);
+
   useEffect(() => {
     if (!inTauri() || menuRef.current) return;
     menuRef.current = import("./nativeMenu").then(({ installAppMenu }) =>
       installAppMenu(
         {
-          runAction: (id: ActionId) => {
-            const e = editorRef.current;
-            if (!e || e.isDestroyed) return;
-            // In Math Mode the field owns editing: Undo/Redo go to it, ⌘M
-            // leaves it, and text formatting (Bold, lists…) does nothing.
-            const field = e.storage.inlineMath.modes.active;
-            if (field) {
-              if (id === "undo" || id === "redo") field.command(id);
-              else if (id === "mathMode" || id === "mathLock" || id === "numberEquation") ACTIONS[id].run(e);
-              return;
-            }
-            // A math field outside the page (the command form) keeps its own Undo too.
-            const other = document.activeElement;
-            if ((id === "undo" || id === "redo") && other?.tagName === "MATH-FIELD") {
-              (other as HTMLElement & { executeCommand(c: string): void }).executeCommand(id);
-              return;
-            }
-            ACTIONS[id].run(e);
-          },
-          runCommand: (id) => {
-            if (id === "window.minimize") {
-              minimize().catch((err: unknown) => console.error("Minimize failed", err));
-            } else {
-              commandRef.current(id); // File ▸ New / Open / Save / Save As, Quit
-            }
-          },
+          runAction,
+          runCommand,
           openRecent: (path) => recentRef.current.open(path),
           clearRecent: () => recentRef.current.clear(),
           setTheme: (t) => setThemeRef.current(t),
@@ -78,7 +88,7 @@ export function useAppMenu(
       ),
     );
     menuRef.current.catch((err: unknown) => console.error("Could not build the menu bar", err));
-  }, []);
+  }, [runAction, runCommand]);
 
   useEffect(() => {
     menuRef.current

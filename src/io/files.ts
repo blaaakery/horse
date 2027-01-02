@@ -26,7 +26,7 @@ export interface FileBackend {
   newDraftPath(stall?: string): Promise<string>;
   /** Delete a file (used to clear an Untitled draft once you save it elsewhere). */
   remove(path: string): Promise<void>;
-  /** Move a note inside ~/Documents/horse to the macOS Trash. */
+  /** Move a note inside ~/Documents/horse to the Trash (the Recycle Bin on Windows). */
   trash(path: string): Promise<void>;
   /**
    * Write `bytes` beside `path` as "Name (kept copy)", for when the file at
@@ -90,6 +90,12 @@ export function baseName(path: string): string {
   const dot = file.lastIndexOf(".");
   return dot > 0 ? file.slice(0, dot) : file;
 }
+
+/** "/Users/me/Notes/Orbits.horse" → "/Users/me/Notes", and the same for C:\Users\me\Notes. */
+export const folderPart = (path: string): string => path.replace(/[\\/][^\\/]*$/, "");
+
+/** "/Users/me/Notes/Orbits.horse" → "Orbits.horse". */
+export const filePart = (path: string): string => path.replace(/^.*[\\/]/, "");
 
 /** Is this the plain browser showing the made-up barn (`?demo`)? Never true in the app. */
 export function isDemo(): boolean {

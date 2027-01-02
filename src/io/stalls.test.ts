@@ -27,6 +27,14 @@ describe("validateStallName", () => {
     expect(reason(".hidden")).toContain("dot");
   });
 
+  it("refuses what Windows can't store, only on Windows", () => {
+    for (const name of ["what?", "a<b", 'say "hi"', "a|b", "2*3", "ends with.", "con", "NUL.notes", "com1"]) {
+      expect(validateStallName(name, "stall", false).ok, name).toBe(false);
+      expect(validateStallName(name, "stall", true).ok, name).toBe(true);
+    }
+    expect(validateStallName("Control theory", "stall", false).ok).toBe(true);
+  });
+
   it("refuses a very long name", () => {
     expect(reason("x".repeat(MAX_STALL_NAME + 1))).toContain("under");
     expect(validateStallName("x".repeat(MAX_STALL_NAME)).ok).toBe(true);

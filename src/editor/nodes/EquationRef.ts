@@ -12,10 +12,11 @@ import { equationPlugin, equationsIn, refLabel } from "../equationPlugin";
 import { refStates, refText, type RefState } from "../numbering";
 import { referenceListPlugin } from "../referenceList";
 import "./equations.css";
+import { keyText, mod } from "../../platform";
 
 const TOOLTIPS: Record<RefState["state"], string> = {
   ok: "",
-  unnumbered: "That equation isn't numbered now. ⌘-click to go to it, then press ⌘⇧N.",
+  unnumbered: keyText("That equation isn't numbered now. ⌘-click to go to it, then press ⌘⇧N."),
   missing: "The equation this pointed to was deleted. Delete this, or type @ to pick another.",
 };
 
@@ -44,7 +45,7 @@ function showPreview(anchor: HTMLElement, editor: Editor, node: PMNode): HTMLEle
   formula.innerHTML = convertLatexToMarkup(latex);
   const hint = document.createElement("div");
   hint.className = "eqref-preview__hint";
-  hint.textContent = "⌘-click to go there";
+  hint.textContent = keyText("⌘-click to go there");
   box.append(formula, hint);
   document.body.append(box);
   const at = anchor.getBoundingClientRect();
@@ -153,7 +154,7 @@ export const EquationRef = Node.create({
         jump(editor, current);
       };
       dom.addEventListener("mousedown", (e) => {
-        if (e.metaKey) go(e);
+        if (mod(e)) go(e);
       });
       dom.addEventListener("dblclick", go);
 
@@ -165,7 +166,7 @@ export const EquationRef = Node.create({
           show(decos);
           return true;
         },
-        stopEvent: (e) => e.type === "dblclick" || (e.type === "mousedown" && (e as MouseEvent).metaKey),
+        stopEvent: (e) => e.type === "dblclick" || (e.type === "mousedown" && mod(e as MouseEvent)),
         ignoreMutation: () => true,
         destroy: hide,
       };

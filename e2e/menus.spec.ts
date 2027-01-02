@@ -58,7 +58,7 @@ test("Settings, Word Count and Keyboard Shortcuts open and close", async ({ page
   await page.getByRole("button", { name: "Close" }).click();
 
   await menu(page, "help.shortcuts");
-  await expect(page.getByRole("dialog", { name: "Keyboard Shortcuts" }).getByText("⌘F", { exact: true })).toBeVisible();
+  await expect(page.getByRole("dialog", { name: "Keyboard Shortcuts" }).getByText(process.platform === "darwin" ? "⌘F" : "Ctrl+F", { exact: true })).toBeVisible();
 });
 
 test("Zoom changes the page size and shows in the status bar", async ({ page }) => {
@@ -81,13 +81,13 @@ test("Formatting Marks shows ¶ at the end of paragraphs", async ({ page }) => {
 test("Hyperlink links the selection; Comment attaches a note", async ({ page }) => {
   await openNote(page);
   await keys(page, "wiki");
-  await press(page, "Meta+a");
+  await press(page, "ControlOrMeta+a");
   await menu(page, "insert.hyperlink");
   await page.getByLabel("Address").fill("en.wikipedia.org");
   await press(page, "Enter");
   await expect(page.locator(".note a")).toHaveAttribute("href", "https://en.wikipedia.org");
 
-  await press(page, "Meta+a");
+  await press(page, "ControlOrMeta+a");
   await menu(page, "insert.comment");
   await page.getByRole("textbox", { name: "Comment" }).fill("check this");
   await page.getByRole("button", { name: "Add" }).click();

@@ -8,6 +8,7 @@
 // shortcuts.ts for turning that into ⌘⇧X and into ProseMirror's "Mod-Shift-x".
 import type { Editor } from "@tiptap/core";
 import { applyParagraphStyle, type ParagraphStyleId } from "./format";
+import { isMac } from "../platform";
 
 export interface EditorAction {
   label: string;
@@ -22,7 +23,7 @@ const style = (id: ParagraphStyleId) => (e: Editor) => {
 
 export const ACTIONS = {
   undo: { label: "Undo", shortcut: "CmdOrCtrl+Z", run: (e) => e.chain().focus().undo().run() },
-  redo: { label: "Redo", shortcut: "CmdOrCtrl+Shift+Z", run: (e) => e.chain().focus().redo().run() },
+  redo: { label: "Redo", shortcut: isMac ? "CmdOrCtrl+Shift+Z" : "CmdOrCtrl+Y", run: (e) => e.chain().focus().redo().run() },
 
   bold: { label: "Bold", shortcut: "CmdOrCtrl+B", run: (e) => e.chain().focus().toggleBold().run() },
   italic: { label: "Italic", shortcut: "CmdOrCtrl+I", run: (e) => e.chain().focus().toggleItalic().run() },

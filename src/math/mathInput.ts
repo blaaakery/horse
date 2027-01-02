@@ -14,6 +14,7 @@ import { MathAutocomplete } from "./mathAutocomplete";
 import { MathSlots } from "./mathSlots";
 import type { MathfieldElement } from "./mathlive";
 import { buildTree, outerStructure } from "./structure";
+import { mod, onlyMod } from "../platform";
 
 export type Way = "forward" | "backward";
 
@@ -149,7 +150,7 @@ export function attachMathInput(mf: MathfieldElement, host: MathInputHost): Math
     autocomplete.flush();
     // Before MathLive changes anything, so slots can follow the edit.
     slots.beforeKey();
-    if (e.key === "ArrowUp" && e.metaKey && !e.shiftKey && !e.altKey && !e.ctrlKey) {
+    if (e.key === "ArrowUp" && onlyMod(e) && !e.shiftKey) {
       used();
       autocomplete.close();
       autoExponent = false;
@@ -177,7 +178,7 @@ export function attachMathInput(mf: MathfieldElement, host: MathInputHost): Math
       used();
       return host.enter();
     }
-    if (e.metaKey && !e.shiftKey && !e.altKey && e.key.toLowerCase() === "m") {
+    if (mod(e) && !e.shiftKey && !e.altKey && e.key.toLowerCase() === "m") {
       used();
       return host.toggleMode();
     }

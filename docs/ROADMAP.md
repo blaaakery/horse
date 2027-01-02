@@ -90,5 +90,11 @@ The window from `Bench.dc.html` in the redesign canvas: the page on the left, th
 
 **Done when:** someone else can download horse from GitHub, open it and write a note.
 
+## Milestone 10: Windows (D-079)
+- The same app on Windows 10 and 11: Ctrl shortcuts, a Windows menu bar, PDF export, the Recycle Bin, the clipboard, safe saving, and .horse files from Explorer. (Written 2027-01-01.)
+- An installer, and GitHub checks that install it and try the real app.
+
+**Done when:** the Windows check passes on GitHub and someone has used horse on their own PC.
+
 ## Later
 Sync (or simply pointing horse at an iCloud Drive folder), logarithmic axes on graphs, grouping shapes and turning them by hand in diagrams, true pagination.

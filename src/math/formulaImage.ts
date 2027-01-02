@@ -312,7 +312,7 @@ export async function formulaToPng(latex: string, options: FormulaImageOptions =
   const { scale = 3, fontSize = 16, color = "#000000", background } = options;
   const canvas = document.createElement("canvas");
   const ctx = canvas.getContext("2d");
-  if (!ctx) throw new Error("This Mac wouldn't make a picture. Try again.");
+  if (!ctx) throw new Error("This computer wouldn't make a picture. Try again.");
 
   addRasterCss();
   addArrowCss(document);
@@ -362,7 +362,7 @@ export async function formulaToPng(latex: string, options: FormulaImageOptions =
     }
 
     const png = await new Promise<Blob | null>((done) => canvas.toBlob(done, "image/png"));
-    if (!png) throw new Error("This Mac wouldn't make a picture. Try again.");
+    if (!png) throw new Error("This computer wouldn't make a picture. Try again.");
     return { png, width, height, descent: top + height - baseline, left: left - origin.left, top: top - origin.top };
   } finally {
     box.remove();

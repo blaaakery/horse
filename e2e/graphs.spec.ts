@@ -99,7 +99,7 @@ const svg = (page: Page) => page.locator(".graph-block .graph__svg");
 const box = async (page: Page) => (await svg(page).boundingBox())!;
 const xFrom = async (page: Page) => Number(await deck(page).getByLabel("x from").inputValue());
 const xTo = async (page: Page) => Number(await deck(page).getByLabel("x to").inputValue());
-const undo = (page: Page) => press(page, "Meta+z");
+const undo = (page: Page) => press(page, "ControlOrMeta+z");
 
 async function drag(page: Page, from: [number, number], by: [number, number]) {
   await page.mouse.move(...from);

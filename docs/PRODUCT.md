@@ -1,7 +1,7 @@
 # Product
 
 ## One sentence
-horse is a Mac notes app where typing math feels like typing text: Desmos-style autocomplete turns words like `int`, `sum` and `sqrt` into real notation, inside a detailed LibreOffice Writer–style document editor.
+horse is a Mac and Windows notes app where typing math feels like typing text: Desmos-style autocomplete turns words like `int`, `sum` and `sqrt` into real notation, inside a detailed LibreOffice Writer–style document editor.
 
 ## Who it's for
 The first user is the developer: a high school senior taking STEM classes and competing in Science Olympiad (Astronomy, Dynamic Planet). The notes are full of formulas, such as Kepler's laws, magnitudes and orbital energy. Existing tools make math slow (Word's equation editor), ugly (plain text), or require LaTeX (Obsidian, Notion).

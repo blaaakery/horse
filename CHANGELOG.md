@@ -1,5 +1,10 @@
 # What's new in horse
 
+## 1.1.0
+
+- **horse runs on Windows** 10 and 11, with its own installer. Shortcuts use Ctrl, deleted notes go to the Recycle Bin, and a .horse file opens with a double-click. Notes are the same files on both, so they can move between a Mac and a PC.
+- **Mac:** the Edit menu says "find & replace" again (the & was missing).
+
 ## 1.0.0
 
 The first public version.

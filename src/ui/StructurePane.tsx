@@ -12,6 +12,7 @@ import { Pane } from "./Pane";
 import { useCaretStructure, type FormulaView } from "./useCaretStructure";
 import { useUndefinedLetters } from "./useNoteLetters";
 import "./StructurePane.css";
+import { keyText } from "../platform";
 
 /** Clicking here must not take the caret out of the page or formula. */
 const keepEditorFocus = (e: MouseEvent) => e.preventDefault();
@@ -38,7 +39,7 @@ export function StructurePane({ editor, onSymbols }: { editor: Editor; onSymbols
       {view ? (
         <>
           <Tree view={view} />
-          <p className="structure__hint">space next slot · ⇧space back · ⌘↑ select outward</p>
+          <p className="structure__hint">{keyText("space next slot · ⇧space back · ⌘↑ select outward")}</p>
         </>
       ) : (
         <p className="pane__empty">put the caret in a formula to see its parts here.</p>

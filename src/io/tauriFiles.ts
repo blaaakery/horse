@@ -1,15 +1,12 @@
-// The real file backend: native macOS dialogs and the disk, through Tauri's plugins.
+// The real file backend: native dialogs and the disk, through Tauri's plugins.
 import { invoke } from "@tauri-apps/api/core";
 import { appDataDir, documentDir, join } from "@tauri-apps/api/path";
 import { message, open, save } from "@tauri-apps/plugin-dialog";
 import { exists, mkdir, readDir, readFile, readTextFile, remove, rename, stat, writeFile, writeTextFile } from "@tauri-apps/plugin-fs";
-import { NOTE_EXTENSION, type FileBackend, type UnsavedChoice } from "./files";
+import { filePart, folderPart, NOTE_EXTENSION, type FileBackend, type UnsavedChoice } from "./files";
 import { loadPrefs, pageSetup } from "../app/prefs";
 import { lowercaseOutsideQuotes } from "./lowercase";
 import { validateStallName } from "./stalls";
-
-/** The folder part of a path (works with / paths, which is all macOS has). */
-const folderPart = (path: string): string => path.slice(0, path.lastIndexOf("/"));
 
 const RECENT_FILE = "recent.json";
 const FILTERS = [{ name: "horse note", extensions: [NOTE_EXTENSION] }];
@@ -102,7 +99,7 @@ export const tauriFiles: FileBackend = {
   async moveNote(path, toStall) {
     const root = await stallsRoot();
     const folder = toStall === "" ? root : await join(root, toStall);
-    const target = await join(folder, path.slice(path.lastIndexOf("/") + 1));
+    const target = await join(folder, filePart(path));
     if (target === path) return path;
     if (await exists(target)) throw new Error("There's already a horse with that name there. Rename one of them first.");
     await rename(path, target);
@@ -126,7 +123,7 @@ export const tauriFiles: FileBackend = {
     if (checked.name === oldName) return;
     const root = await stallsRoot();
     const target = await join(parent === "" ? root : await join(root, parent), checked.name);
-    // Case-only changes ("moons" -> "Moons") look like "already exists" on macOS, so only block a different folder.
+    // Case-only changes ("moons" -> "Moons") look like "already exists" on macOS and Windows, so only block a different folder.
     if (checked.name.toLowerCase() !== oldName.toLowerCase() && (await exists(target))) {
       throw new Error(`There's already a stall called “${checked.name}”.`);
     }

@@ -1,4 +1,4 @@
-// Builds the real macOS menu bar from MENU (menuSpec.ts) with Tauri's menu API.
+// Builds the real menu bar from MENU (menuSpec.ts) with Tauri's menu API.
 // Only runs inside Tauri; in a plain browser there is no native menu.
 import {
   CheckMenuItem,
@@ -12,8 +12,10 @@ import { ACTIONS, type ActionId } from "../editor/actions";
 import type { ThemeName } from "../theme/tokens";
 import { MENU, type AppCommandId, type MenuEntry, type NativeItem } from "./menuSpec";
 import { version as APP_VERSION } from "../../package.json";
+import { isMac } from "../platform";
+import { formatAccelerator } from "../editor/shortcuts";
 
-/** Our own text for macOS's built-in items, so they're lowercase like the rest of horse (D-024). */
+/** Our own text for the system's built-in items, so they're lowercase like the rest of horse (D-024). */
 const NATIVE_LABELS: Record<NativeItem, string> = {
   About: "about horse",
   Services: "services",
@@ -55,23 +57,31 @@ export async function installAppMenu(handlers: MenuHandlers, theme: ThemeName): 
   let recentQueue: Promise<void> = Promise.resolve(); // rebuilds run one at a time
 
   // horse is all lowercase (D-024), menus included. Recent file names keep their real case.
-  const lc = (text: string): string => text.toLowerCase();
+  // A single & would underline the next letter (Windows) or vanish (macOS).
+  const plain = (text: string): string => text.replace(/&/g, "&&");
+  const lc = (text: string): string => plain(text.toLowerCase());
+
+  // On Windows the web view has the keyboard, so the menu never hears its own
+  // shortcuts. There the menu only shows them (after a tab, which Windows lines
+  // up at the right) and useMenuKeys.ts acts on them.
+  const keyed = (label: string, shortcut?: string): Pick<MenuItemOptions, "text" | "accelerator"> =>
+    isMac || !shortcut
+      ? { text: lc(label), accelerator: shortcut }
+      : { text: `${lc(label)}\t${formatAccelerator(shortcut)}` };
 
   const build = async (entry: MenuEntry): Promise<Item> => {
     switch (entry.type) {
       case "action": {
         const a = ACTIONS[entry.action];
         const opts: MenuItemOptions = {
-          text: lc(a.label),
-          accelerator: "shortcut" in a ? a.shortcut : undefined,
+          ...keyed(a.label, "shortcut" in a ? a.shortcut : undefined),
           action: () => handlers.runAction(entry.action),
         };
         return MenuItem.new(opts);
       }
       case "command":
         return MenuItem.new({
-          text: lc(entry.label),
-          accelerator: entry.shortcut,
+          ...keyed(entry.label, entry.shortcut),
           action: () => handlers.runCommand(entry.id),
         });
       case "theme": {
@@ -91,7 +101,7 @@ export async function installAppMenu(handlers: MenuHandlers, theme: ThemeName): 
         return recentMenu;
       }
       case "stub":
-        return MenuItem.new({ text: lc(entry.label), accelerator: entry.shortcut, enabled: false });
+        return MenuItem.new({ ...keyed(entry.label, entry.shortcut), enabled: false });
       case "native":
         return PredefinedMenuItem.new({
           // "About" takes the app's name and version; the rest are plain names.
@@ -108,8 +118,8 @@ export async function installAppMenu(handlers: MenuHandlers, theme: ThemeName): 
   const submenus: Submenu[] = [];
   for (const top of MENU) {
     const sub = await Submenu.new({ text: lc(top.label), items: await Promise.all(top.items.map(build)) });
-    if (top.role === "window") await sub.setAsWindowsMenuForNSApp();
-    if (top.role === "help") await sub.setAsHelpMenuForNSApp();
+    if (isMac && top.role === "window") await sub.setAsWindowsMenuForNSApp();
+    if (isMac && top.role === "help") await sub.setAsHelpMenuForNSApp();
     submenus.push(sub);
   }
   const menu = await Menu.new({ items: submenus });
@@ -131,7 +141,7 @@ export async function installAppMenu(handlers: MenuHandlers, theme: ThemeName): 
           return;
         }
         const items: Item[] = await Promise.all(
-          list.map(({ label, path }) => MenuItem.new({ text: label, action: () => handlers.openRecent(path) })),
+          list.map(({ label, path }) => MenuItem.new({ text: plain(label), action: () => handlers.openRecent(path) })),
         );
         items.push(await PredefinedMenuItem.new({ item: "Separator" }));
         items.push(await MenuItem.new({ text: "clear menu", action: () => handlers.clearRecent() }));

@@ -110,9 +110,9 @@ test("⌘⌫ asks, then moves the horse to the Trash", async ({ page }) => {
     void d.accept();
   });
   await barn(page).locator(".card", { hasText: "Scratch ideas" }).click();
-  await page.keyboard.press("Meta+Backspace");
+  await page.keyboard.press("ControlOrMeta+Backspace");
   await expect(barn(page).getByText("108 horses")).toBeVisible();
-  expect(questions[0]).toContain("moves to the trash");
+  expect(questions[0]).toMatch(/moves to the (trash|recycle bin)/);
   expect(await page.evaluate(() => window.__horseDemo!.trashed)).toEqual([`${ROOT}/Scratch ideas.horse`]);
 });
 
@@ -155,8 +155,8 @@ test("Undo can't bring the last note into the next one", async ({ page }) => {
   await keys(page, "zebra");
   await reopenBarn(page);
   await openHorse(page, "Scratch ideas");
-  await press(page, "Meta+z");
-  await press(page, "Meta+z");
+  await press(page, "ControlOrMeta+z");
+  await press(page, "ControlOrMeta+z");
   await expect(note(page)).toContainText("Ask about the lab");
   await expect(note(page)).not.toContainText("zebra");
 });
@@ -191,7 +191,7 @@ test("a stall can be renamed; only an empty one goes to the Trash; a deleted las
   await reopenBarn(page);
   await expect(barn(page).locator(".pickup")).toContainText("Scratch ideas");
   await barn(page).locator(".card", { hasText: "Scratch ideas" }).click();
-  await page.keyboard.press("Meta+Backspace");
+  await page.keyboard.press("ControlOrMeta+Backspace");
   await expect(barn(page).locator(".pickup")).not.toContainText("Scratch ideas");
 
   await barn(page).getByRole("button", { name: /^English/ }).click({ button: "right" });
@@ -206,7 +206,7 @@ test("a stall can be renamed; only an empty one goes to the Trash; a deleted las
   await expect(barn(page).getByText("There are no horses in this stall yet.")).toBeVisible();
   await barn(page).getByRole("button", { name: "Back" }).click();
   await barn(page).getByRole("button", { name: /^Empty one/ }).focus();
-  await page.keyboard.press("Meta+Backspace");
+  await page.keyboard.press("ControlOrMeta+Backspace");
   await expect(barn(page).getByRole("button", { name: /^Empty one/ })).toHaveCount(0);
   expect(await page.evaluate(() => window.__horseDemo!.trashed)).toContain(`${ROOT}/Empty one`);
 });
@@ -225,7 +225,7 @@ test("click a formula and type before the click has settled: nothing typed is lo
 test("a diagram label still being typed is saved too, and the miniature shows the diagram", async ({ page }) => {
   await openBarn(page);
   await openHorse(page, "Reading list");
-  await press(page, "Meta+ArrowDown");
+  await press(page, "ControlOrMeta+ArrowDown");
   await page.evaluate(() => window.__horseAction!("diagram"));
   await expect(page.locator(".diagram__surface")).toBeFocused();
   await page.keyboard.press("r");

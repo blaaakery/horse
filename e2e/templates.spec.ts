@@ -35,7 +35,7 @@ test("a new command works like a built-in one, with its box as a slot, and ⌘Z 
   await press(page, "Enter");
   await openMath(page);
   await keys(page, "kepler");
-  await press(page, "Meta+z");
+  await press(page, "ControlOrMeta+z");
   await expect.poll(() => latex(page, 1)).toBe("kepler");
 });
 

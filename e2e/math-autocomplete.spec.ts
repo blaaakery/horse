@@ -63,7 +63,7 @@ test("D-009: a complete word inserts at once when nothing longer starts with it"
 test("test case 3: int then Cmd+Z gives the letters back as variables and nothing re-inserts", async ({ page }) => {
   await keys(page, "int");
   expect(await latex(page)).toContain("\\int");
-  await press(page, "Meta+z");
+  await press(page, "ControlOrMeta+z");
   expect(await latex(page)).toBe("int");
   await page.waitForTimeout(300);
   expect(await latex(page)).toBe("int");

@@ -1,7 +1,7 @@
 {
   "name": "horse",
   "private": true,
-  "version": "1.0.0",
+  "version": "1.1.0",
   "type": "module",
   "scripts": {
     "dev": "vite",
@@ -54,7 +54,7 @@
     "vite": "^8.0.16",
     "vitest": "^5.1.2"
   },
-  "description": "A macOS note-taking app where math is as fast to type as text",
+  "description": "A note-taking app where math is as fast to type as text",
   "homepage": "https://github.com/blaaakery/horse",
   "repository": {
     "type": "git",

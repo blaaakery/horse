@@ -3,6 +3,7 @@
 import type { Editor } from "@tiptap/core";
 import { useState } from "react";
 import { Modal } from "../Modal";
+import { keyText } from "../../platform";
 
 export function CommentDialog({ editor, onClose }: { editor: Editor; onClose: () => void }) {
   const current = (editor.getAttributes("comment").text as string | undefined) ?? "";
@@ -33,7 +34,7 @@ export function CommentDialog({ editor, onClose }: { editor: Editor; onClose: ()
           if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) apply();
         }}
       />
-      <p className="modal__note">⌘Return to save.{current && " Clear the text to remove the comment."}</p>
+      <p className="modal__note">{keyText("⌘Return to save.")}{current && " Clear the text to remove the comment."}</p>
     </Modal>
   );
 }

@@ -8,7 +8,16 @@ import { NOTE_EXTENSION, type FileBackend, type UnsavedChoice } from "./files";
 // Files the user picked, kept so read() can hand them back by "path" (their name).
 const picked = new Map<string, File>();
 
-function pickFile(): Promise<File | null> {
+/**
+ * Chromium drops a file picker that opens while a download is still starting
+ * ("save changes?" and then Open), so the picker waits until that's over.
+ */
+const DOWNLOAD_MS = 500;
+let downloadedAt = -DOWNLOAD_MS;
+
+async function pickFile(): Promise<File | null> {
+  const wait = downloadedAt + DOWNLOAD_MS - performance.now();
+  if (wait > 0) await new Promise((resolve) => setTimeout(resolve, wait));
   return new Promise((resolve) => {
     const input = document.createElement("input");
     input.type = "file";
@@ -67,6 +76,7 @@ export const browserFiles: FileBackend = {
     link.href = url;
     link.download = path;
     link.click();
+    downloadedAt = performance.now();
     URL.revokeObjectURL(url);
     return Promise.resolve();
   },
@@ -85,6 +95,7 @@ export const browserFiles: FileBackend = {
     link.href = url;
     link.download = path;
     link.click();
+    downloadedAt = performance.now();
     URL.revokeObjectURL(url);
     return Promise.resolve();
   },

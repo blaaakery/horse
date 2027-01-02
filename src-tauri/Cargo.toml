@@ -1,7 +1,7 @@
 [package]
 name = "horse"
-version = "1.0.0"
-description = "A macOS note-taking app where math is as fast to type as text"
+version = "1.1.0"
+description = "A note-taking app where math is as fast to type as text"
 repository = "https://github.com/blaaakery/horse"
 publish = false
 edition = "2024"
@@ -35,6 +35,15 @@ objc2-foundation = { version = "0.3.2", features = ["NSString", "NSURL", "NSDict
 objc2-app-kit = { version = "0.3.2", features = ["NSPrintInfo", "NSPrintOperation", "NSView", "NSWindow", "NSResponder", "NSPasteboard"] }
 objc2-web-kit = { version = "0.3.2", features = ["WKWebView", "objc2-app-kit"] }
 
+# The Windows side of the same jobs: PDF export through WebView2, the Recycle
+# Bin, safe saving, links and the clipboard. windows and webview2-com have to be
+# the versions wry uses, so the web view we get from Tauri is the same type.
+[target.'cfg(windows)'.dependencies]
+tauri = { version = "2", features = ["image-png"] }
+tauri-plugin-single-instance = "2"
+arboard = "3"
+webview2-com = "0.39"
+windows = { version = "0.62", features = ["Win32_Foundation", "Win32_Storage_FileSystem", "Win32_UI_Shell", "Win32_UI_WindowsAndMessaging"] }
 
 # Read the optimization guideline for more details: https://tauri.app/concept/size/#cargo-configuration
 [profile.release]
